@@ -1,6 +1,6 @@
 {
   "name": "themes-mcp",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Themes image and video generation workflows with compact MCP payloads, durable references, and grid-first results.",
   "author": {
     "name": "Themes",
@@ -16,5 +16,7 @@
   ],
   "skills": "./skills/",
   "commands": "./commands/",
-  "mcpServers": "./.mcp.json"
+  "mcpServers": "./.mcp.json",
+  "displayName": "Themes",
+  "icon": "./assets/themes-icon.png"
 }
