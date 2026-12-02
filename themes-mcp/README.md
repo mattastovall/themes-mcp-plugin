@@ -1,5 +1,7 @@
 # Themes MCP plugin
 
+Version 0.6.0 adds spoken-line replacement and recording-driven lip sync through `themes_replace_dialogue`. Shot extensions now carry synthesized room tone by default.
+
 Version 0.5.0 adds product swap and motion transfer for saved videos and uploaded footage through `themes_transform_shot`.
 
 Version 0.4.0 adds agent guidance for backward shot extension, seamless loops and exact-duration video edits through `themes_edit_shot`. The connected server must expose the new tool.

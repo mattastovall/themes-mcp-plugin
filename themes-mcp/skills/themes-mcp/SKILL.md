@@ -116,6 +116,17 @@ motion, compare pose order, direction, and gesture timing. Tell the user about
 drift. Use a new key only for a deliberate new take.
 
 
+For “change what they say” or “lip-sync this recording,” call
+`themes_replace_dialogue`. Give the thread, source (a saved generation handle
+or `{"referenceId":123}` for an uploaded video), start and exclusive end in
+seconds, and a stable idempotency key. Choose a 2–15 second interval with one
+visible speaker. For example, use `startSeconds: 1`, `endSeconds: 4.5`,
+and `line: "The blue train arrives at noon."`. For an approved voice take,
+supply its owned `audioReferenceId` instead of text. The recording starts at
+the interval boundary and must fit. Repeat the same arguments after
+`nextPollSeconds`. Review the resulting private clip for wording, identity
+and mouth timing before presenting a final take.
+
 For a prequel, a seamless loop, or an exact running time, call
 `themes_edit_shot` with the saved video's `threadId`, `generationRef`,
 and a stable `idempotencyKey`. Translate the user's request directly:
@@ -128,8 +139,8 @@ and a stable `idempotencyKey`. Translate the user's request directly:
 
 Pass optional creative direction in `prompt`. If a loop length is unspecified,
 use a three-second bridge. Each operation can generate up to 15 new seconds.
-Exact duration trims from the end when shortening. Generated segments are
-silent and the source audio is retained. Repeat the identical tool call after
+Exact duration trims from the end when shortening. New frames carry room tone synthesized from a quiet section of the source.
+Pass `extensionAudio: "silence"` for a muted extension. Repeat the identical tool call after
 `nextPollSeconds` while processing. On completion use its new
 `generationRef` in the grid or as the source of the next edit. Report
 `durationSeconds` from the finished file. This workflow requires a server
