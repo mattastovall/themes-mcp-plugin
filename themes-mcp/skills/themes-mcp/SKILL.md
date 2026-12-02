@@ -157,7 +157,11 @@ and `line: "The blue train arrives at noon."`. For an approved voice take,
 supply its owned `audioReferenceId` instead of text. The recording starts at
 the interval boundary and must fit. Repeat the same arguments after
 `nextPollSeconds`. Review the resulting private clip for wording, identity
-and mouth timing before presenting a final take.
+and mouth timing before presenting a final take. For text retakes, listen from
+both edit boundaries. A generated speaker can add words in a long interval
+or drop the opening words in a short one. For approved copy that must be
+verbatim, use a recording of the complete line and align the start to the
+first intended syllable. Include enough time for the final word to finish.
 
 For a prequel, a seamless loop, or an exact running time, call
 `themes_edit_shot` with the saved video's `threadId`, `generationRef`,
