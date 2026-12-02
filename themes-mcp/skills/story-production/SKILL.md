@@ -46,7 +46,7 @@ Prepare motion from the approved still for each shot. Use the current model cont
 
 Voice, music, mixing and native editing may require an external tool. Discover available capabilities and explain the specific gap before using an alternative. Record tool, source assets, settings, output identities and actual verification. Never claim external processing merely because it appears in the plan.
 
-Use one auditioned voice per character, version line takes, transcribe tricky product names, and preserve delivery dynamics. Time picture and captions to measured narration. Render at the source cadence unless a deliberate conversion is validated. Draw approved labels, captions, disclaimers and UI in the edit; keep client end cards clear of added overlays.
+Use one auditioned voice per character, version line takes, transcribe tricky product names, and preserve delivery dynamics. Time picture and captions to measured narration. Render at the source cadence unless a deliberate conversion is validated. Use `themes_add_cut_text` for approved overlay copy on a saved cut. Draw approved labels, captions, disclaimers and UI in the edit; keep client end cards clear of added overlays.
 
 ## Review, revision and handoff
 

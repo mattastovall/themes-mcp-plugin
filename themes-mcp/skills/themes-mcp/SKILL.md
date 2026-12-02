@@ -9,6 +9,12 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
+## Generate the picture, then set the type
+
+For stills, shots, batches and revisions, keep headline, caption, CTA and legal copy in the edit brief. Prompt for clear space where the type will go. For example, for “Put ‘Doors open Friday’ over a portrait,” generate the portrait with room above the subject and set **Doors open Friday** as its own layer. Preserve intentional in-scene lettering, approved packaging and logos. Honor requests for generated lettering. Spoken dialogue stays in the audio prompt.
+
+For a saved video cut, read its revision with `themes_get_story_cut`, then call `themes_add_cut_text` with `cutId`, `expectedRevision`, and verbatim `text`. Optional `placement`, `align`, `color`, `fontSize`, `startSeconds` and `endSeconds` control presentation. Use the returned revision for the next layer or `themes_export_story_cut`. If a response is interrupted, inspect the cut before retrying. Check spelling, contrast, fit and timing on the export. For a standalone still, call `themes_create_still_layers` with the source generation handle or owned reference, thread, name, stable key and ordered layers. For example, a layer can be `{"id":"headline","text":"Doors open Friday","x":48,"y":64,"style":{"family":"Inter","size":64,"weight":700}}`. Coordinates use source-image pixels from the top left. Preserve the returned project ID. Later, rediscover it with `themes_list_still_layers`, read the latest revision with `themes_get_still_layers`, then pass the complete ordered array and expected revision to `themes_save_still_layers`. For editor transfer, call `themes_export_still_layers` to get a renewable private ZIP link for that revision, including Figma and Photoshop native-text reconstruction scripts. If the user already exported from the machine with the fonts, that exact rendered package takes precedence. The Themes editor exports a handoff ZIP with the source, portable layer JSON, SVG and full-frame transparent PNG layers. Carry the JSON for reconstructing native text in Figma or another editor and the PNGs for Premiere overlays. Verify fonts on the destination machine. If the client cannot complete the edit, return the clean plate and identify the exact copy and placement still to apply.
+
 ## 1. Establish the work
 
 Respect an explicit thread or accessible Themes media link. Otherwise call
@@ -193,6 +199,17 @@ Pass `extensionAudio: "silence"` for a muted extension. Repeat the identical too
 `generationRef` in the grid or as the source of the next edit. Report
 `durationSeconds` from the finished file. This workflow requires a server
 that advertises `themes_edit_shot`.
+
+To extend a saved shot, read its generation details and use its original
+`media.videoUrl`. List video models with `inputMode: "extend"`, inspect
+the chosen route, and request its prompt guidance. Pass the inspected
+extension endpoint as `modelId` and the source clip as `referenceVideoUrl`
+to `themes_generate`. Use the inspected settings bucket for the added
+duration and resolution. When the output control offers `extended`, select
+it for a combined clip, or `continuation` for the new segment alone.
+Poll the request and check the saved video's duration and the join before
+reporting success. Forward extension, prequels, loops and edits within a
+shot require separate capability checks.
 
 Generation, character preparation, confirmation, revision, and polling return
 metadata without opening an inline panel. After dispatch, call
