@@ -1,5 +1,7 @@
 # Themes MCP plugin
 
+Version 0.4.0 adds agent guidance for backward shot extension, seamless loops and exact-duration video edits through `themes_edit_shot`. The connected server must expose the new tool.
+
 Source version 0.3.0 adds the opt-in `story-production` skill: brief and coverage planning, cast/set continuity, pilot stills, user-reviewed motion, and resumable verification/handoff. The production tools and native review board require the matching server deployment and database migration. Installing the package alone does not enable them.
 
 

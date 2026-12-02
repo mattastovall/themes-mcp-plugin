@@ -99,6 +99,25 @@ IDs, `unique_id`, and batch IDs do not substitute for generation identity.
 
 ## 5. Inspect and revise
 
+For a prequel, a seamless loop, or an exact running time, call
+`themes_edit_shot` with the saved video's `threadId`, `generationRef`,
+and a stable `idempotencyKey`. Translate the user's request directly:
+
+| User request | operation | seconds |
+| --- | --- | --- |
+| “Give me two seconds before this shot.” | `extend_backward` | 2 seconds of lead-in |
+| “Make this repeat with a three-second return.” | `seamless_loop` | 3 seconds of generated bridge |
+| “Make this exactly 6.25 seconds.” | `exact_duration` | 6.25 seconds total |
+
+Pass optional creative direction in `prompt`. If a loop length is unspecified,
+use a three-second bridge. Each operation can generate up to 15 new seconds.
+Exact duration trims from the end when shortening. Generated segments are
+silent and the source audio is retained. Repeat the identical tool call after
+`nextPollSeconds` while processing. On completion use its new
+`generationRef` in the grid or as the source of the next edit. Report
+`durationSeconds` from the finished file. This workflow requires a server
+that advertises `themes_edit_shot`.
+
 Generation, character preparation, confirmation, revision, and polling return
 metadata without opening an inline panel. After dispatch, call
 `themes_render_generation_grid` once with the returned thread ID to show it.
