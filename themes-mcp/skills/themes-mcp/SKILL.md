@@ -118,6 +118,18 @@ unchanged payload for exact retries. Poll `themes_get_generation` using the
 returned request ID; never submit another generation merely to poll. A queued
 receipt is not ready media. Reconcile uncertain outcomes before another spend.
 For stalled or long-pending work, read [Stalled generation and recovery](references/recovery.md).
+
+## 5. Native studio voices
+
+Use `themes_voices_browse` for built-in/owned and public library voices, and
+`themes_voice_preview` only for an existing catalog sample. To create a voice,
+call `themes_voice_design_audition` with a concise voice brief, then save the
+approved private result with `themes_voice_save`. Private saved and cloned
+voices are valid anywhere a built-in voice is accepted. `themes_voice_speak`
+creates private speech; `themes_voice_use` creates the same speech and attaches
+it to an explicit editable `timelineId` (and optional `clipId`). Both synthesis
+tools require generate permission, credits, and a fresh idempotency key. Saving
+requires preferences permission. Never infer a timeline or publish a voice.
 Inspect `createdAt`, `dispatch.state`, `dispatch.stalled`, `recoveryAction`, and
 correlated `providerRequests`. A durable queued slot resumes through the worker;
 an unknown outcome requires reconciliation. Neither pending nor an empty

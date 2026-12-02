@@ -1,5 +1,10 @@
 # Themes MCP plugin
 
+Version 0.7.0 adds native studio voice parity: built-in and private saved or
+cloned voice discovery, design auditions, private saving, gated speech, and
+explicit use on editable timelines. Voice synthesis remains private and uses
+the same Themes permission and credit checks as the web editor.
+
 Version 0.6.0 adds spoken-line replacement and recording-driven lip sync through `themes_replace_dialogue`. Shot extensions now carry synthesized room tone by default.
 
 Version 0.5.0 adds product swap and motion transfer for saved videos and uploaded footage through `themes_transform_shot`.
