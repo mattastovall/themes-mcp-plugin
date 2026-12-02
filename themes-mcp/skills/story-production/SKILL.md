@@ -53,3 +53,7 @@ Use one auditioned voice per character, version line takes, transcribe tricky pr
 Read [review and handoff](references/review-and-handoff.md). Separate narration sync from visual craft. Verify a criticism against the source before proposing a fix. Prefer a crop, retime or existing asset when it addresses the actual problem. Paid fixes require scoped authorization and a current estimate; the existence of a rejection is not permission to spend.
 
 Touch only the requested shots and lines. Save a new revision and retain source lineage. End each production session with a current board and resumable handoff: exact sequence/revision/pass IDs, selected media, external editable source, dependencies, decisions, costs including unknown outcomes, verification evidence and next steps.
+
+### Edit two takes in AdCut
+
+Call `themes_list_story_cuts` for the board revision. Choose two available video candidate IDs from its `takes` and call `themes_create_story_cut` with the sequence and board revision. It returns the existing cut for the same selection, or creates it in shot order. Use `themes_list_story_cuts` to find earlier cuts. `themes_get_story_cut` returns the current revision, source takes and editor path. Use `themes_trim_story_cut` with the current revision and absolute source in/out seconds. Call `themes_export_story_cut` for the intended revision and poll `themes_get_story_cut` until that export completes or fails. A completed export is a video in the originating thread. Retrying a failed export requeues that revision.
