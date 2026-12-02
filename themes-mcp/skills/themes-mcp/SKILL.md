@@ -99,6 +99,23 @@ IDs, `unique_id`, and batch IDs do not substitute for generation identity.
 
 ## 5. Inspect and revise
 
+For “replace the product in this clip” or “make this character perform that
+movement,” call `themes_transform_shot`. Supply the original video as
+`source` and a clean packshot or target performer still as `appearance`.
+Each accepts a saved generation handle or an owned upload as
+`{"referenceId":123}`. For product_swap name the original object in `target`
+(e.g. “red can held in the right hand”). For motion_transfer use a single
+clearly visible performer, and match framing in the target still. Choose a
+continuous 2–15 second shot. Use `startSeconds` and exclusive `endSeconds`
+for part of a longer clip. Keep the same key and arguments when polling.
+
+The tool returns a private candidate with the original soundtrack and timeline.
+Inspect source, reference, and result at the beginning, middle, end and around
+occlusions. For swaps, check label, silhouette, grip and reappearance. For
+motion, compare pose order, direction, and gesture timing. Tell the user about
+drift. Use a new key only for a deliberate new take.
+
+
 For a prequel, a seamless loop, or an exact running time, call
 `themes_edit_shot` with the saved video's `threadId`, `generationRef`,
 and a stable `idempotencyKey`. Translate the user's request directly:
