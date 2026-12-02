@@ -42,6 +42,38 @@ pitfalls, examples, and dialect metadata. If guidance is unavailable, use the
 inspected contract and ordinary visual description; do not invent provider
 syntax. Catalog descriptions are discovery metadata, not approved guidance.
 
+### Edit and continuity decisions
+
+Infer the requested change and protected details from the brief. Pass the matching
+`editIntent` to `themes_list_models` and follow the returned workspace policy.
+Honor a named model when it supports the required operation. Ask a question
+only if the answer changes the operation or the deliverable.
+
+- **Localized change** (`localized_change`). Use `themes_inpaint_generation`
+  with the approved generation or owned image reference and a region grounded
+  in the source. For a background replacement you can mark the protected pack
+  with `maskRole: "protect"`. Inspect the full-size source before supplying
+  normalized strokes. If the boundary is unclear, obtain the mask first.
+  Pass explicit protected details in `preserve`. Themes builds the provider
+  mask and selects the workspace model. Never submit an unmasked substitute.
+- **New view** (`new_view`). Assign geometry, pose and lighting to their
+  respective references. Inspect silhouette, label and contact points.
+- **Independent variants** (`independent_variants`). Branch from the approved
+  master for every variant. **Cumulative revision** (`cumulative_revision`).
+  Start from the chosen result; return to the last accepted source after drift.
+- **Exact text** (`exact_text`). Prefer an available editable layer or supplied
+  artwork. Inspect exact lettering at delivery size. Flag unreadable text.
+- **Motion or recurring cast** (`animate_frame`, `consistent_cast`). Start
+  motion from the approved still; specify action, camera, timing and ending.
+  Carry confirmed cast references between shots. Pilot the hardest representative
+  shot before scaling an untested workflow within the approved scope.
+
+Inspect source and output and call `themes_record_edit_review` for each reviewed
+output. Score requested change and preservation separately. Record the observed
+defect or evidence, using `uncertain` where the result cannot be verified.
+Read your saved assessment with `themes_get_generation_details` and
+`includeEditReview: true`. A failed review alone does not authorize another paid attempt.
+
 ## 3. Compose the prompt and references
 
 - Describe concrete subject, action, setting, composition, lighting, and style
