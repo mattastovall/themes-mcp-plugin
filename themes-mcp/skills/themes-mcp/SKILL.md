@@ -9,6 +9,10 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
+For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
+read [Creative recipes and reusable libraries](references/recipes.md) before
+planning or executing a recipe.
+
 ## Edit and compare a shot
 
 Call `themes_transform_shot` with the owned source video, thread, stable key, and one operation: `restyle` (materials or art direction), `camera_move` (a trajectory), `camera_angle` (a new viewpoint), or `relight` (sources, shadows and reflections). Describe the wanted change in `prompt`. An appearance still is optional. Select a continuous 2–15 second interval. Generate separate takes from the same source to compare alternatives. Poll with identical arguments and key. On completion call `themes_compare_shot` with the output generationRef. The review MP4 plays original left and edit right on one clock, with source audio. Inspect movement and identity before reporting success.
@@ -298,3 +302,8 @@ Read only the relevant supporting file before using these workflows:
   prepared passes, candidate selection, reviewed delivery, and exports.
 - [Thread context and drafts](references/thread-context.md): attributed request
   history, per-thread Markdown list/read/create/edit/replace/rename/download/delete operations, Purpose sections, revision conflicts, and private view state.
+For saved React Flow canvas workflows, follow [workflow canvas guidance](references/workflow-canvas.md) before editing, quoting, running, or resuming a board.
+
+For a timestamped shot breakdown, submit an owned clip or public YouTube video using [reference analysis](references/reference-analysis.md). For scoring, sound-effect auditions and stem extraction, use [audio studio](references/audio-studio.md).
+
+Use `themes_list_shot_presets` for executable camera, angle, lighting and style choices. Send the returned operation and presetId with the source to `themes_transform_shot`; a prompt can refine the preset.

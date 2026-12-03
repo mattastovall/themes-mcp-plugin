@@ -1,0 +1,3 @@
+# Analyze reference footage
+
+Use `themes_analyze_reference_video` for “reverse-engineer this ad,” a scene list, or a question about a video. Pass the thread, one saved generation handle, owned video reference, or public YouTube watch/shorts URL, and a stable key. Glance summarizes up to four beats; full requests a chronological shot list. Each entry has a source range, visible evidence, camera description and audible evidence. Quote ranges as model estimates and report audio coverage. Reuse the same key for the saved report. Pass maxChargeUsd when a lower maximum is appropriate. For deterministic source frames alone, use the existing media inspection workflow.

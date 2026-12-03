@@ -1,6 +1,6 @@
 {
   "name": "themes-mcp",
-  "version": "0.9.0",
+  "version": "0.10.0",
   "description": "Themes image and video generation workflows with compact MCP payloads, durable references, and grid-first results.",
   "author": {
     "name": "Themes",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Themes",
     "shortDescription": "Create images and videos",
-    "longDescription": "Generate and inspect images and videos, then import owned media into After Effects through the authenticated Themes MCP server.",
+    "longDescription": "Create images, edit and compare shots, score footage, analyze references, and run saved creative workflows. Import owned media into After Effects.",
     "developerName": "Themes",
     "category": "Creativity",
     "capabilities": [
