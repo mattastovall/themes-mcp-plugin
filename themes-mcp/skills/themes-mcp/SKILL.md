@@ -114,7 +114,7 @@ check saved LoRAs before spending on variants or repeating a creative miss.
 Use the model’s savedThemeSearch arguments when provided, adding the actual
 reference context. Search individual effect terms and browse the family without
 keywords. Follow nextCursor as cursor with unchanged filters; deduplicate UUIDs.
-Use includeNsfw only on an explicit request for that catalog. Report partial
+Let the server apply catalog visibility for the verified member. Use includeNsfw=false to exclude mature results. Report partial
 coverage when stopping early. Catalog descriptions are claims to verify on output.
 
 For saved Themes or LoRAs, search with `themes_search_themes`, then inspect the
@@ -307,3 +307,5 @@ For saved React Flow canvas workflows, follow [workflow canvas guidance](referen
 For a timestamped shot breakdown, submit an owned clip or public YouTube video using [reference analysis](references/reference-analysis.md). For scoring, sound-effect auditions and stem extraction, use [audio studio](references/audio-studio.md).
 
 Use `themes_list_shot_presets` for executable camera, angle, lighting and style choices. Send the returned operation and presetId with the source to `themes_transform_shot`; a prompt can refine the preset.
+
+For a Civitai LoRA link call `themes_civitai_lora` with the link, `hasSourceImage` and `hasMask` matching the requested shot. Inspect first. Reuse the returned Theme ID or call action `import` with identical inputs. An incompatible result stops that shot before generation. A similarly named slider for another base is a different adapter.
