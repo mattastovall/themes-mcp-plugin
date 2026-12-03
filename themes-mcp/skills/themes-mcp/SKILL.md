@@ -9,6 +9,7 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
+For one finished image or video, call `themes_show_result` with its thread ID and saved generationRef. The card plays the original, downloads it, and can pass that exact handle back to chat as a reference. Use the gallery for a batch or work in progress.
 For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
