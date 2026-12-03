@@ -100,6 +100,14 @@ Upload or ingest a reference once and reuse its owned `referenceId`.
 Use `items[].referenceId` for per-slot inputs. Never send image bytes, base64,
 data URLs, or large serialized responses as MCP arguments.
 
+For a requested effect such as POV, stabilization, secondary motion or texture,
+check saved LoRAs before spending on variants or repeating a creative miss.
+Use the model’s savedThemeSearch arguments when provided, adding the actual
+reference context. Search individual effect terms and browse the family without
+keywords. Follow nextCursor as cursor with unchanged filters; deduplicate UUIDs.
+Use includeNsfw only on an explicit request for that catalog. Report partial
+coverage when stopping early. Catalog descriptions are claims to verify on output.
+
 For saved Themes or LoRAs, search with `themes_search_themes`, then inspect the
 selected UUID with `themes_inspect_theme` for the actual model and inputs.
 Attach only when requested, using `themeSelection` with `themeId` and the
