@@ -9,6 +9,11 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
+## Edit and compare a shot
+
+Call `themes_transform_shot` with the owned source video, thread, stable key, and one operation: `restyle` (materials or art direction), `camera_move` (a trajectory), `camera_angle` (a new viewpoint), or `relight` (sources, shadows and reflections). Describe the wanted change in `prompt`. An appearance still is optional. Select a continuous 2–15 second interval. Generate separate takes from the same source to compare alternatives. Poll with identical arguments and key. On completion call `themes_compare_shot` with the output generationRef. The review MP4 plays original left and edit right on one clock, with source audio. Inspect movement and identity before reporting success.
+
+
 ## Generate the picture, then set the type
 
 For stills, shots, batches and revisions, keep headline, caption, CTA and legal copy in the edit brief. Prompt for clear space where the type will go. For example, for “Put ‘Doors open Friday’ over a portrait,” generate the portrait with room above the subject and set **Doors open Friday** as its own layer. Preserve intentional in-scene lettering, approved packaging and logos. Honor requests for generated lettering. Spoken dialogue stays in the audio prompt.
