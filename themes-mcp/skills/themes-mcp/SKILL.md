@@ -13,6 +13,17 @@ For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
 
+## Find compatible models and Themes
+
+Use `themes_find_compatible` when asked what works with the user's inputs. Pass
+`request` with the same prompt, media, frames, adapters and settings as generation,
+or `maskedEdit` with the owned source and actual strokes used for inpainting.
+Pass a known `themeId` and `request.modelId` to check one pair quickly. For catalog
+discovery omit both, or use `themeSearch` or `modelsOnly`. Follow `nextCursor`
+with identical filters even across empty pages. Group matches by endpoint and
+Theme ID. Report unverified candidates separately. Reuse the returned modelId
+and themeSelection in the original request only after the user asks to generate.
+
 ## Edit and compare a shot
 
 Call `themes_transform_shot` with the owned source video, thread, stable key, and one operation: `restyle` (materials or art direction), `camera_move` (a trajectory), `camera_angle` (a new viewpoint), or `relight` (sources, shadows and reflections). Describe the wanted change in `prompt`. An appearance still is optional. Select a continuous 2–15 second interval. Generate separate takes from the same source to compare alternatives. Poll with identical arguments and key. On completion call `themes_compare_shot` with the output generationRef. The review MP4 plays original left and edit right on one clock, with source audio. Inspect movement and identity before reporting success.
