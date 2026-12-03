@@ -13,6 +13,19 @@ For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
 
+## Reframe an existing shot or still
+
+Call `themes_reframe(action="discover")` to see framing tools, provider routes,
+catalog candidates and host requirements. Follow nextOffset to exhaust the current catalog. General image/video editors are candidates until exact-input preparation succeeds. For a new ratio, use `plan` with the
+owned source, thread and aspect ratio. For subject following, inspect the first
+frame and supply normalized boxes for each named subject. Review timed fit and
+tracking warnings. Edit the returned normalized center keyframes and send the
+returned `edit` arguments to `render`. Use `read` on the saved output to reopen.
+For a range where subjects cannot fit, use its returned expansion quote action;
+approve the price before executing with `themes_expand_media`. Pass the completed
+expanded generation and original range in `replacements` to render a single cut
+with the original audio. Use `themes_find_compatible` for actual generation inputs.
+
 ## Find compatible models and Themes
 
 Use `themes_find_compatible` when asked what works with the user's inputs. Pass
