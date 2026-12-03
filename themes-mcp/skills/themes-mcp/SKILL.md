@@ -309,3 +309,5 @@ For a timestamped shot breakdown, submit an owned clip or public YouTube video u
 Use `themes_list_shot_presets` for executable camera, angle, lighting and style choices. Send the returned operation and presetId with the source to `themes_transform_shot`; a prompt can refine the preset.
 
 For a Civitai LoRA link call `themes_civitai_lora` with the link, `hasSourceImage` and `hasMask` matching the requested shot. Inspect first. Reuse the returned Theme ID or call action `import` with identical inputs. An incompatible result stops that shot before generation. A similarly named slider for another base is a different adapter.
+
+See [generative workflows](references/generative-workflows.md) for named presenters, Foley, spatial expansion, editable SVG, GIFs and group polling.
