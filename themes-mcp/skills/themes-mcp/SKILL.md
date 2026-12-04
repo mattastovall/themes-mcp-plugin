@@ -5,6 +5,12 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 # Themes creative workflow
 
+## Resolve a pasted `gref_` handle
+
+A value beginning with `gref_` identifies a saved Themes generation. Preserve it verbatim, including the prefix. When someone pastes handles or calls them “reference stills,” start with `themes_get_generation_details` in the owning Themes thread. Wrap each handle as `{"kind":"generation","handle":"<full pasted handle>"}` in the plural `generationRefs` array, even for one item. Use the thread ID from the active Themes project or earlier tool results. If the owning thread is unclear, locate it with `themes_search_threads` using the known project name, or ask for its Themes link.
+
+For metadata, send up to 32 distinct handles per call. For visual inspection of stills, send one call per handle with `includeImage: true`. Pass the same typed handle onward wherever an edit tool accepts a generation reference. Reserve `themes_get_generation` for polling a generation request by its request UUID. If lookup fails, check the argument shape, thread and connected account before reporting an unavailable asset.
+
 Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
