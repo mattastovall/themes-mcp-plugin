@@ -16,6 +16,9 @@ planning or executing a recipe.
 
 ## Reframe an existing shot or still
 
+For a square, landscape or portrait version of existing footage, try a native crop plan first. Use the matching native endcard intact and check protected subjects and text in the planned crop. Polling an existing expansion job only checks its status. Start a separate native plan for the footage. Use paid expansion when the plan shows required content cannot fit or the user asks to synthesize beyond the source. Use the Adobe workflow only when the user requests an Adobe composition or desktop workflow.
+If this client lists only `themes_expand_media` or `themes_adobe_reframe`, its action catalog may be stale. Refresh tools on the Themes app under the workspace plugin settings, then check the inventory on a new turn. If the native action is still unavailable, report the missing action before switching tools.
+
 Call `themes_reframe(action="discover")` to see framing tools, provider routes,
 catalog candidates and host requirements. Follow nextOffset to exhaust the current catalog. General image/video editors are candidates until exact-input preparation succeeds. For a new ratio, use `plan` with the
 owned source, thread and aspect ratio. For subject following, inspect the first
