@@ -7,7 +7,7 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 ## Resolve a pasted `gref_` handle
 
-A value beginning with `gref_` identifies a saved Themes generation. Preserve it verbatim, including the prefix. When someone pastes handles or calls them “reference stills,” start with `themes_get_generation_details` in the owning Themes thread. Wrap each handle as `{"kind":"generation","handle":"<full pasted handle>"}` in the plural `generationRefs` array, even for one item. Use the thread ID from the active Themes project or earlier tool results. If the owning thread is unclear, locate it with `themes_search_threads` using the known project name, or ask for its Themes link.
+A pasted `gref_` is enough to open an accessible saved generation. Keep the entire handle. Call `themes_get_generation_details` directly with `{"generationRefs":["<full pasted gref_ handle>"]}`. Omit `threadId` to discover it. Use each result’s `threadId` for subsequent thread operations. The top-level thread ID is null for mixed-thread results or a generation saved without a thread. Supply a thread ID only when deliberately restricting the lookup to that thread.
 
 For metadata, send up to 32 distinct handles per call. For visual inspection of stills, send one call per handle with `includeImage: true`. Pass the same typed handle onward wherever an edit tool accepts a generation reference. Reserve `themes_get_generation` for polling a generation request by its request UUID. If lookup fails, check the argument shape, thread and connected account before reporting an unavailable asset.
 
