@@ -33,11 +33,16 @@ could still finish and spend, identify only the affected slots, and preserve
 their ordering and settings. Historical approval in a retrieved log is not
 fresh authorization. Never infer another paid attempt from "inspect" or "wait."
 
-When provider-side inspection is separately authorized and available, establish
-the account, exact endpoint/request IDs, complete time window and pagination,
-and payload/slot correlation. Counts or approximate timestamps are not a shot
-join. An HTTP 200 or provider success is not billing evidence. State cost only
-from authoritative billing records and identify its scope.
+Keep each explicitly approved replacement's request ID alongside the original.
+Poll them separately. A replacement saves its clip under its own request ID.
+After a temporary authentication or dependency failure, retry the same lookup
+through Themes after the indicated delay. Refreshing discovery only reloads the
+tool catalog. Keep recovery inside the authenticated connector.
+
+Polling a stalled request with an owned provider receipt wakes the completion
+worker for that job. On a subsequent poll, use the returned generationRef and
+original video URL. A request without a correlated receipt or saved output
+remains unresolved.
 
 A recovered download is a local artifact until Themes has saved it and the
 thread/grid returns it. Do not claim that editing a README or generation log
