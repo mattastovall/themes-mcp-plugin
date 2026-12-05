@@ -182,6 +182,14 @@ returned request ID; never submit another generation merely to poll. A queued
 receipt is not ready media. Reconcile uncertain outcomes before another spend.
 For stalled or long-pending work, read [Stalled generation and recovery](references/recovery.md).
 
+## Editable cuts, timed captions and existing VO
+
+For an edit, reopen the review item's cutId, or find it with themes_list_story_cuts(threadId). For a new cut, pass the selected generation IDs in order to themes_open_thread_cut and retain the returned cutId. Opening the same media again can create another cut. Keep type and clocks off generated plates, and use the existing editor timeline for subsequent revisions.
+
+Read themes_get_story_cut for the current revision, dimensions, assets and layers. Use themes_author_cut_cues in a single batch with stable keys, pixel bounds and font size. For Snapchat-style edits, omit pixel bounds and font size and use the named layouts. Use `layout: "caption-bar"` with one short line or two balanced lines separated by an explicit newline. Keep a phrase together when choosing the break. A 1080×1920 two-line bar has 64 px horizontal text insets and 54 px type. Use `layout: "clock-corner"` for ordinary time stickers. Pick an occasional meaningful beat such as a handoff for `layout: "clock-center"`, then return to the corner. The emphasis sticker is twice the corner size and centered in the entire picture. Read back the cue preview and inspect a rendered frame for every distinct caption and placement. If the copy wraps again or crowds the strip, revise its breaks or split it across timed cues. Use hook, clock or super with exact start/end seconds for editorial copy. For speech, identify the original VO layer and digest. The cue tool reuses matching saved or cached word timings. Supply approved phrases individually; for repeated phrases specify both bounding word IDs. Use previewOnly before committing. If timings are missing, inspect themes_transcribe_story_cut_audio with action=status. Recover an existing provider result with action=recover. Start transcription only when authorized. Unknown or stale pending submissions without a provider ID require reconciliation. For clock-only edits, reuse the original cut and change the clock keys alone; skip transcription and voice generation. Resolve copy discrepancies against the recording before exporting. Reuse the same keys when revising. After a conflict or interrupted save, reopen the cut.
+
+For an approved Themes speech take attach its existing runId, role and startSeconds with themes_attach_story_cut_audio. For an imported take attach the owned audio reference at the intended gain and supply the documented role, transcript, and legacy voiceLabel when available. Read voiceOver in timeline order and match audioAssetId to the playable audioAssets entry. Preserve uncertain legacy voice identities. Verify the actual audio, clock transitions, hook placement and endcard on the exported revision. Store its cut ID, revision, aspect, editor and playback links on the requested review item. Record which casting, still, motion or delivery revision the user actually approved. Use themes_wait_for_jobs with existing IDs on batches and reconcile uncertain submissions before starting replacements.
+
 ## 5. Native studio voices
 
 Use `themes_voices_browse` for built-in/owned and public library voices, and
@@ -351,3 +359,23 @@ Use `themes_list_shot_presets` for executable camera, angle, lighting and style 
 For a Civitai LoRA link call `themes_civitai_lora` with the link, `hasSourceImage` and `hasMask` matching the requested shot. Inspect first. Reuse the returned Theme ID or call action `import` with identical inputs. An incompatible result stops that shot before generation. A similarly named slider for another base is a different adapter.
 
 See [generative workflows](references/generative-workflows.md) for named presenters, Foley, spatial expansion, editable SVG, GIFs and group polling.
+
+### Word timing on the agent’s machine
+
+Check the cut for a digest-matched transcript or an archived alignment for the original take first. Use those words for editorial revisions. For new audio, the authenticated Themes endpoint `POST /api/story-production/cuts/{id}/transcribe` takes `{assetId, action}`. Use `status` to check the cache, `recover` to retrieve an existing provider receipt, or `transcribe` for an authorized new Scribe request. The MCP equivalent is `themes_transcribe_story_cut_audio` with `audioAssetId`.
+
+For offline recognition, use the script shipped alongside this skill with an installed faster-whisper environment (or use uv for the Python dependencies) and a local CTranslate2 Whisper model directory:
+
+```sh
+uv run scripts/transcribe-local.py take.m4a --asset-id ASSET_ID --model /path/to/model --output words.json
+```
+
+Run that command from this skill directory. The script reads the original file locally and emits its SHA-256 and word timings in editor ticks (240,000 per second). In a hosted cut, submit the result through `themes_apply_timeline_operations` as `{type:"putTranscript", transcript: …}` at the expected revision. Then use `themes_author_cut_cues` with the original source layer and the approved phrases. Keep hooks and clocks as independent timed layers.
+
+In a Themes source checkout with the editor runtime installed, apply the same cue JSON locally and optionally render a WebM:
+
+```sh
+bun --conditions=react-server scripts/story-cut/local.ts --input original.adcut --transcript words.json --cues cues.json --output edited.adcut --render preview.webm
+```
+
+Omit `--transcript` for edits using saved words or independent clocks. The portable project contains its source media and opens via the editor’s project import.
