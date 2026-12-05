@@ -192,6 +192,15 @@ which discovery step broke. As of 2026-09-30 production metadata advertises a
 `registration_endpoint`; a full browser sign-in and consent has not been
 verified from OpenCode itself.
 
+### OpenCode Desktop panel
+
+With OpenCode Desktop 2.4.4, copy the bundled `opencode-panel` directory to
+`~/.config/opencode/plugins/themes-panel/` (create the parent directory if needed).
+In a chat, select **+ → Themes** in the session panel or run `/themes`.
+The panel opens the most recent Themes thread identified in the chat’s loaded
+Themes tool results or linked in an assistant reply. If none is identified, it opens the Themes generation workspace.
+Sign in to Themes in the panel if prompted. The desktop Browser extension must be enabled.
+
 ## Branding and schema support (0.1.4)
 
 The portable manifest and Codex compatibility overlay both reference the bundled

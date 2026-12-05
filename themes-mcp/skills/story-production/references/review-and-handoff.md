@@ -8,9 +8,11 @@ Track quoted, reserved, settled and uncertain costs separately. Totals need curr
 
 Verification records identify the output and version, check, method, result, timestamp and limitations. Check dimensions, duration, frame rate, decoding, audio presence, loudness/peaks, text/framing, transitions and last frame. Sampled frames do not prove full motion or sound. Opening an editable source with dependencies is a separate check. Export success is not creative acceptance or legal approval.
 
+Embed the selected media in the HTML or keep it alongside the board using relative paths. Open the saved file locally and verify the visuals before linking it. For clients without local filesystem access, provide downloadable HTML with embedded visuals when supported.
+
 ## Handoff template
 
-- Project key, thread ID, explicit sequence ID, board/source revision and review URL
+- Project key, thread ID, explicit sequence ID, board/source revision and local HTML review file
 - Current stage and selected candidates by shot key
 - Script/line table and pinned voice takes
 - Cast, set masters, camera plan and continuity decisions

@@ -20,6 +20,10 @@ For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
 
+## Deliver a review board
+
+Deliver storyboards and keyframe review boards as a local HTML file by default. Update the same file in the project review folder for revisions. Show the version and, for each beat in order, its timecode, year or setting and any time shift, selected visual, and exact spoken line. Embed the media or use local relative assets. Verify the file and its visuals open locally, then link the HTML file in the handoff. Use a Space page or another hosted review destination only when the user explicitly requests it. In clients without workspace access, return downloadable HTML with embedded visuals when supported.
+
 ## Reframe an existing shot or still
 
 For a square, landscape or portrait version of existing footage, try a native crop plan first. Use the matching native endcard intact and check protected subjects and text in the planned crop. Polling an existing expansion job only checks its status. Start a separate native plan for the footage. Use paid expansion when the plan shows required content cannot fit or the user asks to synthesize beyond the source. Use the Adobe workflow only when the user requests an Adobe composition or desktop workflow.
@@ -76,6 +80,8 @@ generation; opening a workspace, inspecting media, or restoring a draft does not
 For document work, read [Thread Markdown operations](references/thread-context.md#saved-markdown-documents) before editing. These tools also work in the in-app chat agent. Use `themes_list_thread_files` to discover user documents, then `themes_read_thread_file` before editing. Preserve the stored `# Purpose` section and Markdown formatting; pass the current `version` on every edit, replacement, rename or delete. On conflict re-read and reconcile, never overwrite with a guessed newer revision. The complete document is limited to 256 KiB UTF-8, including Purpose. Generated `context.md` and media notes are separate and read-only. Use `themes_download_thread_file` for the saved result; a browser download path requires a browser session, not MCP OAuth. Do not apply media-generation steps to a file-only request.
 
 ## 2. Choose the model and read its guidance
+
+For a new take of a saved shot, read its generation details and preserve the prompt, ordered references, and start and end frames. Use the historical model only when the user requests the original. Otherwise list current MCP-enabled models for the input mode and check candidates with themes_find_compatible using the actual prompt, frames and requested settings. Select a confirmed match and show its exact endpoint. If none match, report that before generating.
 
 Honor a named model. Otherwise use `themes_list_models` for the intended output
 and input mode, preferring compatible favorites. `kind` means image or video;

@@ -17,10 +17,10 @@ When available, use these boundaries:
 
 - `themes_save_story_production`: enroll the exact sequence/board revision and save the production metadata, export naming, external handoff, verification evidence and reported cost state. Use `expectedRevision: null` only for the first record; use the returned revision for subsequent saves. Approval fields are deliberately excluded.
 - `themes_get_story_production`: resume the current persisted record and inspect selected still identities and its handoff manifest. Always carry the explicit `sequenceId` and `boardRevisionId`.
-- `themes_open_story_production`: show the compact review and its exact revision link when the user asks to review it. Data reads and saves do not open another widget.
+- `themes_open_story_production`: show the compact native review and its exact revision link when the user requests the Themes board or needs its approval controls. Data reads and saves do not open another widget.
 - The authenticated board records user approval and prepares motion without dispatch. Carry its returned pass ID into `themes_dispatch_sequence_pass` only when generation is authorized. Dispatch rechecks the approved selections. Never imitate approval by writing shot metadata.
 
-The sequence is the durable production identity. Keep one review board URL for it, update its revision, retain earlier rounds, and identify the exact version being reviewed. A board is private under the thread's access rules; sharing is a separate user instruction.
+The sequence is the durable production identity. Keep its revision and earlier rounds in Themes. Deliver a local HTML file in the project review folder by default. Update the same local path each round and label the revision. Use a Space page or other hosted delivery only on explicit request. Keep approval actions in the authenticated Themes board.
 
 ## Develop before generating
 
@@ -36,7 +36,7 @@ Establish owned character and set references, then compose one first frame per s
 
 Prepare immutable passes without spend, inspect warnings and pricing, then dispatch within the user's authorized scope. Persist request IDs before polling, preserve exact retry keys, and reconcile uncertain provider outcomes. Do not infer zero spend from an error or missing provider ID. Never regenerate to repair a missing preview.
 
-Update the existing review board after each completed or rejected round, before reporting the result. Every shot carries its line, timing, location, framing, selected candidate and concrete review note. Show all current frames, prior rounds, master references and relevant continuity pairs. If an update fails, state that the board is stale and retain the results for recovery.
+Update the existing review board after each completed or rejected round, before reporting the result. Each beat shows its timecode, year or setting, any time shift, selected visual and exact spoken line. Include framing and concrete review notes when available. Show all current frames, prior rounds, master references and relevant continuity pairs. If an update fails, state that the board is stale and retain the results for recovery.
 
 “Agent-ready” is an assessment. User approval is a separate attributed decision about exact source revisions and selected stills. Selection alone is not approval. Obtain the user's still approval before motion for this staged workflow. Replaced stills or changed relevant source invalidate the affected approval; do not carry it forward implicitly. Preserve approvals for unchanged work only when the server verifies their scope.
 
