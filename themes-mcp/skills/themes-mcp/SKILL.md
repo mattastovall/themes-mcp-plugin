@@ -390,12 +390,22 @@ For Codex code mode, discover both connected style tools by their exported names
 ```js
 const destination = source === "themes" ? "adcut" : "themes";
 async function call(app, operation, args) {
-  const suffix = "__" + app + "_style_" + operation;
-  const tool = ALL_TOOLS.find(t => t.name.endsWith(suffix));
-  if (!tool) throw Error("Missing connected tool " + app + "_style_" + operation);
-  const result = await tools[tool.name](args);
-  if (result.isError) throw Error(app + " " + operation + " failed");
-  return result.structuredContent ?? JSON.parse(result.content.find(p => p.type === "text").text);
+  const name = app + "_style_" + operation;
+  const connector = app === "adcut" ? "adcut_mcp" : "themes";
+  const candidates = [
+    "mcp__codex_apps__" + connector + "_" + name,
+    "mcp__codex_apps__" + connector + "__" + name,
+    "mcp__" + app + "__" + name,
+    "mcp__" + app + "_" + name,
+  ];
+  const tool = candidates.find(candidate => ALL_TOOLS.some(t => t.name === candidate));
+  if (!tool) throw Error("Missing connected tool " + name);
+  let result = await tools[tool](args);
+  while (result.structuredContent && !result.isError) result = result.structuredContent;
+  if (result.isError) throw Error(name + " failed");
+  return Array.isArray(result.content)
+    ? JSON.parse(result.content.find(item => item.type === "text").text)
+    : result;
 }
 const envelope = await call(source, "export", {id, revision});
 const origin = envelope.payload.origin;
