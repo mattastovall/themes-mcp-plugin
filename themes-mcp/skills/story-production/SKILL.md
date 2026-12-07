@@ -7,6 +7,13 @@ description: Plan, produce, review and resume character-driven story ads, animat
 
 Use this workflow when the user asks for a narrative production or opts into staged production. Ordinary image requests use themes-mcp. Read that skill for generation, identity, polling and recovery contracts.
 
+## Present items and choices
+
+Use `themes_present` for a single item, a shortlist, or several groups in one review. Each group has a label and a selection mode (`none`, `one`, or `many`). Give every item a stable ID and a readable label. Include full script text, exact returned image/video URLs for generated characters, and playable audio for voice candidates. Use existing `voicePreview` arguments for private or catalog samples. Keep selected generation handles, speech runs, and script versions tied to their group. In text-only clients, show the complete texts and available media links with selection labels.
+
+For voice discovery use `themes_voices_browse` across the available providers. Present the curated shortlist together, with one group per undecided concept. Reuse recorded candidates. A review choice identifies the item the user picked. Follow their instructions about recording, applying it, or exporting.
+
+
 ## Establish the production
 
 Continue the explicit accessible thread and sequence. A thread can contain multiple sequences; never guess the current sequence. Record the brief, exact supplied copy, audience, placement, aspect, tone, existing assets, exclusions and authorized budget. Ask only about missing decisions that materially change the work. Preserve supplied copy; flag timing conflicts instead of shortening it silently.

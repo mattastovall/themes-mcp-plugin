@@ -5,6 +5,12 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 # Themes creative workflow
 
+## Present items and choices
+
+Use `themes_present` for a single item, a shortlist, or several groups in one review. Each group has a label and a selection mode (`none`, `one`, or `many`). Give every item a stable ID and a readable label. Include full script text, exact returned image/video URLs for generated characters, and playable audio for voice candidates. Use existing `voicePreview` arguments for private or catalog samples. Keep selected generation handles, speech runs, and script versions tied to their group. In text-only clients, show the complete texts and available media links with selection labels.
+
+For voice discovery use `themes_voices_browse` across the available providers. Present the curated shortlist together, with one group per undecided concept. Reuse recorded candidates. A review choice identifies the item the user picked. Follow their instructions about recording, applying it, or exporting.
+
 ## Resolve a pasted `gref_` handle
 
 A pasted `gref_` is enough to open an accessible saved generation. Keep the entire handle. Call `themes_get_generation_details` directly with `{"generationRefs":["<full pasted gref_ handle>"]}`. Omit `threadId` to discover it. Use each result’s `threadId` for subsequent thread operations. The top-level thread ID is null for mixed-thread results or a generation saved without a thread. Supply a thread ID only when deliberately restricting the lookup to that thread.
@@ -332,7 +338,7 @@ For character-driven narrative ads, animated explainers, staged still-to-motion 
 
 ## Voice library
 
-Call `themes_voices_browse` to open the inline ElevenLabs picker. Search owned
+Call `themes_voices_browse` to open the inline voice picker. Search owned
 account voices or the public library. Selection sends a `Use this voice`
 message; it does not apply a voice, create speech, add a library voice, or
 approve a paid operation. `themes_voice_preview` is widget-internal and returns
