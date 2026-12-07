@@ -379,3 +379,29 @@ bun --conditions=react-server scripts/story-cut/local.ts --input original.adcut 
 ```
 
 Omit `--transcript` for edits using saved words or independent clocks. The portable project contains its source media and opens via the editor’s project import.
+
+For a reusable video style, discover themes_styles_list and themes_style_get. Author the transferable rules, distinguish observed features from user direction, and name what varies on the next brief. Save privately with themes_style_save and the current expectedRevision. Use themes_style_export and the destination style import to transfer a frozen revision. Worked examples reference source identities and stay subject to source access. Use themes_style_apply with the explicit sequence and board revision before preparing a pass. Saving and applying do not dispatch generation.
+Discover graph and narrated explainer recipes with `themes_animation_recipes`. Save the chosen recipe ID, version, accent and leadFrames in the style definition. Keep values, cause, mechanism, effect, and aligned words in the destination brief. Call `themes_animation_compose` on the pinned revision. For an audio edit, recompile with the new transcript timing and inspect the frames before and after the reveal. Use the returned cut as the local renderer input, or request `layerPage: 0` and follow `nextPage` to read the editable composition layers. Render with the destination narration track.
+Select the source app, style ID, and exact revision. In a host with both authorized MCP clients, run the bundled `scripts/transfer-style.mjs` helper inside the host. Pass `transferStyle({source,id,revision}, (app, request) => clients[app].callTool(request))` and return its destination pin to the agent. The callback uses the existing client for each app. Keep the export result inside the host call. Use the returned local ID and revision for compose or apply. On a host without cross-tool scripting, use the apps’ style-file export and import controls.
+
+
+For Codex code mode, discover both connected style tools by their exported names. Forward the result inside one host call, keeping the payload out of model-visible output. Set `source`, `id`, and `revision` to the selected pin before running this block.
+
+```js
+const destination = source === "themes" ? "adcut" : "themes";
+async function call(app, operation, args) {
+  const suffix = "__" + app + "_style_" + operation;
+  const tool = ALL_TOOLS.find(t => t.name.endsWith(suffix));
+  if (!tool) throw Error("Missing connected tool " + app + "_style_" + operation);
+  const result = await tools[tool.name](args);
+  if (result.isError) throw Error(app + " " + operation + " failed");
+  return result.structuredContent ?? JSON.parse(result.content.find(p => p.type === "text").text);
+}
+const envelope = await call(source, "export", {id, revision});
+const origin = envelope.payload.origin;
+if (origin.app !== source || origin.styleId !== id || origin.revision !== revision) throw Error("Wrong source revision");
+const saved = await call(destination, "import", {envelope});
+if (saved.importDigest !== envelope.digest || saved.parent?.styleId !== id ||
+    saved.parent?.app !== source || saved.parent?.revision !== revision) throw Error("Wrong imported revision");
+text({app: destination, id: saved.id, revision: saved.revision, parent: origin});
+```
