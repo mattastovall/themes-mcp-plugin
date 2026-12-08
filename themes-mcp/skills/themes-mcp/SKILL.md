@@ -421,3 +421,7 @@ if (saved.importDigest !== envelope.digest || saved.parent?.styleId !== id ||
     saved.parent?.app !== source || saved.parent?.revision !== revision) throw Error("Wrong imported revision");
 text({app: destination, id: saved.id, revision: saved.revision, parent: origin});
 ```
+
+## Social Video QC
+
+Use `themes_social_video_qc` for social placement bounds. Available guides include 9:16 Meta Reels, TikTok In-Feed and YouTube Shorts, 1:1 and 4:5 Meta Feed, and 1:1 and 16:9 YouTube video ads. Pass canvas dimensions and optional pixel boxes for captions, logos or CTAs. In the story cut editor viewer menu, open Social Video QC to show a preview guide, scan an exported video, and download the MCP input with consecutive frame timestamps. Pass that input for repeated-frame and flicker candidates. Check candidates against the video before changing a cut. TikTok, Shorts and Meta Feed guides are estimates. The result lists the selected placement’s supported ratios and leaves the safe rectangle empty if the canvas does not match.
