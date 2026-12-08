@@ -425,3 +425,9 @@ text({app: destination, id: saved.id, revision: saved.revision, parent: origin})
 ## Social Video QC
 
 Use `themes_social_video_qc` for social placement bounds. Available guides include 9:16 Meta Reels, TikTok In-Feed and YouTube Shorts, 1:1 and 4:5 Meta Feed, and 1:1 and 16:9 YouTube video ads. Pass canvas dimensions and optional pixel boxes for captions, logos or CTAs. In the story cut editor viewer menu, open Social Video QC to show a preview guide, scan an exported video, and download the MCP input with consecutive frame timestamps. Pass that input for repeated-frame and flicker candidates. Check candidates against the video before changing a cut. TikTok, Shorts and Meta Feed guides are estimates. The result lists the selected placement’s supported ratios and leaves the safe rectangle empty if the canvas does not match.
+
+
+## Asset context and portable cuts
+
+For a local portable cut, run `bun scripts/story-cut/read-asset-context.ts project.adcut` from the Themes checkout to list media clips. Repeat with the returned composition ID and layer ID to read the saved request and inspection reports. Inspection timestamps refer to the original source. A null context means the package has no record for this source.
+For a saved generation, use `themes_get_asset_context` with its server-issued `generationRef` to recover the request before iterating. For an owned cut, use `themes_get_asset_context` with `cutId` and either `assetId` or `compositionId` and `layerId`. Reuse recorded observations where their sampled times and modalities cover the question. Use **Download project** for a portable handoff with up-to-date evidence. **Export to thread** renders a playable video. Transfer the editable `.adcut` project when the recipient needs the request, timeline and prior inspections.
