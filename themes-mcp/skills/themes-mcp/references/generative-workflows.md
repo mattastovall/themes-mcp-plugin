@@ -8,7 +8,7 @@
 | “Make Foley for this action” | Use `themes_generate_video_sfx` with the owned video, duration and optional sound direction. Quote first. Execute with the accepted ceiling and the same key. Poll `themes_get_audio_studio_job` and use the owned audio reference in the cut. |
 | “Give me a vector and a looping preview” | Generate an original drawing with `themes_generate_svg`, or trace an owned still with `themes_trace_svg`. Quote first, then use the approved ceiling. Use `themes_export_gif` on the saved video for a silent animation. |
 | “How much for these takes?” | Use `themes_quote_generations` for a list of models, counts and video durations. Unknown prices leave the total open. For a tool with its own quote action, use its operation-specific quote before executing. |
-| “Check all my runs” | Use `themes_wait_for_jobs` with existing job IDs. Retain individual failures and retry only the pending lookups. Reuse the original idempotency key after an interrupted response. |
+| “Check all my runs” | Use `themes_wait_for_jobs` with existing job IDs. Pass up to 25 jobs together. For generation-only waits, pass the returned `nextPollAfterMs` as `waitForChangeMs` with the pending IDs. A committed completion wakes that request. For mixed jobs, wait the interval before checking again. Surface individual failures and unavailable results. Reuse the original idempotency key after an interrupted response. |
 
 Keep generated plates free of headlines, captions and calls to action. Add editable text after generation in the Themes editor.
 
