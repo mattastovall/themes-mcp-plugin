@@ -7,6 +7,16 @@ description: Plan, produce, review and resume character-driven story ads, animat
 
 Use this workflow when the user asks for a narrative production or opts into staged production. Ordinary image requests use themes-mcp. Read that skill for generation, identity, polling and recovery contracts.
 
+## Adapt a recipe to the brief
+
+Name the audience, the question the pictures must answer, and the subject whose visible change answers it. Transfer the example’s framing, pacing and reveal to that subject. If a named campaign and an example point to different subjects, state the interpretation and draft a reversible four-panel board around the campaign goal. Ask about the metaphor only if the user still explicitly needs it before committing production resources. Preserve the existing approved cut while exploring a competing direction.
+
+For `zach-3d-films` or its alias, use a distinct visual job per panel: show the lived problem, show evidence, reveal the cause, show what the subject does next. Write the subject, action and camera for each. Reuse the character and setting for continuity. Change the information and silhouette at each cut. One effective sequence moves from a human close-up to a wide environmental clue to a mechanism detail to a new action. Inspect the rendered frames with subtitles hidden. Can a viewer infer the question and its answer? Verify any product claims from the brief's brand sources.
+
+Build actual subject-specific frames in Blender, Three.js or the authorized Themes generation workflow. For the editable animatic, pass one PNG per beat in `shots` with `startFrame`, `imageSha256`, and `action`; the first starts at zero. Attach the images before applying the recipe. The procedural fallback supports older briefs. Use short editable subtitle phrases with a high-contrast backing or outline, clear of important action and platform UI. Use a word highlight only when original VO word timing is available. Inspect at phone size with and without captions.
+
+For motion approval, inspect the outgoing and incoming pictures at **every** cut, especially any timestamp the reviewer calls out. Use the actual timeline frame rate and edit points. Run `python3 scripts/review-cuts.py movie.mp4 --fps 24 --cuts 120,240 --out pairs` from this skill folder (example frame numbers). Use a clean picture render when available. Inspect the pair sheet and play through flagged boundaries at delivery size. A caption change or a slightly different pose can mask a repeated composition. Reframe, change action or merge the beat unless the match cut has a deliberate storytelling purpose. Derive shot, transition and subtitle counts from the saved timeline; reconcile them with the render before marking verification complete.
+
 ## Six-style What If cut
 Discover `six-style-what-if` with `themes_animation_recipes`. Bind one subject and one original WAV to six ordered beats: low-poly, block town, paper cutout, cutaway, pixel art, flat motion. Reuse matching assets. Quote any needed generation separately. For each 640×360 PNG retain its SHA-256, start frame (30 fps) and approved caption. Use the WAV digest and total duration. Save the recipe as a version 1 style and call `themes_animation_compose` with the saved style ID and revision. Keep the full returned cut JSON.
 
