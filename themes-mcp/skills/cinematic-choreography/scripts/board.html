@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  />
+  <title>Beat editor</title>
+  <style>
+    #roles {
+      display: grid;
+      gap: 8px;
+    }
+    #roles .file {
+      justify-self: start;
+      margin-bottom: 12px;
+    }
+    .flags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 6px;
+    }
+    .flags button {
+      padding: 3px 6px;
+      font-size: 12px;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #121315;
+      color: #eee;
+      font: 15px/1.45 system-ui;
+    }
+    header,
+    footer,
+    .bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header {
+      padding: 16px 3vw;
+      border-bottom: 1px solid #333;
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 auto 0 0;
+    }
+    h2 {
+      font-size: 16px;
+    }
+    small,
+    #status,
+    time {
+      color: #b9bec7;
+    }
+    main {
+      display: grid;
+      grid-template-columns: minmax(280px, 34%) 1fr;
+      gap: 3vw;
+      padding: 22px 3vw;
+    }
+    aside {
+      position: sticky;
+      top: 18px;
+      align-self: start;
+    }
+    #screen {
+      position: relative;
+      background: black;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    video {
+      display: block;
+      width: 100%;
+      height: 51vh;
+      object-fit: contain;
+    }
+    #alt {
+      position: absolute;
+      inset: 0;
+      background: black;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    #caption {
+      position: absolute;
+      bottom: 16%;
+      width: 100%;
+      text-align: center;
+      font-weight: 850;
+      font-size: 26px;
+      text-shadow: 0 1px 5px black;
+      pointer-events: none;
+    }
+    button,
+    input,
+    textarea,
+    .file {
+      background: #24262b;
+      border: 1px solid #444850;
+      color: inherit;
+      border-radius: 7px;
+      padding: 8px 12px;
+      font: inherit;
+    }
+    button,
+    .file {
+      cursor: pointer;
+    }
+    button:hover,
+    .file:hover {
+      background: #34373e;
+    }
+    button.primary,
+    .active {
+      background: #c3f5c8;
+      color: #112216;
+      border-color: transparent;
+    }
+    footer {
+      margin: 12px 0;
+    }
+    article {
+      border: 1px solid #383b42;
+      border-radius: 12px;
+      margin: 0 0 12px;
+      padding: 14px;
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 16px;
+    }
+    article.current {
+      border-color: #ace3b4;
+    }
+    article.omit {
+      opacity: 0.6;
+    }
+    img {
+      width: 100%;
+      height: 112px;
+      object-fit: contain;
+      background: black;
+    }
+    .thumb {
+      padding: 0;
+      align-self: start;
+      overflow: hidden;
+    }
+    input[type="text"],
+    textarea {
+      width: 100%;
+      min-width: 0;
+      margin: 5px 0;
+    }
+    input[type="number"] {
+      width: 90px;
+      padding: 5px;
+    }
+    textarea {
+      resize: vertical;
+    }
+    label {
+      font-size: 13px;
+      color: #d5d8df;
+    }
+    .word {
+      border: none;
+      padding: 3px 5px;
+      margin: 2px;
+      background: #25282e;
+    }
+    .words {
+      margin: 8px 0;
+    }
+    .word.active {
+      background: #c3f5c8;
+    }
+    #status {
+      min-height: 22px;
+      overflow-wrap: anywhere;
+    }
+    .flags {
+      color: #ffc390;
+      font-size: 13px;
+    }
+    p {
+      margin: 6px 0;
+    }
+    @media (max-width: 780px) {
+      main {
+        display: block;
+      }
+      aside {
+        position: static;
+      }
+      video {
+        height: 40vh;
+      }
+      article {
+        grid-template-columns: 66px 1fr;
+        gap: 9px;
+      }
+      header {
+        padding: 12px;
+      }
+    }
+  </style>
+  <header>
+    <h1>Beat editor</h1>
+    <span id="summary"></span><button id="undo">Undo</button
+    ><label class="file"
+      >Open edits<input hidden type="file" id="load" accept=".json" /></label
+    ><button class="primary" id="save">Save edits</button>
+  </header>
+  <main>
+    <aside>
+      <div id="screen">
+        <video id="video" playsinline></video
+        ><video id="alt" muted hidden playsinline></video>
+        <div id="caption"></div>
+      </div>
+      <footer>
+        <button id="play">Play edit</button><time id="clock"></time
+        ><input
+          type="range"
+          id="seek"
+          min="0"
+          step=".01"
+          value="0"
+          aria-label="Source time"
+        />
+      </footer>
+      <div class="bar">
+        <label><input type="checkbox" id="captions" /> Word captions</label
+        ><label><input type="checkbox" id="original" /> Original picture</label
+        ><button id="split">Split at playhead</button>
+      </div>
+      <p id="status" role="status"></p>
+      <h2>Cast direction</h2>
+      <small
+        >Assign a role to each appearance. A change here directs every matching
+        shot. Attach finished takes below to change the picture.</small
+      >
+      <div id="roles"></div>
+    </aside>
+    <section>
+      <div class="bar">
+        <h2>Source beats</h2>
+        <button id="gaps">Review gaps</button
+        ><button id="safe">Skip silent black</button>
+      </div>
+      <p>
+        <small
+          >Click a word to seek. Shift-click another to cut the range.
+          Double-click to correct a word. Skips shorten picture and sound.
+          Replacement takes keep the original soundtrack.</small
+        >
+      </p>
+      <div id="beats"></div>
+    </section>
+  </main>
+  <script>
+    let board = BOARD_PAYLOAD;
+    const media = MEDIA_PAYLOAD;
+    function source(name) {
+      return Object.hasOwn(media, name)
+        ? media[name]
+        : encodeURIComponent(name);
+    }
+    const $ = (id) => document.getElementById(id),
+      video = $("video"),
+      alt = $("alt"),
+      files = new Map(),
+      historyStack = [];
+    video.poster = source("b001.jpg");
+    video.src = source("preview.mp4");
+    const originalHash = board.sha256;
+    let anchor = null,
+      onlyGaps = false,
+      solo = null,
+      previous = null;
+    function status(message) {
+      $("status").textContent = message;
+    }
+    function checkpoint() {
+      historyStack.push(JSON.stringify(board));
+      if (historyStack.length > 60) historyStack.shift();
+    }
+    function change(action) {
+      checkpoint();
+      solo = null;
+      action();
+      board.revision++;
+      paint();
+    }
+    function split(t) {
+      const i = board.beats.findIndex(
+        (b) => b.start + 0.001 < t && t < b.end - 0.001,
+      );
+      if (i < 0) return;
+      const b = board.beats[i];
+      board.beats.splice(
+        i,
+        1,
+        { ...b, end: t },
+        {
+          ...b,
+          start: t,
+          id: b.id + "_" + Math.round(t * 1000),
+          offset: b.replacement ? (b.offset || 0) + t - b.start : 0,
+        },
+      );
+    }
+    function jump(t) {
+      solo = null;
+      video.currentTime = t;
+      previous = null;
+      sync();
+    }
+    function wordClick(w, e) {
+      if (e.shiftKey && anchor) {
+        const start = Math.min(anchor.start, w.start),
+          end = Math.max(anchor.end, w.end);
+        change(() => skip(start, end));
+        anchor = null;
+        status("Range skipped. Undo restores the edit.");
+        return;
+      }
+      anchor = w;
+      jump(w.start);
+      status("Shift-click the last word to skip this range.");
+    }
+    function skip(start, end) {
+      // Avoid leaving a fraction of a frame at a detector boundary.
+      for (const b of board.beats) {
+        if (start >= b.start && start - b.start < 1 / 30) start = b.start;
+        if (end <= b.end && b.end - end < 1 / 30) end = b.end;
+      }
+      split(start);
+      split(end);
+      for (const b of board.beats)
+        if (b.start >= start - 0.001 && b.end <= end + 0.001) b.keep = false;
+    }
+    function paint() {
+      previous = null;
+      alt.hidden = true;
+      alt.pause();
+      const duration = board.beats.reduce(
+        (n, b) => n + (b.keep ? b.end - b.start : 0),
+        0,
+      );
+      $("summary").textContent =
+        board.beats.length + " beats · " + duration.toFixed(2) + "s kept";
+      $("captions").checked = board.captions;
+      $("seek").max = board.media.duration;
+      $("beats").replaceChildren();
+      $("roles").replaceChildren();
+      for (const role of new Set(
+        board.beats
+          .flatMap((b) => [b.role, ...(b.actors || [])])
+          .filter(Boolean),
+      )) {
+        const label = document.createElement("label");
+        label.textContent = role;
+        const field = document.createElement("input");
+        field.type = "text";
+        field.placeholder = "Replacement identity or reference";
+        field.value = Object.hasOwn(board.cast, role) ? board.cast[role] : "";
+        field.onfocus = () => checkpoint();
+        field.oninput = () => {
+          board.cast = { ...board.cast, [role]: field.value };
+          board.revision++;
+        };
+        const batch = document.createElement("label");
+        batch.className = "file";
+        batch.textContent = "Attach takes by beat ID";
+        const picker = document.createElement("input");
+        picker.type = "file";
+        picker.multiple = true;
+        picker.hidden = true;
+        picker.accept = "video/*";
+        picker.onchange = () => {
+          const matches = [];
+          for (const f of picker.files) {
+            const beat = board.beats.find(
+              (b) =>
+                (b.role === role || b.actors?.includes(role)) &&
+                b.id === f.name.replace(/\.[^.]+$/, ""),
+            );
+            if (!beat || matches.some((x) => x.beat === beat)) {
+              status("Use one file per matching beat ID, such as b001.mp4");
+              return;
+            }
+            matches.push({ beat, f });
+          }
+          change(() => {
+            for (const { beat, f } of matches) {
+              files.set(f.name, { file: f, url: URL.createObjectURL(f) });
+              beat.replacement = f.name;
+              beat.offset = 0;
+            }
+          });
+          status(
+            matches.length +
+              " takes attached. Keep the files beside your edit.",
+          );
+        };
+        batch.append(picker);
+        label.append(field);
+        $("roles").append(label, batch);
+      }
+      for (const b of board.beats) {
+        if (
+          onlyGaps &&
+          !board.signals.some(
+            (g) => Math.min(g.end, b.end) - Math.max(g.start, b.start) >= 0.04,
+          )
+        )
+          continue;
+        const card = document.createElement("article");
+        card.classList.toggle("omit", !b.keep);
+        card.innerHTML =
+          '<button class="thumb"><img alt=""><span>Play beat</span></button><div><div class="bar"><strong></strong><label>In <input type="number" step=".001"></label><label>Out <input type="number" step=".001"></label><label><input type="checkbox"> Keep</label></div><span class="flags"></span><input type="text" aria-label="Beat label"><div class="words"></div><input type="text" placeholder="Character / role" aria-label="Character"><textarea rows="2" placeholder="Direct a change to this shot" aria-label="Shot direction"></textarea><div class="bar"><label class="file">Replace picture<input type="file" hidden accept="video/*"></label><button class="clear">Restore</button><small></small></div></div>';
+        const find = (s) => card.querySelector(s);
+        card.id = "beat-" + b.id;
+        find("strong").textContent = b.id;
+        find("img").src = source(b.id.split("_")[0] + ".jpg");
+        for (const gap of board.signals) {
+          const start = Math.max(gap.start, b.start),
+            end = Math.min(gap.end, b.end);
+          if (end - start < 0.04) continue;
+          const button = document.createElement("button");
+          button.textContent =
+            "Skip " + gap.kind + " " + start.toFixed(2) + "–" + end.toFixed(2);
+          button.onclick = () => change(() => skip(start, end));
+          find(".flags").append(button);
+        }
+        find("small").textContent = b.replacement
+          ? "Attached · " + b.replacement.slice(0, 20)
+          : "";
+        if (b.actors?.length) {
+          const names = document.createElement("small");
+          names.textContent = "Scene cast · " + b.actors.join(", ");
+          find(".words").before(names);
+        }
+        find(".thumb").onclick = () => {
+          jump(b.start);
+          solo = b;
+          video.play();
+        };
+        find(".clear").onclick = () =>
+          change(() => {
+            b.replacement = "";
+            b.offset = 0;
+          });
+        find("[type=file]").onchange = (e) => {
+          const f = e.target.files[0];
+          if (!f) return;
+          if (
+            files.has(f.name) &&
+            files.get(f.name).file !== f &&
+            !confirm("Replace all uses of " + f.name + "?")
+          )
+            return;
+          files.set(f.name, { file: f, url: URL.createObjectURL(f) });
+          change(() => {
+            b.replacement = f.name;
+            b.offset = 0;
+          });
+          status("Keep " + f.name + " beside the saved JSON for rendering.");
+        };
+        const keep = find("[type=checkbox]");
+        keep.checked = b.keep;
+        keep.onchange = () => change(() => (b.keep = keep.checked));
+        card.querySelectorAll("[type=text],textarea").forEach((field, i) => {
+          const key = ["label", "role", "direction"][i];
+          field.value = b[key];
+          field.onfocus = () => checkpoint();
+          field.oninput = () => {
+            b[key] = field.value;
+            board.revision++;
+          };
+          field.onchange = () => {
+            if (key === "role") {
+              b[key] = field.value.trim();
+              paint();
+            }
+          };
+        });
+        card.querySelectorAll("[type=number]").forEach((field, i) => {
+          const key = i ? "end" : "start";
+          field.value = b[key].toFixed(3);
+          field.onchange = () => {
+            const x = field.valueAsNumber,
+              idx = board.beats.indexOf(b);
+            const low = board.beats[idx - 1]?.end ?? 0,
+              high = board.beats[idx + 1]?.start ?? board.media.duration;
+            if (!(x >= low && x <= high && (i ? x > b.start : x < b.end))) {
+              field.value = b[key];
+              status("Range must stay between neighboring beats.");
+              return;
+            }
+            change(() => {
+              if (!i && b.replacement)
+                b.offset = Math.max(0, (b.offset || 0) + x - b.start);
+              b[key] = x;
+            });
+          };
+        });
+        for (const w of board.words.filter(
+          (w) =>
+            b.start <= (w.start + w.end) / 2 && (w.start + w.end) / 2 < b.end,
+        )) {
+          const btn = document.createElement("button");
+          btn.className = "word";
+          btn.textContent = w.text;
+          btn.dataset.start = w.start;
+          btn.onclick = (e) => wordClick(w, e);
+          btn.ondblclick = () => {
+            const text = prompt("Correct word", w.text);
+            if (text) change(() => (w.text = text));
+          };
+          find(".words").append(btn);
+        }
+        $("beats").append(card);
+      }
+      sync();
+    }
+    function sync() {
+      const t = video.currentTime;
+      let b = board.beats.find((x) => x.start <= t && t < x.end);
+      if (!video.paused) {
+        if (solo && t >= solo.end) {
+          video.pause();
+          solo = null;
+          return;
+        }
+        if (!solo && !b?.keep) {
+          b = board.beats.find((x) => x.keep && x.start > t);
+          if (!b) {
+            video.pause();
+            video.currentTime = 0;
+            return;
+          }
+          video.currentTime = b.start;
+          return;
+        }
+      }
+      $("clock").textContent = t.toFixed(2) + "s";
+      $("seek").value = t;
+      if (previous !== b) {
+        document.querySelector(".current")?.classList.remove("current");
+        if (b) $("beat-" + b.id)?.classList.add("current");
+        previous = b;
+        alt.pause();
+        alt.hidden = !b?.replacement || $("original").checked;
+        if (!alt.hidden) {
+          alt.src = files.get(b.replacement)?.url ?? source(b.replacement);
+          alt.load();
+        }
+      }
+      if (b?.replacement && !alt.hidden) {
+        const pos = t - b.start + (b.offset || 0);
+        if (alt.readyState && Math.abs(alt.currentTime - pos) > 0.09)
+          alt.currentTime = pos;
+        if (!video.paused && alt.paused && !alt.ended && !alt.error)
+          alt.play().catch(() => status("Reattach replacement media"));
+      }
+      const w = board.words.find((x) => x.start <= t && t < x.end);
+      $("caption").textContent = board.captions && w ? w.text : "";
+      document.querySelector(".word.active")?.classList.remove("active");
+      if (w)
+        document
+          .querySelector('.word[data-start="' + Number(w.start) + '"]')
+          ?.classList.add("active");
+    }
+    function tick() {
+      sync();
+      if (!video.paused) requestAnimationFrame(tick);
+    }
+    video.onplay = () => {
+      $("play").textContent = "Pause";
+      tick();
+    };
+    video.onpause = () => {
+      alt.pause();
+      $("play").textContent = "Play edit";
+    };
+    video.onseeked = sync;
+    alt.onloadedmetadata = sync;
+    alt.onerror = () => status("Missing take. Reattach the local video.");
+    $("original").onchange = () => {
+      previous = null;
+      sync();
+    };
+    $("play").onclick = () => {
+      solo = null;
+      if (video.paused) video.play();
+      else video.pause();
+    };
+    $("seek").oninput = (e) => jump(+e.target.value);
+    $("split").onclick = () => change(() => split(video.currentTime));
+    $("captions").onchange = (e) =>
+      change(() => (board.captions = e.target.checked));
+    $("undo").onclick = () => {
+      if (historyStack.length) {
+        board = JSON.parse(historyStack.pop());
+        solo = null;
+        paint();
+      }
+    };
+    $("gaps").onclick = () => {
+      onlyGaps = !onlyGaps;
+      $("gaps").textContent = onlyGaps ? "All beats" : "Review gaps";
+      paint();
+    };
+    $("safe").onclick = () =>
+      change(() => {
+        for (const black of board.signals.filter((x) => x.kind === "black")) {
+          for (const quiet of board.signals.filter(
+            (x) => x.kind === "silence",
+          )) {
+            const a = Math.max(black.start, quiet.start),
+              z = Math.min(black.end, quiet.end);
+            if (
+              z - a >= 0.12 &&
+              !board.words.some((w) => w.start < z && w.end > a)
+            )
+              skip(a, z);
+          }
+        }
+      });
+    $("save").onclick = () => {
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(
+        new Blob([JSON.stringify(board, null, 2)], {
+          type: "application/json",
+        }),
+      );
+      a.download = "edit-r" + board.revision + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    };
+    $("load").onchange = async (e) => {
+      try {
+        const data = JSON.parse(await e.target.files[0].text());
+        if (
+          data.sha256 !== originalHash ||
+          data.version !== 1 ||
+          !Array.isArray(data.words) ||
+          !Array.isArray(data.signals) ||
+          !data.cast ||
+          !data.beats.some((b) => b.keep) ||
+          data.beats.some(
+            (b, i) =>
+              b.start < (data.beats[i - 1]?.end ?? 0) ||
+              b.end > board.media.duration,
+          ) ||
+          !data.beats.every(
+            (b) =>
+              /^[a-zA-Z0-9_-]+$/.test(b.id) &&
+              b.start < b.end &&
+              (!b.replacement || !/[/\\:]/.test(b.replacement)),
+          )
+        )
+          throw Error();
+        checkpoint();
+        board = {
+          ...board,
+          castSource: data.castSource,
+          castDigest: data.castDigest,
+          beats: data.beats,
+          cast: data.cast,
+          words: data.words,
+          captions: data.captions,
+          revision: data.revision,
+        };
+        anchor = null;
+        solo = null;
+        paint();
+      } catch {
+        status("Choose edits for this source.");
+      }
+    };
+    paint();
+  </script>
+</html>

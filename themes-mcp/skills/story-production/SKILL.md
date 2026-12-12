@@ -5,6 +5,8 @@ description: Plan, produce, review and resume character-driven story ads, animat
 
 # Story production in Themes
 
+For motion direction, staging, pacing or transitions in any style, read [cinematic-choreography](../cinematic-choreography/SKILL.md). Apply it alongside the chosen art direction.
+
 Use this workflow when the user asks for a narrative production or opts into staged production. Ordinary image requests use themes-mcp. Read that skill for generation, identity, polling and recovery contracts.
 
 ## Adapt a recipe to the brief

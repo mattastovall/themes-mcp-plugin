@@ -5,6 +5,8 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 # Themes creative workflow
 
+For motion direction, staging, pacing or transitions in any style, read [cinematic-choreography](../cinematic-choreography/SKILL.md). Apply it alongside the chosen art direction.
+
 ## Present items and choices
 
 Use `themes_present` for a single item, a shortlist, or several groups in one review. Each group has a label and a selection mode (`none`, `one`, or `many`). Give every item a stable ID and a readable label. Include full script text, exact returned image/video URLs for generated characters, and playable audio for voice candidates. Use existing `voicePreview` arguments for private or catalog samples. Keep selected generation handles, speech runs, and script versions tied to their group. In text-only clients, show the complete texts and available media links with selection labels.
