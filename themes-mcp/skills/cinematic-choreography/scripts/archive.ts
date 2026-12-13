@@ -91,6 +91,18 @@ if (manifest.audio !== 'silent') {
     true,
   );
 }
+const history = await readFile(join(dir,'picture-history.json'),'utf8').catch(error=>{
+  if(error.code==='ENOENT')return null;
+  throw error;
+});
+if(history!==null || manifest.pictureHistory){
+  const {pictureHistory,digest,filmSchema}=await import(Bun.resolveSync('@adcut/video-style-contract',process.cwd()));
+  const rows=history!==null?JSON.parse(history):manifest.pictureHistory;
+  const status=await pictureHistory(filmSchema.parse(film),rows,digest);
+  manifest.pictureHistory=rows;
+  manifest.pictureHistoryHead=status.head;
+  manifest.deliveryReady=status.deliveryReady&&status.exportSha256===manifest.exportSha256;
+}else manifest.deliveryReady=false;
 const plan = Buffer.from(JSON.stringify(manifest));
 document.projectFiles = {
   plan: {

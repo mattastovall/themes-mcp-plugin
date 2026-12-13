@@ -116,6 +116,7 @@ parser.add_argument('output', type=Path)
 parser.add_argument('--blender', default='blender')
 parser.add_argument('--look', choices=['studio', 'natural', 'ink'], required=True)
 parser.add_argument('--width', type=int, default=360)
+parser.add_argument('--inspect',action='store_true',help='Generate local motion evidence for a full film')
 parser.add_argument('--shot', help='Render a motion proof of just this ID')
 parser.add_argument('--cue-tones', action='store_true', help='Audition cue timing with synthetic bells')
 args = parser.parse_args()
@@ -170,3 +171,9 @@ prefix = 'proof' if args.shot else 'review'
 (root/(prefix+'.json')).write_text(json.dumps(manifest, indent=2))
 (root/(prefix+'.html')).write_text(board(entries, not args.shot))
 print(root/(prefix+'.html'))
+
+if args.inspect and not args.shot:
+    evidence=root/'inspection'/manifest['exportSha256']
+    if not (evidence/'inspection.json').exists():
+        run('uv','run',Path(__file__).with_name('inspect-picture.py'),root/'film.mp4',evidence,'--film',root/'review.json')
+    print(evidence/'index.html')
