@@ -59,6 +59,12 @@ Replace years with the riskiest shot ID. Check the proof in motion before commit
 
 For a portable editable archive run `bun /path/to/scripts/archive.ts /path/r1 @adcut/composition` from the AdCut media-analysis-mcp package, or use `@adcut/editor-runtime/document` from the Themes checkout. This packs the rendered shot layers, separate soundtrack and choreography manifest. Keep the Blender and GLB sources alongside the archive. With a connected host and requested publication, use its cut/import workflow and pin the new verified export on the existing card. Preserve the current card, approvals and other revisions. Use a Themes presentation for approved preview sharing. A local HTML path is only accessible locally.
 
+## Verify the actual repair
+
+Before delivering any generated edit, trace recurring character details, props and contact through each shot and across cuts. For a mismatch, locate the full affected interval and inspect the return of the detail. Repair the actual picture with a tracked composite, source edit or replacement. A dissolve, crop or hold alone cannot restore a missing detail. Reinspect the entire rendered result. Report unresolved defects and withhold selection if the evidence fails.
+
+For existing generated shots keep the original media in film until selection. Use the returned continuityRequired from plan_render. Include take.continuity with originalSha256, detail, method (composite, replacement, rerender or source-edit), and samples [{frame, observation, matches}] at all previewFrames and any additional suspect frames. Compare the final pixels to the prior shot and hero, including the middle and end after the transition. Inspect movement at playback speed. If a repair slips, mark matches false and revise. For local work use the actual local job label and hash, never submit a paid plan just to validate an edit. Only use select_take or select_takes when compare_performance reports selectable true.
+
 ## Finish a blocked shot with a generation model
 
 Use this route when the camera or acting needs precise staging and the final medium calls for a different finish. Treat the studio puppet as an animatic. Show it as blocking only. For a new treatment test a spatial reveal, a change of expression and a difficult continuity beat before scaling up.
