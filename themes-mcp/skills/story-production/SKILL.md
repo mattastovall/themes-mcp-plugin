@@ -3,6 +3,11 @@ name: story-production
 description: Plan, produce, review and resume character-driven story ads, animated explainers and narrative films in Themes. Use for scripts, coverage, cast and set continuity, pilot stills, approved motion, shot review, and production handoff.
 ---
 
+For original films, revisions, and editorial review, follow [creative direction](../cinematic-choreography/references/direction.md) and use `themes_creative_direction` (catalog, plan, captions, graphics, sound, variants, critique). If unavailable, use the bundled offline review scripts and disclose missing hosted checks. Lead with audience, stakes, revelation and payoff. Borrow reference mechanics while preserving the brief. Change understanding, emotion or anticipation within shots before adding angles. Test acting, physical contact, screens, movement, transitions and the actual sound against visible action in context. Preserve approved decisions per version.
+
+For blind review freeze timestamped observations before reading plans or previous feedback. Inspect every handoff sheet and the full timed captions, including multi-token expressions, in addition to motion and direct listening. Check both visually similar and visually distinct edits for redundant information. A missing playback or listening pass stays unverified. Never fill a review from planned rows or index-based verdicts. Use direction-board.py to compare versions, record scoped decisions and verify the exact decode before critique. Recheck repaired ranges and their neighbors in all affected variants; keep open findings on the same review history.
+
+
 # Story production in Themes
 
 For an editable timeline inside chat, use `themes_editor_open` with the owned cutId. Present the widget and its editorUrl fallback. In the widget use Expand for the full timeline. Save before switching away. Reload discards unsaved changes. Export saves first and queues the current revision. Read back with `themes_get_story_cut` before further edits and poll the matching export. Preserve the cut ID and never overwrite a conflicting revision.

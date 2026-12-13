@@ -3,6 +3,11 @@ name: cinematic-choreography
 description: Direct movement, staging, pacing and transitions within and between shots in any art direction. Use for editing existing videos, song and lyric cuts, interactive beat boards, character swaps, storyboards, animatics, camera and subject blocking, visual storytelling, reference motion transfer, or edits that feel repetitive or disconnected from sound.
 ---
 
+For original films, revisions, and editorial review, follow [creative direction](references/direction.md) and use `themes_creative_direction` (catalog, plan, captions, graphics, sound, variants, critique). If unavailable, use the bundled offline review scripts and disclose missing hosted checks. Lead with audience, stakes, revelation and payoff. Borrow reference mechanics while preserving the brief. Change understanding, emotion or anticipation within shots before adding angles. Test acting, physical contact, screens, movement, transitions and the actual sound against visible action in context. Preserve approved decisions per version.
+
+For blind review freeze timestamped observations before reading plans or previous feedback. Inspect every handoff sheet and the full timed captions, including multi-token expressions, in addition to motion and direct listening. Check both visually similar and visually distinct edits for redundant information. A missing playback or listening pass stays unverified. Never fill a review from planned rows or index-based verdicts. Use direction-board.py to compare versions, record scoped decisions and verify the exact decode before critique. Recheck repaired ranges and their neighbors in all affected variants; keep open findings on the same review history.
+
+
 # Cinematic choreography
 
 Start from what the viewer should discover or feel. Keep the project's art direction independent of the movement plan. Apply this skill alongside the host production workflow or a selected style recipe. It supplies no default medium, subject, palette, lens, tempo, aspect ratio, caption treatment or renderer.
