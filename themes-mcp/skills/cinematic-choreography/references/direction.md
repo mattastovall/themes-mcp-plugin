@@ -30,7 +30,7 @@ From this skill's scripts folder (ffmpeg, ffprobe, Python 3.11+, uv):
     uv run direction.py final.mp4 review/r8 --cut CUT --revision 8 --variant short --boundaries incoming.json
     python3 direction-board.py build review/index.html review/r8 review/r7 --ledger decisions.json
     uv run --script direction.py --help
-    uv run --with numpy --with opencv-python-headless direction-board.py verify review/r8 review-notes.json > critique.json
+    uv run --with numpy --with opencv-python-headless==4.14.0.94 direction-board.py verify review/r8 review-notes.json > critique.json
 
 Use a new folder per export. Omit --ledger when starting and --boundaries if you lack the incoming timeline frame array. Estimates are incomplete. Inspect every joins sheet (lead, outgoing, incoming, follow), chronological sheet and risk flag. Test real playback especially when the pictures differ but the action is repetitive. The board lets you compare at the same second, switch versions, replay a passage and download findings and requests for the selected version. Keep the entire folder private. Local files must travel with the HTML. Treat requests as proposals; confirm intended scope and stable shot mapping before applying them through beat_edit or native editor operations.
 
@@ -45,3 +45,5 @@ Supply current ledger length as the last argument. Each rule has id, rule, sourc
 ## Second viewing
 
 After freezing first impressions, run `python3 direction-audit.py inspection.json words.json > checklist.json` in the bundled scripts directory. Supply the matching timed captions as JSON rows [start seconds, end seconds, text] or clock strings HH:MM:SS.ss. Omit the words file if unavailable and mark text coverage incomplete. Inspect each prompt in playback context with adjacent shots and a phone-size crop. Record what changed, what was heard and what remained unclear. These English cues supplement the full caption pass. Do not treat absent prompts as proof. Reconcile estimated boundaries with editor cuts when available. Test continuous movement with closely spaced frames for camera roll, hidden dissolves, doubles and broken contact.
+
+Before reporting, list the exact frame and timestamp of the weakest handoff and the strongest one, the spoken phrase each serves, and the visible change in understanding. For every split expression check its combined form against the rendered frames. For every spoken direction to look at something, identify what is on screen through the phrase. If you cannot check all prompts, identify the open ranges. Keep the same OpenCV release for analysis and verification because JPEG encoders can differ.

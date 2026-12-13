@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy>=1.26,<3","opencv-python-headless>=4.10,<6"]
+# dependencies = ["numpy>=1.26,<3","opencv-python-headless==4.14.0.94"]
 # ///
 """Offline inspection for both MCPs. Run with uv run direction.py --help."""
 import argparse, hashlib, json, math, os, shutil, subprocess, tempfile
@@ -45,7 +45,7 @@ def inspect(path, out, revision, cut, variant, boundaries):
             edges=cv2.Canny(cv2.resize(picture,(180,320)),70,170)
             lines=cv2.HoughLinesP(edges,1,np.pi/180,42,minLineLength=65,maxLineGap=5)
             if lines is not None and len(lines)>=3:
-                angles=[(math.degrees(math.atan2(y2-y,x2-x))+45)%90-45 for x,y,x2,y2 in lines[:,0]]
+                angles=[(math.degrees(math.atan2(y2-y,x2-x))+45)%90-45 for x,y,x2,y2 in lines.reshape(-1,4)]
                 if abs(np.median(angles))>=5:rolls.append(len(values)-1)
         prev=small
     cap.release()
