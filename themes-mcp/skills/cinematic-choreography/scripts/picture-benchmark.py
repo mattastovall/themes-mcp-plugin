@@ -181,13 +181,14 @@ def make(root,orchard,mod,seed):
     print('Generated',len(key),'cases')
 
 
-def score(root,path):
+def score(root,path,orchard_gate=False):
     key=json.loads((root/'answers.json').read_text())
     predictions=json.loads(path.read_text())
     if set(predictions)!=set(key):
         raise ValueError('Every blind case needs an entry')
     totals=dict(confirmedRepairChoices=0,assessedRepairChoices=0,regionMatches=0,regionCases=0,expected=0,unaided=0,assisted=0,falsePositives=0,falseApprovals=0,cleanAccepted=0,clean=0,
                 localized=0,repairSuggested=0,verifiedRepairs=0,seconds=0,cost=0)
+    totals["flaggedControls"]=0
     for k,v in key.items():
         p=predictions[k]
         if p['sha256']!=v['sha256'] or hashlib.sha256((root/'blind'/v['file']).read_bytes()).hexdigest()!=v['sha256']:
@@ -196,6 +197,7 @@ def score(root,path):
             raise ValueError('Invalid decision or cost')
         issues=set(v['issues'])
         totals['regionCases']+=int(bool(v.get('region')))
+        totals["flaggedControls"]+=int(not issues and bool(p["assisted"]))
         seen=set()
         for stage in ['unaided','assisted']:
             found={r['category'] for r in p[stage]}
@@ -233,7 +235,15 @@ def score(root,path):
         # A still evidence sheet has no measured playback duration.
         totals['seconds']+=float(subprocess.check_output(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0',root/'blind'/v['file']])) if v['file'].endswith('.mp4') else 0
     totals['costPerMinute']=totals['cost']*60/max(.01,totals['seconds'])
+    if orchard_gate:
+        cases=sorted(sorted(v["issues"]) for v in key.values())
+        totals["passed"]=(cases==[[],[],[],["attachment","lighting"],["geography"],["wardrobe"]]
+                          and len({v["sha256"] for v in key.values()})==6
+                          and totals["assisted"]==4 and totals["cleanAccepted"]==3
+                          and not totals["flaggedControls"] and not totals["falseApprovals"])
     print(json.dumps(totals,indent=2))
+    if orchard_gate and not totals["passed"]:
+        raise SystemExit(1)
 
 
 if __name__=='__main__':
@@ -242,8 +252,9 @@ if __name__=='__main__':
     p.add_argument('root',type=Path)
     p.add_argument('--orchard',type=Path)
     p.add_argument('--mod',type=Path)
+    p.add_argument('--orchard-gate',action='store_true')
     p.add_argument('--responses',type=Path)
     p.add_argument('--seed',type=int)
     a=p.parse_args()
     if a.action=='build':make(a.root,a.orchard,a.mod,a.seed)
-    else:score(a.root,a.responses)
+    else:score(a.root,a.responses,a.orchard_gate)
