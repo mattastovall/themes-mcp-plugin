@@ -5,7 +5,10 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 # Themes creative workflow
 
-For motion direction, staging, pacing or transitions in any style, read [cinematic-choreography](../cinematic-choreography/SKILL.md). Apply it alongside the chosen art direction.
+For an editable timeline inside chat, use `themes_editor_open` with the owned cutId. Present the widget and its editorUrl fallback. In the widget use Expand for the full timeline. Save before switching away. Reload discards unsaved changes. Export saves first and queues the current revision. Read back with `themes_get_story_cut` before further edits and poll the matching export. Preserve the cut ID and never overwrite a conflicting revision.
+For authorized local imports, create or reuse an owned thread and `themes_open_animation_cut` with a stable requestKey. Unpack the .adcut project locally with the shared runtime. Stage each referenced blob, including project files and fonts, via `themes_editor_import_media` with cutId, sha256, bytes and mime. PUT the file to the returned uploadUrl with that content type unless stored, then repeat with uploadId. Keep signed URLs private. Call `themes_editor_save` with the composition document, its id set to cutId, and the current expectedRevision. Verify reopened media, captions and original sound. Never upload without authorization.
+
+For existing videos, song captions, cast changes, motion direction, staging, pacing or transitions in any style, read [cinematic-choreography](../cinematic-choreography/SKILL.md). Apply it alongside the chosen art direction.
 
 ## Present items and choices
 

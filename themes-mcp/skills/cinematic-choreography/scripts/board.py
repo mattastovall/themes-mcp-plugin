@@ -105,7 +105,12 @@ def transcript(file, sha):
         if not 0 <= start <= end < math.inf or (words and start < words[-1]["start"]):
             raise ValueError("Invalid transcript timing")
         words.append(
-            dict(start=start, end=end, text=row.get("text") or row.get("words"))
+            dict(
+                start=start,
+                end=end,
+                text=row.get("text") or row.get("words"),
+                review=bool(row.get("review")),
+            )
         )
     return words
 
@@ -298,8 +303,18 @@ def validate(root, board):
             isinstance(b[k], str) for k in ("label", "direction", "role", "replacement")
         ):
             raise ValueError("Invalid beat properties")
-        if b["replacement"]:
-            local(root, b["replacement"])
+        if not b["replacement"]:
+            b.pop("takeReview", None)
+        else:
+            take = local(root, b["replacement"])
+            review = b.get("takeReview")
+            if review and (
+                not isinstance(review, dict)
+                or review != review_key(board, b, review.get("sha256"))
+                or not take.is_file()
+                or digest(take) != review.get("sha256")
+            ):
+                b.pop("takeReview", None)
         if not last <= b["start"] < b["end"] <= board["media"]["duration"]:
             raise ValueError("Invalid or overlapping range " + b["id"])
         last = b["end"]
@@ -344,7 +359,9 @@ def apply_patch(board, patch):
     for correction in patch.get("words", []):
         if correction["index"] < 0:
             raise ValueError("Invalid word index")
-        board["words"][correction["index"]]["text"] = correction["text"]
+        board["words"][correction["index"]].update(
+            text=correction["text"], review=False
+        )
     for cut in patch.get("skip", []):
         start, end = cut["start"], cut["end"]
         if not 0 <= start < end <= board["media"]["duration"]:
@@ -371,6 +388,22 @@ def apply_patch(board, patch):
     board["revision"] += 1
 
 
+def review_key(board, b, sha):
+    roles = [b["role"], *b.get("actors", [])]
+    return dict(
+        sha256=sha,
+        source=board["sha256"],
+        beat=b["id"],
+        take=b["replacement"],
+        offset=b.get("offset", 0),
+        start=b["start"],
+        end=b["end"],
+        direction=b["direction"],
+        roles=roles,
+        cast=[board["cast"].get(role, "") for role in roles],
+    )
+
+
 def requests(board):
     jobs = []
     for b in board["beats"]:
@@ -379,10 +412,18 @@ def requests(board):
             role: board["cast"][role] for role in roles if board["cast"].get(role)
         }
         identity = board["cast"].get(b["role"], "")
-        if b["keep"] and not b["replacement"] and (assigned or b["direction"]):
+        review = b.get("takeReview") or {}
+        reviewed = (
+            b["replacement"]
+            and review.get("sha256")
+            and review == review_key(board, b, review["sha256"])
+        )
+        if b["keep"] and not reviewed and (assigned or b["direction"]):
             jobs.append(
                 dict(
                     beat=b["id"],
+                    state="review_take" if b["replacement"] else "needs_take",
+                    candidate=b["replacement"],
                     sourceSha256=board["sha256"],
                     start=b["start"],
                     end=b["end"],
@@ -401,9 +442,9 @@ def requests(board):
 def render(root, board, output):
     media = board["media"]
     if requests(board):
-        print(
-            "Unfulfilled directions use original picture. Run requests to see pending shots."
-        )
+        print("Draft with pending cast or shot requests. Run requests to review them.")
+    if board["captions"] and any(w.get("review") for w in board["words"]):
+        print("Draft omits unconfirmed lyric cues. Review flagged words in Lyrics.")
     source = local(root, board["source"])
     w, h = (media[k] // 2 * 2 for k in ("width", "height"))
     spans = []
@@ -499,7 +540,7 @@ def render(root, board, output):
             for word in board["words"]:
                 lo = max(0, word["start"] - s["sourceStart"])
                 hi = min(s["duration"], word["end"] - s["sourceStart"])
-                if hi > lo and word["text"].strip():
+                if hi > lo and word["text"].strip() and not word.get("review"):
                     cues.append(
                         dict(
                             start=s["start"] + lo,
@@ -549,6 +590,13 @@ def render(root, board, output):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
+    accept = sub.add_parser(
+        "accept-take", help="Record a visually verified change against an exact take"
+    )
+    accept.add_argument("edit", type=Path)
+    accept.add_argument("beat")
+    accept.add_argument("sha256", help="Digest of the reviewed replacement")
+    accept.add_argument("output", type=Path)
     build = sub.add_parser("inspect")
     build.add_argument("video", type=Path)
     build.add_argument("output", type=Path)
@@ -558,6 +606,10 @@ if __name__ == "__main__":
     for action in ("render", "reopen", "requests", "apply", "extract", "standalone"):
         command = sub.add_parser(action)
         command.add_argument("edit", type=Path)
+        if action == "render":
+            command.add_argument(
+                "--final", action="store_true", help="Require reviewed takes and lyrics"
+            )
         if action == "apply":
             command.add_argument("patch", type=Path)
         if action in ("render", "apply", "extract", "standalone"):
@@ -579,7 +631,32 @@ if __name__ == "__main__":
         board = json.loads(args.edit.read_text())
         root = args.edit.resolve().parent
         validate(root, board)
-        if args.action == "apply":
+        if args.action == "accept-take":
+            beat = next((b for b in board["beats"] if b["id"] == args.beat), None)
+            if (
+                not beat
+                or not beat["replacement"]
+                or args.output.resolve().parent != root
+            ):
+                parser.error("Attach the take first and save beside board.json")
+            path = local(root, beat["replacement"])
+            if digest(path) != args.sha256 or args.sha256 == board["sha256"]:
+                parser.error(
+                    "Expected the reviewed take digest, distinct from the original"
+                )
+            info = probe(path)
+            if (
+                info["duration"] + 1 / 30
+                < beat.get("offset", 0) + beat["end"] - beat["start"]
+            ):
+                parser.error("Take does not cover the shot")
+            beat["takeReview"] = review_key(board, beat, args.sha256)
+            board["revision"] += 1
+            with args.output.open("x") as out:
+                json.dump(board, out, indent=2)
+            publish(root, board)
+            print(json.dumps(requests(board), indent=2))
+        elif args.action == "apply":
             if args.output.resolve().parent != root:
                 parser.error("Keep the new edit in the board directory")
             patch = json.loads(args.patch.read_text())
@@ -622,4 +699,19 @@ if __name__ == "__main__":
                 or args.output.with_suffix(".timeline.json").exists()
             ):
                 parser.error("Choose a fresh output filename")
+            if args.final and requests(board):
+                parser.error("Review outstanding shot changes before final render")
+            if (
+                args.final
+                and board["captions"]
+                and any(
+                    w.get("review")
+                    and any(
+                        b["keep"] and b["start"] < w["end"] and b["end"] > w["start"]
+                        for b in board["beats"]
+                    )
+                    for w in board["words"]
+                )
+            ):
+                parser.error("Review flagged lyrics before final render")
             render(root, board, args.output.resolve())

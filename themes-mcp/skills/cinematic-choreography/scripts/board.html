@@ -6,208 +6,535 @@
   />
   <title>Beat editor</title>
   <style>
-    #roles {
-      display: grid;
-      gap: 8px;
-    }
-    #roles .file {
-      justify-self: start;
-      margin-bottom: 12px;
-    }
-    .flags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 5px;
-      margin-top: 6px;
-    }
-    .flags button {
-      padding: 3px 6px;
-      font-size: 12px;
+    /* Offline subset of packages/editor/src/theme.css. Themes ships the same workspace. */
+    :root {
+      --editor-page: var(--app-surface-page, #0d0d0d);
+      --editor-stage: var(--app-surface-stage, #080808);
+      --editor-panel: var(--app-surface-panel, #0f0f0f);
+      --editor-raised: var(--app-surface-panel-raised, #101010);
+      --editor-input: var(--app-surface-panel-muted, #121212);
+      --editor-control-border: var(--app-border, #1f1f1f);
+      --editor-border-hover: var(--app-border-hover, #2e2e2e);
+      --editor-border-active: var(--app-border-active, #404040);
+      --editor-text: var(--app-text-primary, #f5f5f5);
+      --editor-muted: var(--app-text-secondary, #a3a3a3);
+      --editor-selected: var(--app-border-hover, #2e2e2e);
+      --editor-accent: var(--app-brand, #f97316);
+      --editor-accent-hover: var(--app-brand-hover, #ea580c);
+      --editor-accent-dim: color-mix(
+        in srgb,
+        var(--editor-accent) 18%,
+        var(--editor-panel)
+      );
+      --editor-radius-field: var(--app-radius-field, 6px);
+      --editor-radius-control: var(--app-radius-control, 10px);
+      --editor-font: var(
+        --app-font-sans,
+        "Segoe UI",
+        -apple-system,
+        BlinkMacSystemFont,
+        system-ui,
+        sans-serif
+      );
+      --editor-font-mono: var(
+        --app-font-mono,
+        ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        Monaco,
+        Consolas,
+        "Liberation Mono",
+        monospace
+      );
+      color-scheme: dark;
+      accent-color: var(--editor-accent);
+      font: 12px/1.4 var(--editor-font);
+      color: var(--editor-text);
+      background: var(--editor-page);
+      -webkit-font-smoothing: antialiased;
+      scrollbar-color: var(--editor-border-active) transparent;
     }
     * {
       box-sizing: border-box;
     }
+    [hidden] {
+      display: none !important;
+    }
     body {
       margin: 0;
-      background: #121315;
-      color: #eee;
-      font: 15px/1.45 system-ui;
+      display: flex;
+      flex-direction: column;
+      height: 100dvh;
     }
     header,
     footer,
-    .bar {
+    nav,
+    .bar,
+    .file {
       display: flex;
       align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+      gap: 8px;
     }
     header {
-      padding: 16px 3vw;
-      border-bottom: 1px solid #333;
+      padding: 8px 14px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid var(--editor-control-border);
     }
     h1 {
-      font-size: 20px;
+      font-size: 14px;
+      font-weight: 600;
       margin: 0 auto 0 0;
     }
-    h2 {
-      font-size: 16px;
+    #summary,
+    time,
+    .stamp {
+      font: 11px/1.5 var(--editor-font-mono);
+      color: var(--editor-muted);
+      font-variant-numeric: tabular-nums;
     }
-    small,
-    #status,
-    time {
-      color: #b9bec7;
+    #summary {
+      margin-right: 8px;
+    }
+    button,
+    input,
+    textarea,
+    .file {
+      color: inherit;
+      font: inherit;
+      border: 1px solid var(--editor-control-border);
+      border-radius: var(--editor-radius-field);
+      min-width: 0;
+      background: var(--editor-input);
+    }
+    button,
+    .file {
+      min-height: 28px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled),
+    .file:hover {
+      background: var(--editor-selected);
+      border-color: var(--editor-border-hover);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    button.primary {
+      color: #101010;
+      background: var(--editor-accent);
+      font-weight: 650;
+      border: 0;
+      border-radius: var(--editor-radius-control);
+      padding-inline: 14px;
+    }
+    button.primary:hover:not(:disabled) {
+      background: var(--editor-accent-hover);
+    }
+    :focus-visible,
+    .file:focus-within {
+      outline: 2px solid var(--editor-muted);
+      outline-offset: 1px;
+    }
+    .file {
+      position: relative;
+    }
+    .file input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+    }
+    input[type="text"],
+    textarea,
+    #lyrics input {
+      display: block;
+      width: 100%;
+      padding: 6px 8px;
+      min-height: 28px;
+    }
+    input::placeholder,
+    textarea::placeholder {
+      color: var(--editor-muted);
+    }
+    textarea {
+      resize: vertical;
+    }
+    input[type="number"] {
+      width: 76px;
+      padding: 4px;
+      font: 12px var(--editor-font-mono);
+    }
+    input[type="checkbox"] {
+      margin: 0 4px 0 0;
+      vertical-align: middle;
+    }
+    label {
+      color: var(--editor-text);
     }
     main {
       display: grid;
-      grid-template-columns: minmax(280px, 34%) 1fr;
-      gap: 3vw;
-      padding: 22px 3vw;
+      grid-template-columns: minmax(360px, 1.12fr) minmax(365px, 1fr);
+      padding: 8px;
+      gap: 8px;
+      min-height: 0;
+      flex: 1;
+    }
+    aside,
+    section {
+      min-width: 0;
+      min-height: 0;
+      border: 1px solid var(--editor-control-border);
+      border-radius: 8px;
+      background: var(--editor-panel);
+      overflow: hidden;
     }
     aside {
-      position: sticky;
-      top: 18px;
-      align-self: start;
+      display: flex;
+      flex-direction: column;
     }
     #screen {
       position: relative;
-      background: black;
-      border-radius: 12px;
+      background: var(--editor-stage);
+      flex: 1;
+      min-height: 0;
       overflow: hidden;
     }
     video {
+      position: absolute;
+      inset: 0;
       display: block;
       width: 100%;
-      height: 51vh;
+      height: 100%;
       object-fit: contain;
     }
     #alt {
-      position: absolute;
-      inset: 0;
-      background: black;
-    }
-    [hidden] {
-      display: none !important;
+      background: var(--editor-stage);
     }
     #caption {
       position: absolute;
       bottom: 16%;
       width: 100%;
       text-align: center;
+      font-size: clamp(18px, 3vh, 34px);
       font-weight: 850;
-      font-size: 26px;
       text-shadow: 0 1px 5px black;
+      color: white;
       pointer-events: none;
-    }
-    button,
-    input,
-    textarea,
-    .file {
-      background: #24262b;
-      border: 1px solid #444850;
-      color: inherit;
-      border-radius: 7px;
-      padding: 8px 12px;
-      font: inherit;
-    }
-    button,
-    .file {
-      cursor: pointer;
-    }
-    button:hover,
-    .file:hover {
-      background: #34373e;
-    }
-    button.primary,
-    .active {
-      background: #c3f5c8;
-      color: #112216;
-      border-color: transparent;
+      overflow-wrap: anywhere;
     }
     footer {
-      margin: 12px 0;
+      border-top: 1px solid var(--editor-control-border);
+      padding: 8px 12px;
+      gap: 12px;
+    }
+    #seek {
+      flex: 1;
+      margin: 0;
+      cursor: pointer;
+      border: none;
+    }
+    #clock {
+      color: var(--editor-text);
+      min-width: 6ch;
+    }
+    #play {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      min-width: 80px;
+    }
+    #play:before {
+      content: "";
+      width: 10px;
+      height: 11px;
+      background: var(--editor-accent);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+    #play.playing:before {
+      clip-path: polygon(
+        0 0,
+        35% 0,
+        35% 100%,
+        65% 100%,
+        65% 0,
+        100% 0,
+        100% 100%,
+        0 100%
+      );
+    }
+    .bar {
+      flex-wrap: wrap;
+    }
+    aside > .bar {
+      padding: 0 12px 10px;
+      gap: 12px;
+    }
+    #split,
+    .expand {
+      margin-left: auto;
+    }
+    #status {
+      margin: 0;
+      padding: 0 12px 8px;
+      overflow-wrap: anywhere;
+    }
+    #status:empty {
+      display: none;
+    }
+    section {
+      overflow: auto;
+      scroll-padding-top: 46px;
+      scrollbar-width: thin;
+    }
+    nav {
+      position: sticky;
+      top: 0;
+      z-index: 1;
+      gap: 2px;
+      height: 40px;
+      padding: 3px 4px;
+      background: var(--editor-stage);
+      border-bottom: 1px solid var(--editor-control-border);
+    }
+    nav button {
+      height: 100%;
+      padding-inline: 13px;
+      font-size: 13px;
+      background: transparent;
+      color: var(--editor-muted);
+      border-radius: 5px;
+      border: 0;
+    }
+    nav [aria-pressed="true"] {
+      background: #ffffff0d;
+      color: var(--editor-text);
+    }
+    .tools,
+    #castPanel,
+    #lyricPanel {
+      padding: 10px 12px;
+    }
+    .tools {
+      border-bottom: 1px solid var(--editor-control-border);
+    }
+    .tools small,
+    #reviewCount {
+      flex: 1;
+    }
+    small,
+    p,
+    #status,
+    .stamp {
+      font-size: 11px;
+      color: var(--editor-muted);
+    }
+    p {
+      margin: 6px 0 12px;
     }
     article {
-      border: 1px solid #383b42;
-      border-radius: 12px;
-      margin: 0 0 12px;
-      padding: 14px;
       display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 16px;
+      grid-template-columns: 44px minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--editor-control-border);
     }
     article.current {
-      border-color: #ace3b4;
+      background: var(--editor-raised);
+      box-shadow: inset 0 0 0 1px var(--editor-border-active);
     }
-    article.omit {
-      opacity: 0.6;
+    article.current .thumb {
+      border-color: var(--editor-muted);
     }
-    img {
-      width: 100%;
-      height: 112px;
-      object-fit: contain;
-      background: black;
+    article.omit .title {
+      text-decoration: line-through;
+      color: var(--editor-muted);
+    }
+    .omit img {
+      opacity: 0.45;
     }
     .thumb {
       padding: 0;
-      align-self: start;
       overflow: hidden;
     }
-    input[type="text"],
-    textarea {
+    .thumb img {
+      display: block;
       width: 100%;
-      min-width: 0;
-      margin: 5px 0;
+      aspect-ratio: 9/16;
+      object-fit: cover;
     }
-    input[type="number"] {
-      width: 90px;
-      padding: 5px;
-    }
-    textarea {
-      resize: vertical;
-    }
-    label {
+    .title {
       font-size: 13px;
-      color: #d5d8df;
-    }
-    .word {
-      border: none;
-      padding: 3px 5px;
-      margin: 2px;
-      background: #25282e;
-    }
-    .words {
-      margin: 8px 0;
-    }
-    .word.active {
-      background: #c3f5c8;
-    }
-    #status {
+      font-weight: 600;
       min-height: 22px;
+      white-space: normal;
+      text-align: left;
       overflow-wrap: anywhere;
     }
+    .title,
+    .expand,
+    .word {
+      padding: 2px 0;
+      background: none;
+      border: 0;
+    }
+    .title:hover:not(:disabled) {
+      background: none;
+      text-decoration: underline;
+    }
+    .expand {
+      padding: 2px 9px;
+      min-height: 24px;
+      color: var(--editor-muted);
+    }
+    .expand[aria-expanded="true"] {
+      background: var(--editor-selected);
+      color: var(--editor-text);
+    }
+    .stamp {
+      display: block;
+      overflow-wrap: anywhere;
+    }
+    .words,
     .flags {
-      color: #ffc390;
-      font-size: 13px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 2px;
+      margin-top: 5px;
     }
-    p {
-      margin: 6px 0;
+    .words:empty,
+    .flags:empty {
+      display: none;
     }
-    @media (max-width: 780px) {
+    .word {
+      padding: 2px 5px;
+      min-height: 22px;
+      background: #ffffff09;
+      font-weight: 400;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .word.active {
+      background: var(--editor-accent-dim);
+      color: #ffae75;
+    }
+    article small:not(:empty) {
+      display: block;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+    .settings {
+      display: grid;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .flag,
+    .flags button {
+      color: #ffd499;
+    }
+    #roles {
+      display: grid;
+      gap: 8px;
+    }
+    #roles input {
+      margin-top: 5px;
+    }
+    #roles .file {
+      justify-self: start;
+      margin-bottom: 8px;
+    }
+    #lyrics > div {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px 0;
+      border-bottom: 1px solid var(--editor-control-border);
+    }
+    #lyrics input {
+      flex: 1;
+    }
+    #lyrics button:first-child {
+      font: 11px var(--editor-font-mono);
+    }
+    @media (max-width: 760px) {
+      header {
+        padding: 8px;
+        gap: 5px;
+      }
+      #summary {
+        order: 5;
+        width: 100%;
+      }
       main {
-        display: block;
+        display: flex;
+        flex-direction: column;
+        padding: 4px;
+        gap: 4px;
       }
       aside {
-        position: static;
+        flex: none;
       }
-      video {
-        height: 40vh;
+      #screen {
+        flex: none;
+        height: clamp(125px, 31dvh, 345px);
+      }
+      #caption {
+        font-size: 17px;
+      }
+      section {
+        flex: 1;
+      }
+      footer,
+      aside > .bar {
+        padding: 5px 8px;
+        gap: 8px;
+      }
+      button,
+      .file {
+        padding: 5px 8px;
+        min-height: 32px;
+      }
+      .tools small {
+        display: none;
+      }
+      .tools {
+        padding: 6px 8px;
       }
       article {
-        grid-template-columns: 66px 1fr;
+        padding: 8px;
         gap: 9px;
       }
-      header {
-        padding: 12px;
+      .settings {
+        margin-left: -53px;
+        margin-top: 18px;
+      }
+      #lyrics > div {
+        flex-wrap: wrap;
+      }
+      #lyrics input {
+        min-width: 70px;
+      }
+      #split {
+        padding-inline: 5px;
+      }
+    }
+    @media (max-height: 560px) {
+      body {
+        height: auto;
+      }
+      main {
+        min-height: 540px;
+      }
+      section {
+        max-height: 100dvh;
+      }
+      #screen {
+        min-height: 190px;
       }
     }
   </style>
@@ -215,7 +542,7 @@
     <h1>Beat editor</h1>
     <span id="summary"></span><button id="undo">Undo</button
     ><label class="file"
-      >Open edits<input hidden type="file" id="load" accept=".json" /></label
+      >Open edits<input type="file" id="load" accept=".json" /></label
     ><button class="primary" id="save">Save edits</button>
   </header>
   <main>
@@ -242,26 +569,38 @@
         ><button id="split">Split at playhead</button>
       </div>
       <p id="status" role="status"></p>
-      <h2>Cast direction</h2>
-      <small
-        >Assign a role to each appearance. A change here directs every matching
-        shot. Attach finished takes below to change the picture.</small
-      >
-      <div id="roles"></div>
     </aside>
     <section>
-      <div class="bar">
-        <h2>Source beats</h2>
+      <nav aria-label="Edit mode">
+        <button data-mode="shots">Shots</button>
+        <button data-mode="lyrics">Lyrics</button>
+        <button data-mode="cast">Cast</button>
+      </nav>
+      <div id="castPanel" hidden>
+        <p>
+          Set a direction for each character. Compare attached takes with the
+          original before accepting a change.
+        </p>
+        <div id="roles"></div>
+      </div>
+      <div id="lyricPanel" hidden>
+        <div class="bar">
+          <small id="reviewCount"></small
+          ><button id="filter">Needs review</button>
+        </div>
+        <p>
+          <small
+            >Play a cue to check it. Clear words over sound effects. Flagged
+            words stay out of the export until confirmed.</small
+          >
+        </p>
+        <div id="lyrics"></div>
+      </div>
+      <div id="shotTools" class="bar tools">
+        <small>Play a shot or select a word to seek.</small>
         <button id="gaps">Review gaps</button
         ><button id="safe">Skip silent black</button>
       </div>
-      <p>
-        <small
-          >Click a word to seek. Shift-click another to cut the range.
-          Double-click to correct a word. Skips shorten picture and sound.
-          Replacement takes keep the original soundtrack.</small
-        >
-      </p>
       <div id="beats"></div>
     </section>
   </main>
@@ -290,12 +629,19 @@
     }
     function checkpoint() {
       historyStack.push(JSON.stringify(board));
+      $("undo").disabled = false;
       if (historyStack.length > 60) historyStack.shift();
     }
     function change(action) {
       checkpoint();
       solo = null;
       action();
+      if (!board.beats.some((b) => b.keep)) {
+        board = JSON.parse(historyStack.pop());
+        status("Keep at least one shot.");
+        paint();
+        return;
+      }
       board.revision++;
       paint();
     }
@@ -305,6 +651,7 @@
       );
       if (i < 0) return;
       const b = board.beats[i];
+      delete b.takeReview;
       board.beats.splice(
         i,
         1,
@@ -347,7 +694,83 @@
       for (const b of board.beats)
         if (b.start >= start - 0.001 && b.end <= end + 0.001) b.keep = false;
     }
+    let mode = "shots",
+      expanded = null,
+      flaggedOnly = false;
+    for (const tab of document.querySelectorAll("[data-mode]")) {
+      tab.onclick = () => {
+        mode = tab.dataset.mode;
+        paint();
+        tab.closest("section").scrollTop = 0;
+      };
+    }
+    $("filter").onclick = () => {
+      flaggedOnly = !flaggedOnly;
+      paint();
+    };
+    function lyrics() {
+      const count = board.words.filter((w) => w.review).length;
+      $("reviewCount").textContent = board.words.length
+        ? count + " to check · " + board.words.length + " timed words"
+        : "No timed lyrics loaded";
+      $("filter").textContent = flaggedOnly ? "All words" : "Needs review";
+      $("lyrics").replaceChildren();
+      board.words.forEach((w, i) => {
+        if (flaggedOnly && !w.review) return;
+        const row = document.createElement("div"),
+          play = document.createElement("button"),
+          input = document.createElement("input"),
+          accept = document.createElement("button"),
+          clear = document.createElement("button");
+        play.textContent = "▶ " + w.start.toFixed(2) + "s";
+        play.onclick = () => {
+          jump(Math.max(0, w.start - 0.35));
+          solo = { end: w.end + 0.45 };
+          video.play();
+        };
+        input.value = w.text;
+        input.placeholder = "Omitted";
+        input.setAttribute("aria-label", "Word " + (i + 1));
+        input.onfocus = checkpoint;
+        input.oninput = () => {
+          w.text = input.value;
+          w.review = !!w.text.trim();
+          board.revision++;
+          row.classList.toggle("flag", w.review);
+          accept.textContent = w.review ? "Confirm" : "Checked";
+          $("reviewCount").textContent =
+            board.words.filter((x) => x.review).length +
+            " to check · " +
+            board.words.length +
+            " timed words";
+          sync();
+        };
+        accept.textContent = w.review ? "Confirm" : "Checked";
+        if (w.review) row.className = "flag";
+        accept.onclick = () =>
+          change(() => {
+            w.review = false;
+          });
+        clear.textContent = "Clear";
+        clear.onclick = () =>
+          change(() => {
+            w.text = "";
+            w.review = false;
+          });
+        row.append(play, input, accept, clear);
+        $("lyrics").append(row);
+      });
+    }
     function paint() {
+      for (const tab of document.querySelectorAll("[data-mode]"))
+        tab.setAttribute("aria-pressed", String(tab.dataset.mode === mode));
+      $("castPanel").hidden = mode !== "cast";
+      $("lyricPanel").hidden = mode !== "lyrics";
+      $("shotTools").hidden = $("beats").hidden = mode !== "shots";
+      if (mode === "lyrics") lyrics();
+      if (mode === "cast") $("status").textContent = "";
+      $("undo").disabled = !historyStack.length;
+
       previous = null;
       alt.hidden = true;
       alt.pause();
@@ -361,6 +784,9 @@
       $("seek").max = board.media.duration;
       $("beats").replaceChildren();
       $("roles").replaceChildren();
+      if (!board.beats.some((b) => b.role || b.actors?.length))
+        $("roles").textContent =
+          "Add a character under Shots → Edit to group appearances.";
       for (const role of new Set(
         board.beats
           .flatMap((b) => [b.role, ...(b.actors || [])])
@@ -374,16 +800,20 @@
         field.value = Object.hasOwn(board.cast, role) ? board.cast[role] : "";
         field.onfocus = () => checkpoint();
         field.oninput = () => {
+          for (const b of board.beats)
+            if (b.role === role || b.actors?.includes(role))
+              delete b.takeReview;
           board.cast = { ...board.cast, [role]: field.value };
           board.revision++;
         };
+        field.onchange = paint;
         const batch = document.createElement("label");
         batch.className = "file";
         batch.textContent = "Attach takes by beat ID";
         const picker = document.createElement("input");
         picker.type = "file";
         picker.multiple = true;
-        picker.hidden = true;
+        picker.setAttribute("aria-label", "Attach takes for " + role);
         picker.accept = "video/*";
         picker.onchange = () => {
           const matches = [];
@@ -401,7 +831,10 @@
           }
           change(() => {
             for (const { beat, f } of matches) {
+              for (const used of board.beats)
+                if (used.replacement === f.name) delete used.takeReview;
               files.set(f.name, { file: f, url: URL.createObjectURL(f) });
+              delete beat.takeReview;
               beat.replacement = f.name;
               beat.offset = 0;
             }
@@ -425,11 +858,36 @@
           continue;
         const card = document.createElement("article");
         card.classList.toggle("omit", !b.keep);
-        card.innerHTML =
-          '<button class="thumb"><img alt=""><span>Play beat</span></button><div><div class="bar"><strong></strong><label>In <input type="number" step=".001"></label><label>Out <input type="number" step=".001"></label><label><input type="checkbox"> Keep</label></div><span class="flags"></span><input type="text" aria-label="Beat label"><div class="words"></div><input type="text" placeholder="Character / role" aria-label="Character"><textarea rows="2" placeholder="Direct a change to this shot" aria-label="Shot direction"></textarea><div class="bar"><label class="file">Replace picture<input type="file" hidden accept="video/*"></label><button class="clear">Restore</button><small></small></div></div>';
+        card.innerHTML = `<button class="thumb" aria-label="Play shot"><img alt=""></button>
+          <div><div class="bar"><button class="title"></button><button class="expand">Edit</button></div>
+          <span class="stamp"></span><div class="words"></div><small></small>
+          <div class="settings"><div class="bar"><label>In <input type="number" step=".001"></label><label>Out <input type="number" step=".001"></label><label><input type="checkbox"> Keep</label></div>
+          <span class="flags"></span><input type="text" aria-label="Beat label" placeholder="Shot name">
+          <input type="text" placeholder="Character / role" aria-label="Character">
+          <textarea rows="2" placeholder="Describe a change to this shot" aria-label="Shot direction"></textarea>
+          <div class="bar"><label class="file">Replace picture<input type="file" accept="video/*"></label><button class="clear">Restore</button><button class="approve">Accept take</button></div></div></div>`;
         const find = (s) => card.querySelector(s);
         card.id = "beat-" + b.id;
-        find("strong").textContent = b.id;
+        find(".title").textContent = b.label || b.id;
+        find(".title").onclick = () => jump(b.start);
+        find(".stamp").textContent = [
+          b.id,
+          b.start.toFixed(2) + " – " + b.end.toFixed(2) + "s",
+          b.role,
+          b.keep ? "" : "Skipped",
+        ]
+          .filter(Boolean)
+          .join("  ·  ");
+        find(".settings").hidden = expanded !== b.id;
+        find(".expand").textContent = expanded === b.id ? "Done" : "Edit";
+        find(".expand").setAttribute("aria-expanded", expanded === b.id);
+        find(".expand").onclick = () => {
+          expanded = expanded === b.id ? null : b.id;
+          paint();
+          $("beat-" + b.id)
+            .querySelector(".expand")
+            .focus({ preventScroll: true });
+        };
         find("img").src = source(b.id.split("_")[0] + ".jpg");
         for (const gap of board.signals) {
           const start = Math.max(gap.start, b.start),
@@ -441,9 +899,89 @@
           button.onclick = () => change(() => skip(start, end));
           find(".flags").append(button);
         }
-        find("small").textContent = b.replacement
-          ? "Attached · " + b.replacement.slice(0, 20)
-          : "";
+        const requested =
+          b.direction ||
+          [b.role, ...(b.actors || [])].some(
+            (role) =>
+              role && Object.hasOwn(board.cast, role) && board.cast[role],
+          );
+        find("small").textContent = [
+          b.replacement ? "Take · " + b.replacement : "",
+          requested
+            ? b.takeReview
+              ? "Reviewed"
+              : b.replacement
+                ? "Review change"
+                : "Needs take"
+            : "",
+        ]
+          .filter(Boolean)
+          .join(" · ");
+        find("small").classList.toggle("flag", !!requested && !b.takeReview);
+        find(".clear").hidden = !b.replacement;
+        const approve = find(".approve");
+        approve.hidden = !requested || !b.replacement || !!b.takeReview;
+        approve.onclick = async () => {
+          if (
+            previous !== b ||
+            alt.hidden ||
+            !alt.readyState ||
+            alt.error ||
+            alt.duration + 1 / 30 < b.end - b.start + (b.offset || 0)
+          ) {
+            status(
+              "Play the full replacement and compare it with the original first.",
+            );
+            return;
+          }
+          const revision = board.revision;
+          if (
+            !confirm(
+              "Does this take match the requested change throughout the shot, including both cuts?",
+            )
+          )
+            return;
+          try {
+            const take =
+              files.get(b.replacement)?.file ||
+              (await (await fetch(source(b.replacement))).blob());
+            const bytes = await crypto.subtle.digest(
+              "SHA-256",
+              await take.arrayBuffer(),
+            );
+            const hash = Array.from(new Uint8Array(bytes), (v) =>
+              v.toString(16).padStart(2, "0"),
+            ).join("");
+            if (
+              hash === board.sha256 ||
+              revision !== board.revision ||
+              !board.beats.includes(b)
+            )
+              throw Error();
+            const roles = [b.role, ...(b.actors || [])];
+            change(() => {
+              b.takeReview = {
+                sha256: hash,
+                source: board.sha256,
+                beat: b.id,
+                take: b.replacement,
+                offset: b.offset || 0,
+                start: b.start,
+                end: b.end,
+                direction: b.direction,
+                roles,
+                cast: roles.map((r) =>
+                  Object.hasOwn(board.cast, r) ? board.cast[r] : "",
+                ),
+              };
+            });
+            status("Take accepted. Save edits to keep this review.");
+          } catch {
+            status(
+              "Could not verify this file. Reattach the reviewed take and try again.",
+            );
+          }
+        };
         if (b.actors?.length) {
           const names = document.createElement("small");
           names.textContent = "Scene cast · " + b.actors.join(", ");
@@ -456,6 +994,7 @@
         };
         find(".clear").onclick = () =>
           change(() => {
+            delete b.takeReview;
             b.replacement = "";
             b.offset = 0;
           });
@@ -468,8 +1007,11 @@
             !confirm("Replace all uses of " + f.name + "?")
           )
             return;
+          for (const used of board.beats)
+            if (used.replacement === f.name) delete used.takeReview;
           files.set(f.name, { file: f, url: URL.createObjectURL(f) });
           change(() => {
+            delete b.takeReview;
             b.replacement = f.name;
             b.offset = 0;
           });
@@ -484,13 +1026,11 @@
           field.onfocus = () => checkpoint();
           field.oninput = () => {
             b[key] = field.value;
+            if (key !== "label") delete b.takeReview;
             board.revision++;
           };
           field.onchange = () => {
-            if (key === "role") {
-              b[key] = field.value.trim();
-              paint();
-            }
+            if (key === "role") b[key] = field.value.trim();
           };
         });
         card.querySelectorAll("[type=number]").forEach((field, i) => {
@@ -509,6 +1049,7 @@
             change(() => {
               if (!i && b.replacement)
                 b.offset = Math.max(0, (b.offset || 0) + x - b.start);
+              delete b.takeReview;
               b[key] = x;
             });
           };
@@ -518,13 +1059,18 @@
             b.start <= (w.start + w.end) / 2 && (w.start + w.end) / 2 < b.end,
         )) {
           const btn = document.createElement("button");
-          btn.className = "word";
+          if (!w.text.trim()) continue;
+          btn.className = w.review ? "word flag" : "word";
           btn.textContent = w.text;
           btn.dataset.start = w.start;
           btn.onclick = (e) => wordClick(w, e);
           btn.ondblclick = () => {
             const text = prompt("Correct word", w.text);
-            if (text) change(() => (w.text = text));
+            if (text !== null)
+              change(() => {
+                w.text = text;
+                w.review = false;
+              });
           };
           find(".words").append(btn);
         }
@@ -573,7 +1119,7 @@
           alt.play().catch(() => status("Reattach replacement media"));
       }
       const w = board.words.find((x) => x.start <= t && t < x.end);
-      $("caption").textContent = board.captions && w ? w.text : "";
+      $("caption").textContent = board.captions && w && !w.review ? w.text : "";
       document.querySelector(".word.active")?.classList.remove("active");
       if (w)
         document
@@ -586,11 +1132,13 @@
     }
     video.onplay = () => {
       $("play").textContent = "Pause";
+      $("play").classList.add("playing");
       tick();
     };
     video.onpause = () => {
       alt.pause();
       $("play").textContent = "Play edit";
+      $("play").classList.remove("playing");
     };
     video.onseeked = sync;
     alt.onloadedmetadata = sync;
@@ -630,7 +1178,9 @@
               z = Math.min(black.end, quiet.end);
             if (
               z - a >= 0.12 &&
-              !board.words.some((w) => w.start < z && w.end > a)
+              !board.words.some(
+                (w) => w.text.trim() && w.start < z && w.end > a,
+              )
             )
               skip(a, z);
           }
@@ -645,6 +1195,7 @@
       );
       a.download = "edit-r" + board.revision + ".json";
       a.click();
+      status("Downloaded " + a.download);
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     };
     $("load").onchange = async (e) => {
@@ -654,6 +1205,13 @@
           data.sha256 !== originalHash ||
           data.version !== 1 ||
           !Array.isArray(data.words) ||
+          data.words.length !== board.words.length ||
+          data.words.some(
+            (w, i) =>
+              w.start !== board.words[i].start ||
+              w.end !== board.words[i].end ||
+              typeof w.text !== "string",
+          ) ||
           !Array.isArray(data.signals) ||
           !data.cast ||
           !data.beats.some((b) => b.keep) ||
@@ -670,6 +1228,33 @@
           )
         )
           throw Error();
+        // An imported receipt alone cannot attest to local file contents.
+        for (const b of data.beats) {
+          const prior = board.beats.find((x) => x.id === b.id);
+          if (b.takeReview) {
+            const roles = [b.role, ...(b.actors || [])],
+              r = b.takeReview;
+            if (
+              !prior ||
+              !b.replacement ||
+              r.source !== board.sha256 ||
+              r.take !== b.replacement ||
+              r.beat !== b.id ||
+              r.start !== b.start ||
+              r.end !== b.end ||
+              r.direction !== b.direction ||
+              r.offset !== (b.offset || 0) ||
+              JSON.stringify(r.roles) !== JSON.stringify(roles) ||
+              JSON.stringify(r.cast) !==
+                JSON.stringify(
+                  roles.map((role) =>
+                    Object.hasOwn(data.cast, role) ? data.cast[role] : "",
+                  ),
+                )
+            )
+              delete b.takeReview;
+          }
+        }
         checkpoint();
         board = {
           ...board,
