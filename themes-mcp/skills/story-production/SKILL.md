@@ -5,6 +5,8 @@ description: Plan, produce, review and resume character-driven story ads, animat
 
 For original films, revisions, and editorial review, follow [creative direction](../cinematic-choreography/references/direction.md) and use `themes_creative_direction` (catalog, plan, captions, graphics, sound, variants, critique). If unavailable, use the bundled offline review scripts and disclose missing hosted checks. Lead with audience, stakes, revelation and payoff. Borrow reference mechanics while preserving the brief. Change understanding, emotion or anticipation within shots before adding angles. Test acting, physical contact, screens, movement, transitions and the actual sound against visible action in context. Preserve approved decisions per version.
 
+Run the independent audience review in references/direction.md of cinematic-choreography. After first impressions, inspect every viewer.py contrastRisk separately from meaning, verify subject visibility and split expressions, and run themes_creative_direction audience with verified sound and repair evidence. Missing checks stay open.
+
 For blind review freeze timestamped observations before reading plans or previous feedback. Inspect every handoff sheet and the full timed captions, including multi-token expressions, in addition to motion and direct listening. Check both visually similar and visually distinct edits for redundant information. A missing playback or listening pass stays unverified. Never fill a review from planned rows or index-based verdicts. Use direction-board.py to compare versions, record scoped decisions and verify the exact decode before critique. Recheck repaired ranges and their neighbors in all affected variants; keep open findings on the same review history.
 
 
