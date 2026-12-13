@@ -69,6 +69,25 @@ def inspect(folder, words):
     # A contact strip for each cue, including the lead and tail, bound to this export.
     strips=folder/'cue-review'
     strips.mkdir(exist_ok=True)
+    # Keep the entire spoken clause together across cuts. Do not assume the
+    # nominal noun frame establishes what was visible throughout a reference.
+    phrases=[]
+    for a,b,word in timed:
+        if not phrases or a-phrases[-1]['end']>.38*d['fps'] or re.search(r'[.!?]$',phrases[-1]['text']) or b-phrases[-1]['start']>4*d['fps']:
+            phrases.append(dict(start=a,end=b,text=word))
+        else:
+            phrases[-1].update(end=b,text=phrases[-1]['text']+' '+word)
+    for phrase in phrases:
+        a,b=phrase['start'],phrase['end']
+        if b>len(frames)+1 or a>=len(frames): raise ValueError('Phrase outside movie')
+        ids=sorted(set([a,min(b-1,len(frames)-1),*range(a,min(b,len(frames)),max(1,w)),*[i for c in cuts if a<c<b for i in (c-1,c)]]))
+        filename=f'phrase-{a}-{b}.jpg'
+        cells=[frames[i] for i in ids]
+        while len(cells)%6: cells.append(np.zeros_like(cells[0]))
+        if not cv2.imwrite(str(strips/filename),np.vstack([np.hstack(cells[i:i+6]) for i in range(0,len(cells),6)])):
+            raise OSError('Could not save phrase strip')
+        phrase.update(strip='cue-review/'+filename,samples=ids)
+    checklist['phrases']=phrases
     for p in checklist['prompts']:
         if 'cue' not in p: continue
         a,b=p['start'],p['end']

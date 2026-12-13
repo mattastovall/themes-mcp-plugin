@@ -48,6 +48,8 @@ After freezing first impressions, run `python3 direction-audit.py inspection.jso
 
 Before reporting, list the exact frame and timestamp of the weakest handoff and the strongest one, the spoken phrase each serves, and the visible change in understanding. For every split expression check its combined form against the rendered frames. For every spoken direction to look at something, identify what is on screen through the phrase. If you cannot check all prompts, identify the open ranges. Keep the same OpenCV release for analysis and verification because JPEG encoders can differ.
 
+For a requested edit, follow [the repair workflow](repair.md). Review full utterances in the phrases array and open their cue-review strips.
+
 ## Independent audience review
 
 Freeze first impressions of anonymous playback before opening the brief, plans, checklists or other opinions. Then check brief compatibility. Always assess a cut on two independent axes. Say what new information or emotion the audience gets, then judge how different the staging actually looks at phone size with text and the changing insert mentally masked. A new fact can still look like a jump cut. A large picture change can still repeat an idea.
