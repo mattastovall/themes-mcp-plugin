@@ -59,7 +59,7 @@ def render_shot(index, shot):
         if 'model' in actor:
             checked(actor['model'])
     media = checked(shot['media']) if 'media' in shot else None
-    recipe = [shot, film.get('environment'), fps, width, height, args.look, digest(stage)]
+    recipe = [{k:v for k,v in shot.items() if k != 'renderedSha256'}, film.get('environment'), fps, width, height, args.look, digest(stage)]
     fingerprint = hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()
     folder = root / f'{index:03}'
     clip = folder / 'clip.mp4'
@@ -140,6 +140,11 @@ start = 0
 for index, shot in enumerate(film['shots']):
     if not args.shot or args.shot == shot['id']:
         clip = render_shot(index, shot)
+        if shot.get('route','staged') == 'staged':
+            rendered = digest(clip)
+            if shot.get('renderedSha256', rendered) != rendered:
+                raise ValueError('Staged render changed. Advance the revision and remove the stale renderedSha256.')
+            shot['renderedSha256'] = rendered
         entries.append(dict(shot=shot, startFrame=start, clip=str(clip.relative_to(root)), sha256=digest(clip)))
         marks.extend(start+cue['frame'] for cue in shot['cues'])
     start += shot['frames']

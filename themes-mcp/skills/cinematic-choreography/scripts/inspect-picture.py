@@ -113,6 +113,48 @@ def ff(*args):
     subprocess.run(["ffmpeg","-nostdin","-v","error",*map(str,args)],check=True)
 
 
+def labelled_tile(img, video, sha, frame, rate):
+    scale=min(300/img.shape[1],370/img.shape[0])
+    tile=cv2.resize(img,(max(1,round(img.shape[1]*scale)),max(1,round(img.shape[0]*scale))))
+    canvas=np.zeros((422,300,3),np.uint8)
+    left=(300-tile.shape[1])//2
+    canvas[:tile.shape[0],left:left+tile.shape[1]]=tile
+    labels=[f"{video.stem[:20]}  {sha[:10]}",f"frame {frame}   {frame/rate:.3f}s"]
+    for i,label in enumerate(labels):
+        cv2.putText(canvas,label,(8,391+i*22),cv2.FONT_HERSHEY_SIMPLEX,.47,(255,255,255),1,cv2.LINE_AA)
+    return canvas
+
+
+def first_look(video, root, before, n, rate):
+    indices=[round(i*(n-1)/7) for i in range(8)]
+    source=cv2.VideoCapture(str(video))
+    tiles=[]
+    endpoints=[]
+    try:
+        for i in indices:
+            source.set(cv2.CAP_PROP_POS_FRAMES,i)
+            ok,img=source.read()
+            if not ok:
+                raise ValueError("First look decode failed")
+            tiles.append(labelled_tile(img,video,before,i,rate))
+            if i in (0,n-1) and len(endpoints)==int(i==n-1):
+                scale=min(720/img.shape[1],1280/img.shape[0])
+                picture=cv2.resize(img,(max(1,round(img.shape[1]*scale)),max(1,round(img.shape[0]*scale))))
+                label=f"{video.stem[:20]} {before[:10]}  f{i}  {i/rate:.3f}s"
+                picture=cv2.copyMakeBorder(picture,0,44,0,max(0,600-picture.shape[1]),cv2.BORDER_CONSTANT)
+                cv2.putText(picture,label,(10,picture.shape[0]-14),cv2.FONT_HERSHEY_SIMPLEX,.65,(255,255,255),1,cv2.LINE_AA)
+                endpoints.append(picture)
+    finally:
+        source.release()
+    sheet=root/"first-look.jpg"
+    if digest(video)!=before or not cv2.imwrite(str(sheet),np.vstack([np.hstack(tiles[:4]),np.hstack(tiles[4:])])):
+        raise ValueError("Cannot bind first look to original bytes")
+    pair=root/"endpoints.jpg"
+    if len(endpoints)!=2 or not cv2.imwrite(str(pair),np.hstack(endpoints)):
+        raise ValueError("Cannot save entry and exit pair")
+    (root/"first-look.json").write_text(json.dumps(dict(endpointsSha256=digest(pair),sourceSha256=before,source=video.name,frames=indices,sheetSha256=digest(sheet)),indent=2))
+
+
 def build(args):
     video, root = args.video.resolve(), args.output
     before = digest(video)
@@ -164,6 +206,7 @@ def build(args):
             stop=next(end for first,end in bounds if first<=i<end)
             jobs.append(("inspect_contact",i,stop,roi(np.mean(np.array(points).reshape(2,2),axis=0),.65)))
     root.mkdir(parents=True,exist_ok=False)
+    first_look(video,root,before,n,rate)
     w,h,rows,tracks=scan(video,n,cuts,contacts)
     ff("-i",video,"-map","0:v:0","-map","0:a?","-c","copy","-movflags","+faststart",root/"playback.mp4")
     packet=dict(sourceSha256=before,frames=n,fps=str(fps),audio=audio,measurements=rows,contacts=tracks,
@@ -250,13 +293,7 @@ def build(args):
             ok,img=source.read()
             if not ok:
                 raise ValueError('Contact strip decode failed')
-            scale=min(300/img.shape[1],370/img.shape[0])
-            tile=cv2.resize(img,(max(1,round(img.shape[1]*scale)),max(1,round(img.shape[0]*scale))))
-            canvas=np.zeros((400,300,3),np.uint8)
-            left=(300-tile.shape[1])//2
-            canvas[:tile.shape[0],left:left+tile.shape[1]]=tile
-            cv2.putText(canvas,str(card['start']+i),(12,390),cv2.FONT_HERSHEY_SIMPLEX,.6,(255,255,255),1,cv2.LINE_AA)
-            strip.append(canvas)
+            strip.append(labelled_tile(img,video,before,card["start"]+i,rate))
         source.release()
         while len(strip)<8:
             strip.append(np.zeros_like(strip[0]))
@@ -281,9 +318,9 @@ def build(args):
     cues=" ".join(f'<button data-frame="{c["frame"]}">{html.escape(c["shot"])} · {c["frame"]}</button>' for c in calls)
     (root/"index.html").write_text(f"""<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
 <title>Picture review</title><style>body{{margin:4vw;background:#141618;color:#eee;font:16px system-ui}}video{{width:100%;max-height:60vh;background:black}}main{{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}}h2{{font-size:16px}}button{{padding:.65em;margin:.25em}}</style>
-<h1>Watch once at speed</h1><video controls id="source" src="playback.mp4"></video>
+<h1>{html.escape(video.name)} · {before[:10]}</h1><p>Watch once at speed</p><video controls id="source" src="playback.mp4"></video>
 <details><summary>Inspect motion, contact and seams</summary><p>Check sound and action together on the original above. Detail loops are silent. Measurements indicate where to inspect, not a verdict.</p>{cues}
-<p><button data-rate="1">Normal speed</button><button data-rate=".25">Quarter speed</button> <a href="inspection.json">Frame data</a></p><main>{links}</main></details>
+<p><button data-rate="1">Normal speed</button><button data-rate=".25">Quarter speed</button> <a href="inspection.json">Frame data</a></p><img src="first-look.jpg" alt="Source frame samples" style="width:100%"><p><a href="endpoints.jpg">Compare entry and exit at large size</a></p><main>{links}</main></details>
 <script>document.querySelectorAll('main video').forEach(v=>v.defaultPlaybackRate=.25);
 document.addEventListener('click',e=>{{const d=e.target.dataset;if(d.rate)document.querySelectorAll('main video').forEach(v=>v.playbackRate=+d.rate);if(d.frame){{const v=document.querySelector('#source');v.currentTime=Math.max(0,+d.frame/{rate}-.35);v.play()}}}})</script>""")
     print(len(cards),"inspections",before)

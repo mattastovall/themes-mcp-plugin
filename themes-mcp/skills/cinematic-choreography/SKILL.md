@@ -7,6 +7,8 @@ description: Direct movement, staging, pacing and transitions within and between
 
 Start from what the viewer should discover or feel. Keep the project's art direction independent of the movement plan. Apply this skill alongside the host production workflow or a selected style recipe. It supplies no default medium, subject, palette, lens, tempo, aspect ratio, caption treatment or renderer.
 
+Freeze impressions in a separate shot event. Require six continuity rows, check intentional changes against the brief and resolve one finding per targeted Neon and Gemini Flash comparison. Read [the review procedure](references/picture-review.md) before technical assessment.
+
 ## Read the brief in two passes
 
 - **Look.** Carry through the user's medium, references, brand rules, assets and constraints. If only motion is borrowed from a reference, extract the timing, spatial relationships and attention shifts. Leave its appearance and story behind. If the look is open, plan in neutral terms and derive any necessary creative choices from the brief. Flag consequential assumptions.
@@ -45,7 +47,7 @@ Record timestamped evidence, likely viewer interpretation, and a keep, intention
 
 ## Editable scene production
 
-Discover `themes_cinematic_scene` or `adcut_cinematic_scene` on the connected host. Use `action: catalog` for controls and `action: benchmark` for an editable example. The orchard cast, location and render treatments belong only to that example. For a new brief, author the film around its own assets, audience, look, constraints and cue timings. Use a single stable actor ID across shots. Preserve approved designs, provenance and VO digests. Pick the route per shot.
+Discover `themes_cinematic_scene` or `adcut_cinematic_scene` on the connected host. Use `action: catalog` for controls and `action: benchmark` for an editable example. The example cast, location and render treatments belong only to that example. For a new brief, author the film around its own assets, audience, look, constraints and cue timings. Use a single stable actor ID across shots. Preserve approved designs, provenance and VO digests. Pick the route per shot.
 
 - Use staged scenes for camera moves, continuous transformations, choreography and contact. Position actors in meters with Z up. A performer faces negative Y at zero yaw. Give every track a frame-zero key. For a physical arc include intermediate positions around the target. Set a gaze change before turning the body. Keep the feet grounded. Inspect for sliding and self-intersection.
 - The supplied performer is a blocking puppet. For a custom cast use a licensed GLB with embedded textures and authored motion, or revise the saved Blender file and render the performance as footage. Keep the rig source. Discover owned assets through the host 3D shot kit. Confirm rights and version before acquiring other models or motion clips.

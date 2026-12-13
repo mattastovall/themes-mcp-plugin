@@ -76,6 +76,8 @@ for (const [i, entry] of entries.entries()) {
   const path = String(i).padStart(3, '0') + '/clip.mp4';
   if (entry.clip !== path) throw Error('Unexpected clip path');
   const hash = store(await readFile(join(dir, path)), 'video/mp4', entry.sha256);
+  if(film.shots[i]?.id!==entry.shot.id || (film.shots[i].renderedSha256 && film.shots[i].renderedSha256!==hash))
+    throw Error('Shot review does not match the staged render');
   const start = ticks(entry.startFrame);
   add('shot-' + (i + 1), entry.shot.id, hash, start, ticks(entry.startFrame + entry.shot.frames) - start);
 }
