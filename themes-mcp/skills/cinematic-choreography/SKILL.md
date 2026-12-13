@@ -12,7 +12,7 @@ For blind review freeze timestamped observations before reading plans or previou
 
 Start from what the viewer should discover or feel. Keep the project's art direction independent of the movement plan. Apply this skill alongside the host production workflow or a selected style recipe. It supplies no default medium, subject, palette, lens, tempo, aspect ratio, caption treatment or renderer.
 
-Freeze impressions in a separate shot event. Adjudicate each reviewer claim with recheck-picture.py and verification.adjudication. Track stationary landmarks across adjacent frames. Test intentional transitions against the original brief. Keep uncertainty open and repair only demonstrated defects. Require six continuity rows, check intentional changes against the brief and resolve one finding per targeted Neon and Gemini Flash comparison. Read [the review procedure](references/picture-review.md) before technical assessment.
+Freeze impressions in a separate shot event. Adjudicate each reviewer claim with recheck-picture.py and verification.adjudication. Track stationary landmarks across adjacent frames. Test protrusions against background occlusion and measure expression jumps against adjacent motion before flagging either. Use axes occlusion and expression with recheck-picture.py --submit to generate the verify_picture request. Leave conflicting measurements open. Test intentional transitions against the original brief. Keep uncertainty open and repair only demonstrated defects. Require six continuity rows, check intentional changes against the brief and resolve one finding per targeted Neon and Gemini Flash comparison. Read [the review procedure](references/picture-review.md) before technical assessment.
 
 ## Read the brief in two passes
 

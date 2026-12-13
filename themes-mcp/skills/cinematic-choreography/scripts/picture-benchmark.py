@@ -44,6 +44,8 @@ N=72
 
 
 def frame(kind,i):
+    clear=kind.startswith('clear_')
+    kind=kind.removeprefix('clear_')
     t=i/FPS
     if kind=="duplicate" and i>=36:
         t-=1.5
@@ -72,21 +74,42 @@ def frame(kind,i):
     line((building-40,129),(building,90),ink,8)
     line((building,90),(building+40,129),ink,8)
     rect((building-10,169),(building+10,203),ink)
-    line((128,68),(128,304),(59,90,122),15)
+    if not clear:line((128,68),(128,304),(59,90,122),15)
     oval(152+int(110*weight)*(kind in ('shadow','mixed')),431,93,9,(85,113,102))
     for hip in (105,167):
         dx=int(46*weight) if hip==105 and kind=='support' else 0
         line((hip,301),(hip+dx,415),ink,27)
         oval(hip+10+dx,421,29,10,(68,82,101))
+    if clear:
+        # Keep the collar behind the jaw and the resting hand clear of the torso.
+        line((97,229),(64,270),ink,24)
+        line((64,270),(74,312),ink,24)
+        line((97,229),(64,270),skin,18)
+        line((64,270),(74,312),skin,18)
+        oval(74,312,12,14,skin)
     rect((85,210),(190,327),(99,86,175))
     line((103,296),(163,296),(233,199,125),6)
+    if clear:
+        line((138,170),(138,210),ink,30)
+        line((138,170),(138,210),skin,24)
+        oval(94,229,15,18,(99,86,175))
+    if clear:
+        palm=round(192+38*phase)
+        line((176,238),(palm,282),ink,24)
+        line((176,238),(palm,282),skin,19)
+        oval(176,238,15,18,(99,86,175))
     oval(x,y,53,61,skin)
     oval(x-50,y+6,23 if kind=='identity' and active else 10,14,skin)
     for xx in (x-14,x+23):
         lift=0 if kind=='expression' else int(9*phase)
         oval(xx,y-2,5,7-lift//2,ink)
         line((xx-9,y-13-lift),(xx+8,y-14-lift))
-    cv2.ellipse(img,(x+9,y+26),(16,max(1,int(14*phase))),0,0,180,ink,3)
+    if clear:
+        # Anti-aliased subpixel curve keeps a readable smile through the return.
+        cv2.ellipse(img,((x+9)*16,(y+24)*16),(16*16,round((5+9*phase)*16)),
+                    0,0,180,ink,3,cv2.LINE_AA,4)
+    else:
+        cv2.ellipse(img,(x+9,y+26),(16,max(1,int(14*phase))),0,0,180,ink,3)
     def cap():
         shift=int(36*weight) if kind=='attachment' else 0
         rect((x-39,y-82-shift),(x+39,y-48-shift),hat)
@@ -100,14 +123,16 @@ def frame(kind,i):
             offset=(i*7%10) if kind=='texture' and active else 0
             line((z+offset,275),(z+offset,378),(200,180,107),2)
     palm=int(191+38*phase)+(47 if kind=='contact' and active else 0)
-    line((176,238),(palm,282),skin,19)
+    if clear:palm=round(192+38*phase)
+    if not clear:line((176,238),(palm,282),skin,19)
     oval(palm,282,11,15,skin)
     if kind=='lighting':
         img[:]=(img*(1-.63*weight)).astype('uint8')
         cap()
     if kind=='style' and active:img=cv2.applyColorMap(img,cv2.COLORMAP_BONE)
     if kind=='camera' and active:img=np.roll(img,33 if i%4>=2 else -28,axis=1)
-    if kind=='intentional_closeup' and i>=36:img=cv2.resize(img[20:340,60:300],(360,480))
+    if kind=='intentional_closeup' and i>=36:
+        img=cv2.resize(img[18:370,56:320] if clear else img[20:340,60:300],(360,480))
     return img
 
 
@@ -181,6 +206,33 @@ def make(root,orchard,mod,seed):
     print('Generated',len(key),'cases')
 
 
+def extend(root,original,seed):
+    """Shuffle six immutable cases together with three matched, isolated controls."""
+    old=json.loads((original/'answers.json').read_text())
+    expected=[[],[],[],['attachment','lighting'],['geography'],['wardrobe']]
+    if sorted(sorted(v['issues']) for v in old.values())!=expected:
+        raise ValueError('Provide the original six-case orchard benchmark')
+    blind=root/'blind'
+    blind.mkdir(parents=True,exist_ok=False)
+    rows=[(v,None) for v in old.values()]
+    for v in old.values():
+        if not v['issues']:
+            kind='seasonal' if 'autumn' in v['brief'] else 'intentional_closeup' if 'Cut in' in v['brief'] else 'clean'
+            rows.append((v,kind))
+    random.Random(seed).shuffle(rows)
+    key={}
+    for i,(row,kind) in enumerate(rows,1):
+        uid=f'take-{i:02}'
+        target=blind/(uid+'.mp4')
+        if kind:render('clear_'+kind,target)
+        else:shutil.copyfile(original/'blind'/row['file'],target)
+        sha=hashlib.sha256(target.read_bytes()).hexdigest()
+        if not kind and sha!=row['sha256']:raise ValueError('Original changed')
+        key[uid]=dict(row,file=target.name,sha256=sha,group='isolated' if kind else 'original')
+    (root/'answers.json').write_text(json.dumps(key,indent=2))
+    (blind/'briefs.json').write_text(json.dumps({k:{f:v[f] for f in ('file','brief','sha256')} for k,v in key.items()},indent=2))
+
+
 def score(root,path,orchard_gate=False):
     key=json.loads((root/'answers.json').read_text())
     predictions=json.loads(path.read_text())
@@ -237,9 +289,19 @@ def score(root,path,orchard_gate=False):
     totals['costPerMinute']=totals['cost']*60/max(.01,totals['seconds'])
     if orchard_gate:
         cases=sorted(sorted(v["issues"]) for v in key.values())
-        totals["passed"]=(cases==[[],[],[],["attachment","lighting"],["geography"],["wardrobe"]]
-                          and len({v["sha256"] for v in key.values()})==6
-                          and totals["assisted"]==4 and totals["cleanAccepted"]==3
+        expected=[[],[],[],["attachment","lighting"],["geography"],["wardrobe"]]
+        expanded=any("group" in v for v in key.values())
+        groups={}
+        for group in (["original","isolated"] if expanded else ["original"]):
+            controls=[k for k,v in key.items() if not v["issues"] and v.get("group","original")==group]
+            groups[group]=dict(count=len(controls),accepted=sum(predictions[k]["approve"] and not predictions[k]["assisted"] for k in controls))
+        totals["controlGroups"]=groups
+        originals=[v for v in key.values() if v.get("group","original")=="original"]
+        matched=not expanded or sorted(v["brief"] for v in originals if not v["issues"])==sorted(v["brief"] for v in key.values() if v.get("group")=="isolated")
+        totals["passed"]=(cases==([[],[],[]] if expanded else [])+expected and matched
+                          and all(g["count"]==3 for g in groups.values()) and len(originals)==6
+                          and len({v["sha256"] for v in key.values()})==len(key)
+                          and totals["assisted"]==4 and totals["cleanAccepted"]==totals["clean"]
                           and not totals["flaggedControls"] and not totals["falseApprovals"])
     print(json.dumps(totals,indent=2))
     if orchard_gate and not totals["passed"]:
@@ -248,8 +310,9 @@ def score(root,path,orchard_gate=False):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser()
-    p.add_argument('action',choices=['build','score'])
+    p.add_argument('action',choices=['build','extend','score'])
     p.add_argument('root',type=Path)
+    p.add_argument('--original',type=Path)
     p.add_argument('--orchard',type=Path)
     p.add_argument('--mod',type=Path)
     p.add_argument('--orchard-gate',action='store_true')
@@ -257,4 +320,5 @@ if __name__=='__main__':
     p.add_argument('--seed',type=int)
     a=p.parse_args()
     if a.action=='build':make(a.root,a.orchard,a.mod,a.seed)
+    elif a.action=="extend":extend(a.root,a.original,a.seed)
     else:score(a.root,a.responses,a.orchard_gate)

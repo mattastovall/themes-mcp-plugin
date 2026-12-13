@@ -2,6 +2,33 @@
 
 Use this for original animation, live action, composites and generated footage in any style. The brief defines the intended physics and visual language. A held drawing or impossible transformation may be a deliberate choice. Do not import a style from the examples.
 
+## Verify suspected artifacts before deciding
+
+Measure a disputed feature in source pixels before reporting it, including concerns you found yourself. A plausible name for an artifact is not evidence. Keep the initial impression intact while testing the following alternatives.
+
+* For an apparent protrusion, track the exposed tip, the moving contour and a stationary background landmark in the same coordinates. Inspect the frame where the two separate, the return and the whole original silhouette. If the tip stays registered to the background while the contour travels over it, the changing visible length is an occlusion. Do not ask for removal on that evidence. Only confirm a silhouette defect when the feature follows the subject and violates its established design. If neither motion model fits, inspect more frames.
+* For a suspected facial snap, compare the pose relative to the head on consecutive decoded frames. Trace the mouth opening or corner displacement, eye and jaw before and after the claimed frame. Compare the largest step near the event with the normal steps in the same motion. Whole-pixel rounding or a gradual change in smile curvature is insufficient. Inspect the entire return from the gesture. A deliberate held drawing or motivated cut can change the sampling. Require an actual discontinuity inconsistent with the performance.
+* Track every other reported symptom independently. Time passing permits aging, but by itself authorizes neither a costume change nor a rebuilt landscape. Test whether a new landmark forms inside visible space. Trace each item against its support and compare its exposure against the adjacent surface during the darkest passage. Do not excuse missing contact or unchanged brightness because the overall image is stylized.
+
+### Submit directly from the inspection packet
+
+Use the axes expression for a suspected snap and occlusion for an apparent protrusion. Keep category expression or occlusion for scoring. For those two axes add measure to the edited check. The format below illustrates a dark feature. Choose your own ranges and native coordinates from the actual source. Never assume the example matches footage.
+
+```json
+{"start":40,"end":52,
+ "feature":{"roi":[40,30,60,24],"low":[0,0,0],"high":[70,70,70],"edge":"bottom"},
+ "anchor":{"roi":[40,30,60,24],"low":[0,0,0],"high":[70,70,70],"edge":"top"},
+ "background":{"roi":[10,10,20,40],"low":[0,0,0],"high":[70,70,70],"edge":"top"}}
+```
+
+Each ROI is [x,y,width,height] in native pixels. Low and high bound inclusive RGB values. Edges are top, bottom, left, right, height or width. For mouth height, measure bottom and top on the same isolated mouth component. For overlap use the tip, the moving outline and a stationary edge along the same axis, choosing a range with all three visible. Include at least seven consecutive frames, three neighbors either side for expression and one each side for occlusion where available, and enough travel to distinguish the layers. Verify masks visually. Keep the entire connected facial feature inside its box with a margin on every side. Exclude the jaw, eyes, shadows and background from mouth measurements. Inspect the printed relative pixel steps before submitting. When the appearance time is offset, inspect a wider range. If the feature cannot be isolated leave the claim pending. Motion checks send scalar measurements, never source pixels.
+
+```sh
+uv run --offline scripts/recheck-picture.py SOURCE.mp4 verification.json REQUEST.json --brief "exact brief" --submit EDITED.json
+```
+
+Edit a copy of draft.json. Preserve receipt keys and source fields. For intentional decisions set intent explicitly to the exact phrase. The tool can recover a single exact quoted phrase from evidence. Leave unresolved decisions blank. Send REQUEST.json unchanged to cinematic_scene, inspect returned findings[].motion and retain the submitted file. When using film history use the declared reason and check the axis and interval. A measurement conflict means inspect. Keep your separate concerns in the review history even if neither model mentioned them. Do not force a pass or repair to match any reviewer.
+
 ## Adjudicate each claim
 
 Freeze the independent pass before opening model reports. Keep the original brief and both receipts unchanged. A report is a lead. Neither a vote nor an imagined explanation resolves it. In verify_picture, inspect means gather evidence, repair means a demonstrated defect, clear means this comparison passed. A separate playback and sound review still applies.
@@ -13,7 +40,7 @@ Run `uv run scripts/recheck-picture.py SOURCE.mp4 verification.json NEW_DIR --br
 - For a directed cut or color transition quote the brief. Check action phase and screen direction across a cut, stable objects and continuous color progression during a grade. A tighter crop can omit body parts. Require evidence of a broken action, unintended clipping of the focal point or an independently changing silhouette before flagging it.
 - For alleged pops, protrusions and expression resets, inspect consecutive frames and the neutral pose on both sides. Distinguish a recurring design detail from an appearing object, a simplified animated pose from an unmotivated jump. Specify what actually breaks. Do not penalize a deliberate style or invent a problem to agree with a model.
 
-Add the completed draft as verification.adjudication. Use the candidate hash, fps and original shot intent or film direction as brief. For each providerRequestId and zero-based defect index name the axis (identity, wardrobe, attachment, lighting, geography, camera or other), subject, distinct reference, and evidence explaining their relationship. Fill subject and reference observations at each sampled frame, including the reported frame and both available neighbors. Use decision confirmed for an observed violation, disproved for direct counterevidence, intentional for a demonstrated directed change with intent quoting the exact brief phrase. In film history use the predeclared intendedChanges reason on that axis and frame interval. Never retrofit intent. Omit unresolved checks and leave the case at inspect. Omit adjudication when no checks exist. Preserve the raw reports, append the rechecked event, and verify the open list. A confirmed defect requires a new candidate and targeted verification. Missing, uncertain or mismatched receipts still block clearance.
+Add the completed draft as verification.adjudication. Use the candidate hash, fps and original shot intent or film direction as brief. For each providerRequestId and zero-based defect index name the axis (identity, wardrobe, attachment, lighting, geography, camera, expression, occlusion or other), subject, distinct reference, and evidence explaining their relationship. Fill subject and reference observations at each sampled frame, including the reported frame and both available neighbors. Use decision confirmed for an observed violation, disproved for direct counterevidence, intentional for a demonstrated directed change with intent quoting the exact brief phrase. In film history use the predeclared intendedChanges reason on that axis and frame interval. Never retrofit intent. Omit unresolved checks and leave the case at inspect. Omit adjudication when no checks exist. Preserve the raw reports, append the rechecked event, and verify the open list. A confirmed defect requires a new candidate and targeted verification. Missing, uncertain or mismatched receipts still block clearance.
 
 ## First viewing
 
@@ -114,3 +141,5 @@ Run `uv run scripts/picture-benchmark.py build PRIVATE_DIR`. Optionally add `--o
 Run `uv run scripts/picture-benchmark.py score PRIVATE_DIR --responses responses.json`. Key responses by opaque case ID with sha256, unaided and assisted arrays of {category,seconds,repair}, approve and costUsd. Use categories attachment, support, shadow, contact, scale, geography, texture, identity, expression, occlusion, style, duplicate, camera, sync, lighting, conflict, missing and wardrobe. Use an empty array for no defects. Use normalized point [x,y] on each finding to evaluate region localization. Have a separate evaluator label repair choices with appropriate true or false. Supply repairSha256 and repairProof {proof,reports} with both independent receipts to count a verified repair. The scorer checks consistency and cannot authenticate pasted reports. Compare like-for-like runs by detection, time localization, false positives on intentional changes, false approvals, repair evidence and cost. Record model and skill version alongside the score.
 
 For orchard regression use score with --orchard-gate on the six-case evaluation folder containing the three original candidates and all three controls. Keep the answer key private. The gate fails on missing expected detections, false approvals, held controls or any assisted control finding. Report extra candidate findings separately.
+
+For the extended orchard regression run `uv run scripts/picture-benchmark.py extend NEW_DIR --original SIX_CASE_DIR` with the immutable original six-case folder. Run score on NEW_DIR with --orchard-gate. Compare original and isolated control groups separately. All four defects must be detected with no false approvals and every control accepted without findings. Do not replace original media, disclose the key or tune the clip labels based on the result.
