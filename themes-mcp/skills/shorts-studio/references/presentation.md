@@ -1,5 +1,7 @@
 # Show the difference
 
+For a full offline comparison, offer the [motion gallery](../examples/index.html). Play a poster to inspect the full frame. Bookmarks build a local shortlist. The user can copy names and IDs into chat. Keep using the inline picker for a focused comparison.
+
 Use `themes_present` whenever a decision depends on seeing an image or watching movement. Pass the returned presentation arguments directly for style suggestions. For custom comparisons reuse this shape with exact approved HTTPS playback URLs and stable version IDs.
 
 ```json

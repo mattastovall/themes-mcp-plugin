@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Motion studies · Themes &amp; AdCut</title>
+<style>
+@font-face{font-family:Inter;src:url(fonts/inter-latin-500-normal.woff2);font-weight:500}
+@font-face{font-family:Inter;src:url(fonts/inter-latin-700-normal.woff2);font-weight:700}
+:root{color-scheme:dark;--paper:#f6f4ee;--ink:#111214;--gold:#ffd278;--sub:#adafb4;--rule:#303135;font:500 15px/1.5 Inter,sans-serif;background:var(--ink);color:var(--paper);scrollbar-color:#6f7177 var(--ink)}
+*{box-sizing:border-box}
+body{margin:0 auto;width:min(1440px,92%);padding-bottom:60px}
+::selection{background:var(--gold);color:var(--ink)}
+button,a{color:inherit;font:inherit;cursor:pointer;touch-action:manipulation}
+button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+button:focus-visible,video:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header,.title,nav,.meta,.tools,.brand,.bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{position:sticky;top:0;z-index:3;background:var(--ink);height:76px;border-bottom:1px solid var(--rule)}
+.brand{font-size:16px;letter-spacing:-.035em;font-weight:700;gap:10px}
+.brand svg{width:33px;height:26px;fill:var(--gold);stroke:none}
+.action{border-radius:30px;padding:0 18px;min-height:42px;font-size:14px;border:1px solid #48494c}
+.action:hover,.round:hover{background:#34363a}
+.action.on,.primary{background:var(--gold);border-color:var(--gold);color:var(--ink)}
+.action.on:hover,.primary:hover{background:#ffe0a2}
+.title{margin:38px 0 24px;align-items:baseline}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(36px,5.1vw,76px);letter-spacing:-.04em;line-height:1.1}
+#total{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums}
+nav{justify-content:flex-start;gap:24px;overflow-x:auto;scrollbar-width:thin;margin:0 0 24px;border-bottom:1px solid var(--rule)}
+nav button{flex:none;min-height:46px;color:var(--sub);font-size:14px;border-bottom:2px solid transparent}
+nav button:focus-visible{outline-offset:-3px}
+nav button:hover{color:var(--paper)}
+nav [aria-pressed=true]{color:var(--gold);border-color:var(--gold)}
+#grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:29px 18px}
+article{position:relative;min-width:0}
+.frame{display:block;width:100%;aspect-ratio:3/4;overflow:hidden;border-radius:13px;background:#202124;position:relative}
+.frame img{display:block;width:100%;height:100%;object-fit:cover}
+.frame:hover img{transform:scale(1.035)}
+.frame:after{content:'';position:absolute;inset:55% 0 0;background:linear-gradient(transparent,#06070b99)}
+.meta{position:absolute;inset:auto 14px 14px;color:white;z-index:1;font-size:12px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.meta span{display:flex;align-items:center;gap:6px}
+.meta svg{width:16px;height:16px}
+.meta .play{display:grid;place-items:center;background:#f6f4ee;color:#111214;width:33px;height:33px;border-radius:50%}
+.meta .play svg{fill:currentColor;stroke:none}
+.frame:hover .play{background:var(--gold)}
+.mark{position:absolute;top:10px;right:10px;width:36px;height:36px;color:#fff;background:#111214a6;border-radius:50%}
+.mark:hover{background:#111214}
+.mark[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+.mark[aria-pressed=true] svg{fill:currentColor}
+article:has(.mark[aria-pressed=true]) .frame{outline:2px solid var(--gold);outline-offset:2px}
+h3{font-size:16px;letter-spacing:-.025em;margin:12px 0 3px}
+p{font-size:13px;color:var(--sub)}
+dialog{padding:0;border:1px solid var(--rule);border-radius:18px;background:#1b1c1f;color:inherit;width:min(760px,94vw);max-height:92dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#060708e0}
+body:has(dialog[open]){overflow:hidden}
+.round{width:40px;height:40px;border:1px solid #46474a;border-radius:50%;flex:none}
+#close{position:absolute;top:14px;right:14px;z-index:2;background:#151618de;color:white}
+.viewer{display:grid;grid-template-columns:1fr 1fr}
+video{width:100%;max-height:86dvh;display:block;background:#08090a;aspect-ratio:9/16;object-fit:contain}
+.info{padding:42px 30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px}
+h2{font-size:32px;line-height:1.15;letter-spacing:-.04em}
+.info p{font-size:15px;line-height:1.6}
+.tools{margin-top:18px}
+.tools span{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums}
+#list{padding:34px 26px;width:min(470px,92vw)}
+#list h2{margin-bottom:18px}
+.line{display:flex;gap:14px;align-items:center;padding:8px 0;border-bottom:1px solid var(--rule)}
+.line img{width:42px;height:56px;border-radius:6px;object-fit:cover}
+.line .round{margin-left:auto}
+#copy{margin-top:24px;width:100%}
+textarea{width:100%;margin-top:12px;padding:10px;font:inherit}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){.frame img{transition:transform .34s cubic-bezier(.2,.7,.2,1)}.mark,.play{transition:background-color .18s}}
+@media(max-width:1100px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:820px){#grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:620px){
+header{height:64px}.brand{font-size:14px;gap:6px}.brand svg{width:25px}.action{padding:0 12px;gap:6px;font-size:13px}
+.title{margin:28px 0 16px}h1{font-size:clamp(27px,8.2vw,40px)}#total{font-size:12px}
+nav{gap:10px;justify-content:space-between;margin-bottom:18px}nav button{font-size:clamp(11px,3.1vw,13px)}
+#grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:21px 12px}
+.meta{inset:auto 10px 10px}.mark{top:6px;right:6px}h3{font-size:15px;margin-top:9px}p{font-size:12px}
+.viewer{display:block}video{height:54dvh;max-height:56dvh}
+.info{padding:18px;gap:12px}.info p{font-size:13px}.tools{margin-top:0}h2{font-size:23px}
+}
+</style>
+</head>
+<body>
+<header><div class="brand"><svg viewBox="0 0 36 26" aria-hidden="true"><path d="M8 2h6L6 24H0zm10 0h6l-8 22h-6zm10 0h6l-8 22h-6z"/></svg>Themes &amp; AdCut</div><button class="action" id="shortlist"></button></header>
+<main>
+<div class="title"><h1>Motion studies</h1><span id="total" aria-live="polite"></span></div>
+<nav aria-label="Style categories"></nav><div id="grid"></div>
+</main>
+<dialog id="watch" aria-labelledby="name">
+<button class="round" id="close" aria-label="Close preview"></button>
+<div class="viewer"><video controls playsinline preload="metadata"></video><div class="info">
+<h2 id="name"></h2><p id="description"></p><button class="action" id="save"></button>
+<div class="tools"><button class="round" id="prev" aria-label="Previous film"></button><span id="pos"></span><button class="round" id="next" aria-label="Next film"></button></div>
+</div></div></dialog>
+<dialog id="list" aria-labelledby="heading"><div class="bar"><h2 id="heading">Shortlist</h2><button class="round" id="done" aria-label="Close shortlist"></button></div><div id="entries"></div><button id="copy" class="action primary">Copy shortlist</button><textarea aria-label="Shortlist text" hidden readonly></textarea></dialog>
+<script>
+const films=[
+['zachd','zachd films','3D','Narrated cutaway','Follow the pen tip into the barrel. Listen for the click, the tension in the spring and the scratch of ink on paper.'],
+['ink','Ink wash','Illustration','Brushwork and stillness','Watch the bird turn its head as the bamboo sways. A small gesture carries the shot.'],
+['noir','Noir shadows','Cinematic','Rain and rim light','A figure crosses a rain-soaked street. The club sign and a flash of light briefly define the silhouette.'],
+['paper','Layered paper','Illustration','Cut paper and parallax','A butterfly glides between cut edges. Watch how the shadows separate the layers.'],
+['wire','Neon wireframe','Abstract','Luminous geometry','Follow the pulse as the mesh rolls toward the camera and the shape turns inside out.'],
+['cel','Vintage cel','Characters','Held expressions','A small reaction plays against a still background. Watch the pause before the gag.'],
+['diorama','Isometric town','3D','Miniature city','A fixed viewpoint lets you follow the street through a miniature neighborhood.'],
+['print','Screen print','Illustration','Limited color and grain','Compare the light sweep with Soft twilight to see how the ink changes the same shot.'],
+['pixel','Pixel art','Characters','Arcade movement','Movement steps across a pixel grid as the star field rolls beneath the ship.'],
+['deco','Art Deco','Cinematic','Architectural rhythm','Watch the searchlights travel between the stepped brass towers.'],
+['anatomy','Detailed eye','Illustration','Anatomical close-up','Stay close to the iris to follow subtle changes in the eye.'],
+['retro','Faceted landscape','3D','Low-poly terrain','Look for the shifts in the silhouette as a floating island turns.'],
+['vector','Light trails','Abstract','Pulses and paths','Follow a single point as a signal radiates through the surrounding space.'],
+['miniature','Soft twilight','Cinematic','Atmospheric lighting','Light moves across a model coastline. Compare the same shot in Screen print.'],
+['block','Block characters','Characters','Two-character staging','Watch how the two silhouettes establish timing across an exchange.'],
+['engineering','Illustrated gears','Illustration','Mechanical motion','Follow one tooth as it engages the neighboring gear.']
+];
+const $=s=>document.querySelector(s);
+const icons={bookmark:'M6 4Q6 3 7 3H17Q18 3 18 4V21L12 17L6 21Z',play:'M6 3L21 12L6 21Z',close:'M6 6L18 18M18 6L6 18',prev:'M15 5L8 12L15 19',next:'M9 5L16 12L9 19',sound:'M3 9H7L12 5V19L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18'};
+const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'"/></svg>';
+const list=$('#list'),watch=$('#watch'),video=$('video'),saved=new Set(),key='motion.shortlist.v2';
+try{for(const id of JSON.parse(localStorage.getItem(key)||'[]'))if(films.some(f=>f[0]===id))saved.add(id)}catch{}
+let shown=films,current;
+const src=(id,ext='jpg')=>'./'+id+'.'+ext+'?v=2';
+function sync(){
+ try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
+ $('#shortlist').innerHTML=icon('bookmark')+'Shortlist · '+saved.size;
+ $('#shortlist').classList.toggle('on',!!saved.size);
+ document.querySelectorAll('.mark').forEach(b=>b.setAttribute('aria-pressed',saved.has(b.dataset.id)));
+ $('#save').classList.toggle('on',saved.has(current));
+ $('#save').setAttribute('aria-pressed',saved.has(current));
+ $('#save').innerHTML=icon('bookmark')+(saved.has(current)?'Shortlisted':'Add to shortlist');
+}
+function toggle(id){if(saved.has(id))saved.delete(id);else saved.add(id);sync()}
+function filter(category){
+ for(const b of $('nav').children)b.setAttribute('aria-pressed',b.textContent===category);
+ shown=films.filter(f=>category==='All'||f[2]===category);
+ $('#total').textContent=shown.length+' films';
+ $('#grid').replaceChildren();
+ for(const [id,name,,note] of shown){
+  const card=document.createElement('article');
+  card.innerHTML='<button class="frame" aria-label="Play '+name+'"><img alt="" src="'+src(id)+'"><span class="meta"><span class="play">'+icon('play')+'</span><span>'+(id==='zachd'?icon('sound')+' 0:13':'0:04')+'</span></span></button><button class="mark" aria-label="Shortlist '+name+'" data-id="'+id+'">'+icon('bookmark')+'</button><h3>'+name+'</h3><p>'+note+'</p>';
+  card.querySelector('.frame').onclick=()=>preview(id);
+  card.querySelector('.mark').onclick=()=>toggle(id);
+  $('#grid').append(card)
+ }
+ sync()
+}
+function preview(id){
+ const [,name,,,note]=films.find(f=>f[0]===id);
+ current=id;sync();
+ $('#name').textContent=name;$('#description').textContent=note+(id==='zachd'?'':' Silent study.');
+ $('#pos').textContent=(shown.findIndex(f=>f[0]===id)+1)+' / '+shown.length;
+ video.poster=src(id);video.src=src(id,'mp4');video.setAttribute('aria-label',name);video.loop=id!=='zachd';
+ if(!watch.open)watch.showModal();
+ video.play().catch(()=>{});
+}
+function step(n){preview(shown[(shown.findIndex(f=>f[0]===current)+n+shown.length)%shown.length][0])}
+function review(){
+ $('#entries').replaceChildren();$('#copy').hidden=!saved.size;$('#copy').textContent='Copy shortlist';$('textarea').hidden=true;
+ if(!saved.size)$('#entries').textContent='Use the bookmark on any film to keep it here.';
+ for(const id of saved){
+  const name=films.find(f=>f[0]===id)[1],row=document.createElement('div');row.className='line';
+  row.innerHTML='<button><img alt="" src="'+src(id)+'">'+name+'</button><button class="round" aria-label="Remove '+name+'">'+icon('close')+'</button>';
+  row.firstChild.onclick=()=>{list.close();if(!shown.some(f=>f[0]===id))filter('All');preview(id)};
+  row.lastChild.onclick=()=>{toggle(id);review();$('#done').focus()};$('#entries').append(row)
+ }
+ if(!list.open)list.showModal()
+}
+for(const k of ['close','prev','next','done'])$('#'+k).innerHTML=icon(k==='done'?'close':k);
+for(const category of ['All','3D','Illustration','Cinematic','Characters','Abstract']){
+ const b=document.createElement('button');b.textContent=category;b.onclick=()=>filter(category);$('nav').append(b)
+}
+$('#shortlist').onclick=review;$('#save').onclick=()=>toggle(current);
+$('#next').onclick=()=>step(1);$('#prev').onclick=()=>step(-1);
+$('#close').onclick=()=>watch.close();watch.onclose=()=>video.pause();$('#done').onclick=()=>list.close();
+$('#copy').onclick=async()=>{
+ const text=[...saved].map(id=>films.find(f=>f[0]===id)[1]+' ('+id+')').join(', ');
+ try{await navigator.clipboard.writeText(text);$('#copy').textContent='Copied'}catch{const box=$('textarea');box.hidden=false;box.value=text;box.select();$('#copy').textContent='Copy selected text'}
+};
+filter('All');
+</script>
+</body></html>
