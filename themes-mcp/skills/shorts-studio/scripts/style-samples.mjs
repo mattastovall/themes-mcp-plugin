@@ -138,7 +138,7 @@ function study(style,t){
   }
   c.restore()
 }
-for(const look of [...Object.keys(renderers),'print',...studies]){
+for(const look of [...Object.keys(renderers).filter(id=>id!=='diorama'),'print',...studies]){
   if(process.argv.length>2&&!process.argv.slice(2).includes(look))continue;
   const enc=spawn('ffmpeg',['-y','-loglevel','error','-f','rawvideo','-pixel_format','rgba','-video_size','360x640','-framerate','24','-i','-','-an','-c:v','libx264','-crf','21','-pix_fmt','yuv420p','-movflags','+faststart',dir+look+'.mp4'],{stdio:['pipe','ignore','inherit']});
   const done=once(enc,'close');

@@ -70,3 +70,7 @@ Use up to 100 shots, 5400 total frames and one optional plain caption of at most
 Call themes_animation_recipes or adcut_animation_recipes with recipeId "illustrated-short". Pass the returned style id and revision, aspect "9:16", editable true and the contents of brief.json as brief to the corresponding animation_compose. Use manifest.json to bind shot IDs and the optional mix by exact digest. Timeline units are 8000 ticks per frame. Use clean shots, never the captioned preview as an additional layer. For an authorized edit, use the host's supported transfer and project operations, verify the destination revision, then read back layer order, timing, asset hashes, audio count and a rendered preview. A local path does not upload a file. If the deployed host lacks the recipe, retain the local bundle for later assembly. Editing rig internals requires the saved source.
 
 Keep source attribution and distinguish production references from original implementation in [sources](references/sources.md).
+
+## Miniature sets
+
+For clay or a model town, use creative_direction with action suggest, sampleSet clay and previewFormat video. Show both silent studies inline. For a bespoke version seed design.base with clay (character) or diorama (town). Keep the chosen material and camera rules. Build real depth and check contact shadows and tool marks in close-up. Use scripts/clay-studies.py for the editable Blender sets. Use flat diagrams only for blocking. The lighthouse named miniature is a twilight lighting study.

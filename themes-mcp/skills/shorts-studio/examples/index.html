@@ -102,11 +102,12 @@ nav{gap:10px;justify-content:space-between;margin-bottom:18px}nav button{font-si
 const films=[
 ['zachd','zachd films','3D','Narrated cutaway','Follow the pen tip into the barrel. Listen for the click, the tension in the spring and the scratch of ink on paper.'],
 ['ink','Ink wash','Illustration','Brushwork and stillness','Watch the bird turn its head as the bamboo sways. A small gesture carries the shot.'],
+['clay','Miniature clay','3D','Hand-shaped stop motion','A fox follows a butterfly. Watch the eyes lead the head turn and the tail settle a beat later.'],
+['diorama','Isometric town','3D','Clay model village','Follow the yellow bus past the cottages as the camera arcs around the tabletop set.'],
 ['noir','Noir shadows','Cinematic','Rain and rim light','A figure crosses a rain-soaked street. The club sign and a flash of light briefly define the silhouette.'],
 ['paper','Layered paper','Illustration','Cut paper and parallax','A butterfly glides between cut edges. Watch how the shadows separate the layers.'],
 ['wire','Neon wireframe','Abstract','Luminous geometry','Follow the pulse as the mesh rolls toward the camera and the shape turns inside out.'],
 ['cel','Vintage cel','Characters','Held expressions','A small reaction plays against a still background. Watch the pause before the gag.'],
-['diorama','Isometric town','3D','Miniature city','A fixed viewpoint lets you follow the street through a miniature neighborhood.'],
 ['print','Screen print','Illustration','Limited color and grain','Compare the light sweep with Soft twilight to see how the ink changes the same shot.'],
 ['pixel','Pixel art','Characters','Arcade movement','Movement steps across a pixel grid as the star field rolls beneath the ship.'],
 ['deco','Art Deco','Cinematic','Architectural rhythm','Watch the searchlights travel between the stepped brass towers.'],
@@ -123,7 +124,7 @@ const icon=k=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+icons[k]+'
 const list=$('#list'),watch=$('#watch'),video=$('video'),saved=new Set(),key='motion.shortlist.v2';
 try{for(const id of JSON.parse(localStorage.getItem(key)||'[]'))if(films.some(f=>f[0]===id))saved.add(id)}catch{}
 let shown=films,current;
-const src=(id,ext='jpg')=>'./'+id+'.'+ext+'?v=2';
+const src=(id,ext='jpg')=>'./'+id+'.'+ext+'?v=3';
 function sync(){
  try{localStorage.setItem(key,JSON.stringify([...saved]))}catch{}
  $('#shortlist').innerHTML=icon('bookmark')+'Shortlist · '+saved.size;
