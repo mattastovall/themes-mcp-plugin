@@ -13,7 +13,9 @@ When open, call `themes_creative_direction` with action `suggest`, storyGoal and
 
 **Show the options inline.** Call `themes_present` with the returned `artStyleReview.presentation.arguments`. Prefer approved examples from the brief. Show playable video for motion, transitions, timing and alternate takes, or stills for composition and finish. Without a widget, embed the media first and use matching A/B/custom choices. Follow the [visual and video picker](references/presentation.md) for local files and examples. Explain both on the same opening beat, recommend one with a reason and offer a blend. Wait for the user's choice. A story-only reply settles only the story.
 
-Offer More looks or a custom blend. Repeat suggest with `sampleSet: "landscape"` for six treatments of one scene or use lighthouse, characters or technical. Set previewFormat to image or video.
+Offer More looks or a custom blend. Repeat suggest with `sampleSet: "collection"` for contrasting worlds and motion or use lighthouse, characters or technical. Set previewFormat to image or video.
+
+**Direct the whole film.** For `zachd films` call suggest with sampleSet `zachd` and previewFormat `video`. Play the narrated study with sound. Use design with `{"base":"zachd"}` to recover the complete direction even when the user already chose it. Follow [the timed directing guide](references/zachd.md). For every look carry reference.direction into the world, transition, pacing, narration and sound plan. Compare distinct staging and movement. Reserve matched finishes for deliberate texture tests.
 
 **Finish a bespoke theme.** Capture the user's reusable instructions in `design.behavior`, including how to direct, compare, revise and review shots. After they approve a bespoke theme, save privately via `themes_style_save` unless declined or one-off. Use a fresh UUID and expectedRevision 0 for a new theme. For an update read the current revision, preserve unchanged rules and examples and merge only accepted changes. Verify with `themes_style_get`, report the name and revision or disclose failure. Never save a passing suggestion or a project-only edit as a preference.
 
