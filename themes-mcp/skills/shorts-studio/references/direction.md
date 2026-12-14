@@ -2,7 +2,7 @@
 
 ## Helping someone choose
 
-For example, for a short about why a bike chain slips, “I'd use Shorts Studio to draw the chain in close-up and replay the same pedal stroke after the adjustment. You'd see the exact tooth it catches on. Would you prefer that close-up or a cutaway showing how the whole drivetrain moves?” Adapt the idea to the actual brief. Never require the user to browse tools. Use only available skills and keep spending and approval boundaries in place.
+Separate what happens from how it looks. If the user picks the contractor story, keep that story and ask about the same frame. For example, “I’d go with handheld documentary for both cuts. We see a tired face in truck daylight, a dusty thumb and a pencil stopping over the estimate. The alternative is a screen-printed illustration with rough ink shadows, a limited palette and a sharp, stepped pencil stop. Documentary makes the moment feel witnessed. Which look do you prefer, or should we mix them?” Adapt the options to the brief and avoid a catalog. Wait for the answer before making visuals. If the user requests samples, make only the authorized comparison, using the same composition.
 
 For a live-action brief, start with what the footage can support. When two people exchange a look, Cinematic Choreography can protect the pause before the reaction. If the point is the rush of a busy shift, try matching gestures across shots on the sounds of the room. Keep any approved audio and respect the scope of the edit.
 

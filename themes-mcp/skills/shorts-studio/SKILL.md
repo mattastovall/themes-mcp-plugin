@@ -3,13 +3,19 @@ name: shorts-studio
 description: Direct, render, check and assemble original animated vertical Shorts and Reels in Themes or AdCut. Use for illustrated engineering, cinematic miniature sets, block comedy, visual metaphors, retro 3D, hand-drawn cel animation, anatomy, dioramas or audience-voted episodes.
 ---
 
+## Choose the look before making images
+
+For a new ad or video, read the brief and prior choices first. A story, script, spokesperson, product photo, model or duration can be settled while art style is still open. “Make it” leaves the look open. Only “choose the look for me” or equivalent delegates it. Preserve an established look across cut lengths and revisions. Skip this step for script-only work, specific edits, retries or reviews.
+
+When open, call `themes_creative_direction` with action `suggest`, storyGoal and styleChoice `open` if available. Follow [the same review](references/direction.md) even offline. **Ask and wait before creating a character reference, storyboard images or video.** Show the same opening beat in two genuinely different visual styles. Use existing visual examples when available or short descriptions of lighting, texture, people and movement. Recommend one with a reason. Ask which to use and offer a blend or custom look. If the concept is also undecided, ask both questions together. A story-only reply settles only the story.
+
+Record the user's choice or explicit delegation. When producing new scenes, show one representative style frame featuring the actual lead or hardest subject before expanding to a full board. Wait for visual approval unless the user explicitly delegated visual review. Honor any separate spending, still and motion approvals.
+
 Use the selected look and existing shots directly. Only when a generated character shot needs precise acting, follow [character regen](../cinematic-choreography/references/gnm.md) for that shot. Bring the reviewed picture back at the same duration before assembly.
 
 For animated stories, [direct the scene and its handoffs](references/scene-direction.md) before choosing a graphic recipe. Stage an action, reaction and visible consequence. Favor continuous movement when the action carries, spatial 3D travel when geography matters, a match cut for a meaningful visual rhyme, or contrast for a reversal. Test the wordless scene at speed. Render the movement in the source and use clean joins. Preserve required captions. For deliberate on-screen graphics follow [motion and type](references/motion.md). Give one idea visual priority, attach labels to their subject, use actual reading time and leave space for the important action. Check typeReview and the rendered frames before handoff. Preserve approved designs and requested edits.
 
 When someone wants an original look, blends influences or rejects the suggested options, offer to [design a style together](references/workshop.md). Keep what they like, test one difference on the same moment and show the actual motion before proposing a private save. Use the active host’s creative direction design action when available. A request for an edit alone does not reopen style selection.
-
-When a new video brief leaves the look open, read the material and prior decisions first. Infer what the audience should notice. Use the active host’s `creative_direction` with action `suggest`, storyGoal and styleChoice if available. Fall back to [the directing guide](references/direction.md) when offline. Describe one opening moment in the user's world, why it works, and how a relevant skill helps. Offer a second direction only if it changes the viewer's experience. Invite a preference with a concrete question. If they say “you pick,” choose and continue. If the brief is too thin, ask for the missing subject or takeaway. Respect a selected style or reference, carry it into later turns and skip suggestions for specific edits, reviews and retries.
 
 # Shorts Studio
 
