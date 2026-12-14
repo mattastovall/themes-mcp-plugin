@@ -1,0 +1,78 @@
+{
+  "endpoint": "minimax/h3-max/reference-to-video",
+  "prompt": "She MISSES the last train, so she sees a meteor shower she would have missed. One woman, one platform. She stays OUTSIDE on the wet platform for the entire story. Treat Video 1 strictly as timing. Images 1-4 control the finished hand-drawn anime look, rich painterly reflections, soft violet night, black bob, mustard coat, red scarf.\n0–1.96s “I ran for the last train.” Track alongside her sprinting right on the platform parallel to the blue train (Image 1). Doors ahead open, bag bouncing.\n1.96–4.12s “The doors closed in my face.” Exterior over her left shoulder. Her back and outstretched arm stay in the foreground, feet planted on platform. Two train doors slam together BEHIND her hand in depth, blocking entry. Palm hits the OUTSIDE of closed glass. Keep her shoulder visibly in front of the door seam. Her hand drops, scarf settles. Image 2 is her faint mirror reflection ONLY.\n4.12–6.37s “Then I saw something in the glass.” A reflected golden meteor crosses the window. Match cut on the golden streak into her eye (Image 3). Her gaze follows it up, eyes widening.\n6.37–9s “I had the best seat in town.” Cut to Image 4 behind her on that SAME wet platform. Tail of train pulls out left, leaving her standing still as dozens of meteors streak across the sky. Reveal the whole sky and hold. No dialogue, text or extra people.",
+  "settings": {
+    "aspect_ratio": "9:16",
+    "duration": 9,
+    "resolution": "768P",
+    "seed": 999765511,
+    "prompt_expansion_mode": "disabled"
+  },
+  "guide": "examples/guides/anime-restaged.mp4",
+  "artwork": [
+    "examples/art/anime-1.png",
+    "examples/art/anime-2.png",
+    "examples/art/anime-3.png",
+    "examples/art/anime-4.png"
+  ],
+  "adapters": [],
+  "review": "Use the first three shots only. At 24 fps map source frame boundaries 0,46,119,174 to output 0,47,112,153. Replace the sky with the independent ending pass. Recheck timing on rerender.",
+  "ending": {
+    "endpoint": "minimax/h3-max/reference-to-video",
+    "guide": null,
+    "artwork": [
+      "examples/art/anime-4.png",
+      "examples/art/anime-1.png",
+      "examples/art/anime-3.png"
+    ],
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 4,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled",
+      "seed": 999765511
+    },
+    "prompt": "One continuous, fully hand animated theatrical anime shot, no cuts. Image 1 is a color and location reference, re-stage it in depth. Images 2 and 3 identify the same woman. Begin behind her on the empty platform. She takes a small step to the railing and raises her head. Camera trucks around her left shoulder to reveal her amazed upward profile, red scarf whipping past the lens, black hair lifting then settling. Strong parallax between canopy posts, her silhouette, lake and mountains. As she turns, one spectacular gold meteor flares beyond a drifting cloud. Its light sweeps across her cheek and the wet platform, a broken luminous reflection dances across rippling water. Wispy trail dissipates as she smiles. Re-draw the sky and clouds continuously. No frozen plate, no hail of streaks, no screen-space particles, no overlays, no text.",
+    "adapters": [],
+    "review": "No video conditioning. Use frames 23 to 81 inclusive at 24 fps from this take for the final 59 frames. Keep the approved mix."
+  },
+  "singlePass": {
+    "endpoint": "minimax/h3-max/reference-to-video",
+    "guide": "examples/guides/anime-short.mp4",
+    "artwork": [
+      "examples/art/anime-1.png",
+      "examples/art/anime-2.png",
+      "examples/art/anime-3.png",
+      "examples/art/anime-4.png"
+    ],
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 9,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled",
+      "seed": 999765511
+    },
+    "prompt": "She MISSES the last train, so she sees a meteor shower she would have missed. One woman, one platform. She stays OUTSIDE on the wet platform for the entire story. Treat Video 1 strictly as timing. Images 1-4 control the finished hand-drawn anime look, rich painterly reflections, soft violet night, black bob, mustard coat, red scarf.\n0–1.96s “I ran for the last train.” Track alongside her sprinting right on the platform parallel to the blue train (Image 1). Doors ahead open, bag bouncing.\n1.96–4.12s “The doors closed in my face.” Exterior over her left shoulder. Her back and outstretched arm stay in the foreground, feet planted on platform. Two train doors slam together BEHIND her hand in depth, blocking entry. Palm hits the OUTSIDE of closed glass. Keep her shoulder visibly in front of the door seam. Her hand drops, scarf settles. Image 2 is her faint mirror reflection ONLY.\n4.12–6.37s “Then I saw something in the glass.” A reflected golden meteor crosses the window. Match cut on the golden streak into her eye (Image 3). Her gaze follows it up, eyes widening.\n6.37–9s “I had the best seat in town.” Video 1 ends before this shot. Create a NEW moving shot in the world of Image 4. Start behind her, arc around her left shoulder to reveal her profile as she lifts her chin and smiles. Wind tugs the scarf and lifts loose locks. The near platform roof slides out of frame against distant mountains. A SINGLE fireball emerges behind cloud, brightens the edges of her hair and casts a travelling gold reflection broken by ripples in the lake. Its tail curls apart and fades. Avoid static scenery, parallel star particles and screen overlays.",
+    "adapters": [],
+    "review": "Stop video conditioning at 6.375 seconds to avoid copying the sky overlay. Watch the hand contact and train reflection."
+  },
+  "happyWanPrime": {
+    "endpoint": "alibaba/happy-wan/prime/reference-to-video",
+    "guide": "examples/guides/anime.mp4",
+    "artwork": [
+      "examples/art/anime-1.png",
+      "examples/art/anime-2.png",
+      "examples/art/anime-3.png",
+      "examples/art/anime-4.png"
+    ],
+    "settings": {
+      "duration": 9,
+      "aspect_ratio": "9:16",
+      "resolution": "720p",
+      "audio": false
+    },
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Hand drawn theatrical anime, intricate cel shading, wet station at dusk. 0-2s Image 1 track beside the young woman sprinting right reaching for the last train, bag bouncing and red scarf trailing. 2-4.1s Image 2 doors snap together just before her hand arrives. She brakes, her reflection stops on the glass and the scarf swings forward. A golden streak glides across the glass. 4.1-6.4s Image 3 cut on that streak into her brown eye. Blink then look up, breath catches. 6.4-9s Image 4 reverse wide, train clears the frame revealing dozens of shooting stars streaking over the lake, reflected light ripples and her scarf slowly settles. Hold the wonder.",
+    "adapters": [],
+    "review": "User-liked alternative. Train clears frame and scarf shifts in wind. Less movement around the character than the independent ending."
+  }
+}

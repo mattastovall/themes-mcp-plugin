@@ -3,6 +3,14 @@ name: cinematic-choreography
 description: Direct movement, staging, pacing and transitions within and between shots in any art direction. Use for editing existing videos, song and lyric cuts, interactive beat boards, character swaps, storyboards, animatics, camera and subject blocking, visual storytelling, reference motion transfer, or edits that feel repetitive or disconnected from sound.
 ---
 
+## Review the rendered cut
+
+Default for finished videos and revisions unless the user narrows the task. Before editing, outline the opening feeling, contrast, supportive or counterpoint audio and intended feeling three seconds after the end. Map contiguous beats from zero, each with target emotion, tension 1–10, visible action, sound and handoff. Adapt the rhythm to the brief.
+
+Inspect the exact export at normal speed with picture muted, then audio alone with the picture hidden, then together. Check the joins, physical sync, breathing room and payoff. Listen to the rendered track directly, using Video Understanding audio or extracted playback when available. Audition source clips and effects separately for hidden speech, music and impacts. Mark unavailable or partial passes open. Transcripts, levels and frame strips alone cannot complete a playback pass.
+
+Use themes_creative_direction action grade with review. Score earned contrast /25, audiovisual fusion /20, tension and release /20, visual storytelling /15, timing /10 and voice and mix /10. Cite timed observations and precise repairs. Without inspection, omit audit. Attach the returned review to the matching video in themes_present with selection none for review. Otherwise show the same timecodes and caveats in text. Show incomplete grades as provisional. Never claim audience measurement. Reinspect each recut and compare like-for-like scores, including any regression. Keep private cuts private.
+
 ## Choose the look before making images
 
 For a new ad or video, read the brief and prior choices first. A story, script, spokesperson, product photo, model or duration can be settled while art style is still open. “Make it” leaves the look open. Only “choose the look for me” or equivalent delegates it. Preserve an established look across cut lengths and revisions. Skip this step for script-only work, specific edits, retries or reviews.

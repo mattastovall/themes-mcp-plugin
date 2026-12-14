@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { draw, renderers } from './scenes.mjs';
 
-const dir = fileURLToPath(new URL('../examples/', import.meta.url));
+const dir = fileURLToPath(new URL('../silent-studies/', import.meta.url));
 mkdirSync(dir, {recursive:true});
 const canvas = createCanvas(360,640);
 const ctx = canvas.getContext('2d');

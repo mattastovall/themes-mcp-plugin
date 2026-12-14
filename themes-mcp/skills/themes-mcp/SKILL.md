@@ -1,7 +1,15 @@
 ---
 name: themes-mcp
-description: Create, revise, inspect, and organize images, videos, and per-thread Markdown documents in Themes. Use reviewed model prompting guidance, owned references, coherent batches, and the interactive generation grid.
+description: Create, revise, inspect, and organize images, videos, and per-thread Markdown documents in Themes. Use reviewed model prompting guidance, owned references, coherent batches, and inline previews.
 ---
+
+## Review the rendered cut
+
+Default for finished videos and revisions unless the user narrows the task. Before editing, outline the opening feeling, contrast, supportive or counterpoint audio and intended feeling three seconds after the end. Map contiguous beats from zero, each with target emotion, tension 1–10, visible action, sound and handoff. Adapt the rhythm to the brief.
+
+Inspect the exact export at normal speed with picture muted, then audio alone with the picture hidden, then together. Check the joins, physical sync, breathing room and payoff. Listen to the rendered track directly, using Video Understanding audio or extracted playback when available. Audition source clips and effects separately for hidden speech, music and impacts. Mark unavailable or partial passes open. Transcripts, levels and frame strips alone cannot complete a playback pass.
+
+Use themes_creative_direction action grade with review. Score earned contrast /25, audiovisual fusion /20, tension and release /20, visual storytelling /15, timing /10 and voice and mix /10. Cite timed observations and precise repairs. Without inspection, omit audit. Attach the returned review to the matching video in themes_present with selection none for review. Otherwise show the same timecodes and caveats in text. Show incomplete grades as provisional. Never claim audience measurement. Reinspect each recut and compare like-for-like scores, including any regression. Keep private cuts private.
 
 ## Choose the look before making images
 
@@ -69,7 +77,7 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
-For one finished image or video, call `themes_show_result` with its thread ID and saved generationRef. The card plays the original, downloads it, and can pass that exact handle back to chat as a reference. Use the gallery for a batch or work in progress.
+Present finished images and videos together inline with themes_show_result. Use threadId, generationRef for the lead and additionalRefs for up to 19 more finished results in display order from that thread. Call once per set. Use as reference and Download follow the active preview. Report pending work in chat unless a live grid is requested.
 For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
@@ -341,14 +349,11 @@ reporting success. Forward extension, prequels, loops and edits within a
 shot require separate capability checks.
 
 Generation, character preparation, confirmation, revision, and polling return
-metadata without opening an inline panel. After dispatch, call
-`themes_render_generation_grid` once with the returned thread ID to show it.
-For a batch, pass its returned `bulkRunId` to display that exact pass.
-For one image, pass its returned `generationRef` to show only that generation,
-not its thread history. This scope is preserved by refresh and polling.
-Do not open the workspace or render intermediate character setup and polling.
-The mounted grid refreshes its thread. Open another panel only when the user
-explicitly asks to reopen or switch work.
+metadata. Wait for finished results and present them in chat via
+`themes_show_result`. Never substitute a local HTML page or open a side
+panel for a preview. Only use `themes_render_generation_grid` for explicit
+browsing, progress or feedback requests. Scope that view with the returned
+thread ID and bulkRunId or generationRef. Let the mounted grid refresh.
 
 For a storyboard batch, wait for HTTPS media in every slot, compose a labeled
 vision grid with `themes_compose_vision_grid`, then use `themes_interpret_media`
@@ -373,17 +378,17 @@ continuity or audio content. Opening an inspector does not start analysis.
 ## 6. Return the result
 
 Keep the response short: identify the thread/batch, say whether media is ready
-or still processing, and point to the already-open grid. Name observed issues
+or still processing, and point to the grid only if already open. Name observed issues
 and useful revisions when inspection supports them. Use
 `themes_get_generation_details` for saved settings or measured metadata;
 requested resolution is not measured resolution.
 
-Normal results belong in the grid; do not repeat them as Markdown image embeds.
+Normal results belong in the inline result card; do not repeat them as Markdown image embeds.
 When the user explicitly requests inline images, call
 `themes_get_generation_details` with `includeImage: true` and exactly one
 `generationRef` per call, then surface the native image attachment. For several
 requested images, use one read-only call per image. If attachments cannot be
-shown, use the already-mounted grid. If neither surface is available, provide
+shown, use the inline result card. If neither surface is available, provide
 exact `media.imageUrl` links. URL previews must use the exact original
 `media.imageUrl`, never `media.thumbnailUrl`; thumbnails may not be ready.
 Never reconstruct, truncate, or abbreviate media URLs. A missing attachment or

@@ -3,6 +3,14 @@ name: shorts-studio
 description: Direct, render, check and assemble original animated vertical Shorts and Reels in Themes or AdCut. Use for illustrated engineering, cinematic miniature sets, block comedy, visual metaphors, retro 3D, hand-drawn cel animation, anatomy, dioramas or audience-voted episodes.
 ---
 
+## Review the rendered cut
+
+Default for finished videos and revisions unless the user narrows the task. Before editing, outline the opening feeling, contrast, supportive or counterpoint audio and intended feeling three seconds after the end. Map contiguous beats from zero, each with target emotion, tension 1–10, visible action, sound and handoff. Adapt the rhythm to the brief.
+
+Inspect the exact export at normal speed with picture muted, then audio alone with the picture hidden, then together. Check the joins, physical sync, breathing room and payoff. Listen to the rendered track directly, using Video Understanding audio or extracted playback when available. Audition source clips and effects separately for hidden speech, music and impacts. Mark unavailable or partial passes open. Transcripts, levels and frame strips alone cannot complete a playback pass.
+
+Use themes_creative_direction action grade with review. Score earned contrast /25, audiovisual fusion /20, tension and release /20, visual storytelling /15, timing /10 and voice and mix /10. Cite timed observations and precise repairs. Without inspection, omit audit. Attach the returned review to the matching video in themes_present with selection none for review. Otherwise show the same timecodes and caveats in text. Show incomplete grades as provisional. Never claim audience measurement. Reinspect each recut and compare like-for-like scores, including any regression. Keep private cuts private.
+
 ## Choose the look before making images
 
 For a new ad or video, read the brief and prior choices first. A story, script, spokesperson, product photo, model or duration can be settled while art style is still open. “Make it” leaves the look open. Only “choose the look for me” or equivalent delegates it. Preserve an established look across cut lengths and revisions. Skip this step for script-only work, specific edits, retries or reviews.
@@ -13,15 +21,49 @@ When open, call `themes_creative_direction` with action `suggest`, storyGoal and
 
 **Show the options inline.** Call `themes_present` with the returned `artStyleReview.presentation.arguments`. Prefer approved examples from the brief. Show playable video for motion, transitions, timing and alternate takes, or stills for composition and finish. Without a widget, embed the media first and use matching A/B/custom choices. Follow the [visual and video picker](references/presentation.md) for local files and examples. Explain both on the same opening beat, recommend one with a reason and offer a blend. Wait for the user's choice. A story-only reply settles only the story.
 
+## Reproduce a film with video references
+
+Default to **MiniMax H3 Max** for new reference-based motion. Honor explicit instructions and approved recipes for the selected theme. A demo endpoint is historical evidence. Never borrow another theme’s model preferences. Run one representative beat first. Skip model comparisons unless requested or a specific failure remains after correcting the direction.
+
+Read videoReference.firstPass and tools.referenceInput. Use the host catalog and actual media fields. For a vertical short start with 9:16 and check native 768P availability. Time the test to one spoken clause plus its reaction. Keep narration and effects separate. Show the result inline with the guide available for review. Continue with the same setup when it works.
+
+Write each interval as “start–end seconds, Image N, subject starts here, action and contact, visible consequence, end pose, camera side.” State what Video 1 controls and what it must never override. For example, when someone misses a train, keep their hand in front of the closed glass and their feet on the platform. An overlaid meteor is insufficient. Show the turn, wind in the scarf and moving light on the water. Adapt this method to the current story.
+
+Request creative_direction action workflow with the filmId, subjectPrompt and productionMode generative. Read videoReference first. Show the matching cut inline. For a new story animate its blocking and contacts to the read, then export a silent guide. Keep each approved art frame separate. Feed the guide as video for timing and the frames as images for appearance. A generated output is never its own guide.
+
+Before rendering, play the guide muted. For every spoken clause name the visible action, contact, consequence and the opposite reading to avoid. Inspect who is in front of what at each cut. Restage ambiguous action before spending. With H3 Max specify time windows, camera side, screen direction, identity, foreground and background, and which facts must remain true. Use actual voice cues. Compare at the same seed when supported. A visually attractive take that contradicts the narration fails.
+
+Use only the useful parts of the guide. Exclude any section that is a still with effects on top. To replace it, render an independent performance with the original design references, motivated depth change and environmental response. Check pose, parallax, light and contact with effects visually ignored. Record the second pass, reference order and edit points with the main recipe.
+
+Check current joint video and image support, resolution, frame rate, duration and adapter compatibility. Quote input and output under the approved cap before sending. Check the hardest beat against the guide and the read. Reject identity drift, reversed story beats, texture loss and camera-only motion. Cut to the approved voice and sound. Preserve the original guide and show alternatives inline.
+
+After review, pass design.videoRecipe with the exact endpoint, guide and artwork asset IDs in input order, prompt, settings (including seed when available), review and adapters. For each LoRA include its actual ID, version and weight. Use [] for no adapters. Never infer an adapter from the look. Save with the approved private theme, read it back and verify construction.generation. Retest changed assets or endpoints and never inherit spending authority.
+
+## Prove the scene in motion
+
+Start with an event that changes what the viewer expects. Give the subject a goal and a constraint. Stage an attempt, a consequence that forces a choice, and a payoff that changes the opening image. In an explainer, let a prediction fail or reveal a hidden cause. Vary beat lengths with the action.
+
+Before scaling a batch, render the hardest physical action through its consequence. Watch muted. Can a viewer see what moved, why it changed, and what happened next? Track poses, contacts, weight, gaze and recovery. Cut on shared action. Use silence or a held reaction to let the result land. Let narration add a different thought instead of describing each picture.
+
+Treat stills with camera drift, wipes and particles as animatics. Identify them as such. Use rigs, drawn poses, simulations or approved generated motion for the performance. Keep a failed test out of the finished style library.
+
+## Choose the production approach
+
+For realism or a product memory, try cinema. For illustrated storytelling, try drawn. For tactile or macro work, try objects. For an impossible transformation, try impossible. Show a relevant pair with themes_creative_direction suggest and themes_present. Offer one generated option alongside an existing style when it changes how the story lands. Explain what the user gains and where fidelity might drift.
+
+After the look is settled, use themes_creative_direction with {"action":"workflow","filmId":"product","subjectPrompt":"the approved bottle at dusk","productionMode":"hybrid"}. Substitute the chosen ID and real subject. Choose local for geometry and repeatability, hybrid for controlled footage plus generated passes, or generative for reference-led scene creation. Use the returned prompts as starting points. Read the [pass guide](references/passes.md) before generation. A plan or style choice never authorizes a charge.
+
 Offer More looks or a custom blend. Repeat suggest with `sampleSet: "collection"` for contrasting worlds and motion or use lighthouse, characters or technical. Set previewFormat to image or video.
 
 **Direct the whole film.** For `zachd films` call suggest with sampleSet `zachd` and previewFormat `video`. Play the narrated study with sound. Use design with `{"base":"zachd"}` to recover the complete direction even when the user already chose it. Follow [the timed directing guide](references/zachd.md). For every look carry reference.direction into the world, transition, pacing, narration and sound plan. Compare distinct staging and movement. Reserve matched finishes for deliberate texture tests.
+
+**Make the action tell the story.** For a narrative short, plan what the audience learns in each scene and what carries them to the next one. Establish a situation, show a change from a revealing viewpoint and land on its consequence. Match a shape, follow a gesture, cross a foreground edge, cut on a sound or follow a real camera path. A tighter crop of the same loop adds no story beat. Check the cut muted, repair missing causes and reactions, then sync narration and Foley to the visible events. Preserve explicit single-shot briefs.
 
 **Finish a bespoke theme.** Capture the user's reusable instructions in `design.behavior`, including how to direct, compare, revise and review shots. After they approve a bespoke theme, save privately via `themes_style_save` unless declined or one-off. Use a fresh UUID and expectedRevision 0 for a new theme. For an update read the current revision, preserve unchanged rules and examples and merge only accepted changes. Verify with `themes_style_get`, report the name and revision or disclose failure. Never save a passing suggestion or a project-only edit as a preference.
 
 Record the user's choice or explicit delegation. When producing new scenes, show one representative style frame featuring the actual lead or hardest subject before expanding to a full board. Wait for visual approval unless the user explicitly delegated visual review. Honor any separate spending, still and motion approvals.
 
-Use the selected look and existing shots directly. Only when a generated character shot needs precise acting, follow [character regen](../cinematic-choreography/references/gnm.md) for that shot. Bring the reviewed picture back at the same duration before assembly.
+Use the selected look and existing shots directly. Only when a generated character shot needs precise acting, follow [character regen](references/passes.md) for that shot. Bring the reviewed picture back at the same duration before assembly.
 
 For animated stories, [direct the scene and its handoffs](references/scene-direction.md) before choosing a graphic recipe. Stage an action, reaction and visible consequence. Favor continuous movement when the action carries, spatial 3D travel when geography matters, a match cut for a meaningful visual rhyme, or contrast for a reversal. Test the wordless scene at speed. Render the movement in the source and use clean joins. Preserve required captions. For deliberate on-screen graphics follow [motion and type](references/motion.md). Give one idea visual priority, attach labels to their subject, use actual reading time and leave space for the important action. Check typeReview and the rendered frames before handoff. Preserve approved designs and requested edits.
 
@@ -71,6 +113,10 @@ Call themes_animation_recipes or adcut_animation_recipes with recipeId "illustra
 
 Keep source attribution and distinguish production references from original implementation in [sources](references/sources.md).
 
+## Direct by story
+
+Play the voiced examples in examples/index.html or the inline video picker. Suggest collection, journeys, characters, technical, lighthouse, cinema, drawn, objects or impossible to browse all 31. Describe the story structure and how one transition, voice and sound cue work together. Translate the treatment to the new subject. Use the selected reference ID for design.base, retain the complete direction and add accepted changes. Keep the example plot and recording out of new work. For timing, begin from the spoken performance, then check the reveal muted and the narration audio-only.
+
 ## Miniature sets
 
-For clay or a model town, use creative_direction with action suggest, sampleSet clay and previewFormat video. Show both silent studies inline. For a bespoke version seed design.base with clay (character) or diorama (town). Keep the chosen material and camera rules. Build real depth and check contact shadows and tool marks in close-up. Use scripts/clay-studies.py for the editable Blender sets. Use flat diagrams only for blocking. The lighthouse named miniature is a twilight lighting study.
+For clay or a model town, use creative_direction with action suggest, sampleSet clay and previewFormat video. Show both narrated films inline. For a bespoke version seed design.base with clay (character) or diorama (town). Keep the chosen material and camera rules. Build real depth and check contact shadows and tool marks in close-up. Use scripts/clay-studies.py for the editable Blender sets. Use flat diagrams only for blocking. The miniature ID identifies the Atmospheric Visual Essay.
