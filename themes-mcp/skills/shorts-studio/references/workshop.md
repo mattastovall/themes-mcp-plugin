@@ -10,6 +10,7 @@ Call the host's creative_direction tool with action design and a design object. 
 {
   "action": "design",
   "design": {
+    "behavior": ["Show two matched motion studies before widening the shot list.", "Follow the moving beam through each cut, then hold the destination."],
     "title": "Clockwork mornings",
     "recipe": "illustrated-short",
     "art": "Two-color screen print with a single copper moving part",
@@ -34,4 +35,9 @@ Choose a recipe using animation_recipes and its motionSupport. For original artw
 2. Get the builtin style ID and revision from animation_recipes for the draft's recipe. Pass those, the real brief, editable true, accent and motion to animation_compose. For a saved version use the private style ID and exact revision. The optional overrides affect only this composition. Without the updated host keep a local draft and author the comparison explicitly in the scene or editing software.
 3. Use [scene direction](scene-direction.md) first for narrative. For optional graphic motion read [motion and type](motion.md). Pass motionSupport.signature.motion for the matching treatment. Use custom with validated tracks for a new transition. Cut keeps adjacent shots intact, dip goes through black, and wipe uses the accent. Keep a single focal cue on continuous diagrams. Preserve requested timing, copy and audio.
 4. Render and show playable versions with the same framing. Composition JSON alone cannot show the result. The standalone render script does not interpret native composition keyframes. Check the joins, type, action, sound and final hold on the actual preview. Offer the tradeoff in plain language. Change only what the user asks to refine.
-5. Carry accepted decisions forward. Save only on request, privately, using style_save with the returned definition, a fresh UUID and expectedRevision 0. For a revision read style_get first, merge only the changes, preserve examples, character and other rules, and use the last read revision. Verify the saved revision with style_get. Apply to a project or transfer to another host only within the requested scope.
+5. Carry accepted decisions forward. After bespoke theme approval save privately unless declined or one-off, using style_save with the returned definition, a fresh UUID and expectedRevision 0. For a revision read style_get first, merge only the changes, preserve examples, character and other rules, and use the last read revision. Verify the saved revision with style_get. Apply to a project or transfer to another host only within the requested scope.
+
+
+## Resume in another chat
+
+Read styles_list and style_get. Use the saved revision, even when the subject changes. Check every user-direction principle before presenting or rendering. Include approved still or video-passage example IDs with source revision and time range when accessible. Keep asset IDs private. Restore pacing, follow-through, transition logic and how the user wants options reviewed. Do not infer that previous production or spending approvals carry forward. On a revision conflict, read the latest version and reconcile changes. Keep a local draft if write access is unavailable and tell the user it has not been saved to the library.
