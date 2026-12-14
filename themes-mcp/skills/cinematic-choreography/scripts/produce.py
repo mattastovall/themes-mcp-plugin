@@ -59,7 +59,7 @@ def render_shot(index, shot):
         if 'model' in actor:
             checked(actor['model'])
     media = checked(shot['media']) if 'media' in shot else None
-    recipe = [{k:v for k,v in shot.items() if k != 'renderedSha256'}, film.get('environment'), fps, width, height, args.look, digest(stage)]
+    recipe = [{k:v for k,v in shot.items() if k != 'renderedSha256'}, film.get('environment'), fps, width, height, args.look, digest(stage), digest(stage.with_name('camera_path.py'))]
     fingerprint = hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()
     folder = root / f'{index:03}'
     clip = folder / 'clip.mp4'

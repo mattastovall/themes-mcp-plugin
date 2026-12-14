@@ -5,6 +5,8 @@ import math
 from pathlib import Path
 import sys
 
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from camera_path import camera_keys
 import bpy
 from mathutils import Vector
 
@@ -235,7 +237,7 @@ for index, shot in enumerate(film['shots']):
         camera.data.dof.use_dof = True
         camera.data.dof.focus_object = target
         camera.data.dof.aperture_fstop = .65
-    for k in shot['camera']:
+    for k in camera_keys(shot):
         f = k['frame']+1
         key(camera, 'location', k['position'], f)
         key(target, 'location', k['target'], f)
