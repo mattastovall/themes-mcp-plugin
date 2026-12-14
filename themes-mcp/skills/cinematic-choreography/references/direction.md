@@ -2,6 +2,14 @@
 
 Use this for a brief, a revision, or an independent review. Preserve the chosen art direction. Establish the audience, contradiction, stakes, discovery, emotional payoff, next action and approved claims. Separate borrowed storytelling mechanics from the actual campaign subject. With conflicting instructions make a reversible subject-led board, explain the interpretation and pause consequential work if still ambiguous.
 
+## Montage ads and cutdowns
+
+Work from the actual take and music. Map each key phrase to a visible action, selected source range, screen direction and musical change. Verify the chosen voice and line by ear. Audition stock for the decisive action. Fill gaps with matched inserts within authorization and approvals. Start with the lift when the words say “look up”. Establish direction before showing its reversal. Intercut full-frame product shots through shared shape, movement, light or sound. Give each reveal a purpose. Check contact, count, material and occlusion in motion.
+
+Build anticipation, impact and room to breathe. Carry eye position and velocity through joins. Trim unmotivated zoom rebounds and elastic easing. Let sound lead a cut or linger over it. Duck across whole phrases. Time requested type to the performance and hold it long enough to read.
+
+Watch without the plan, then muted, then listen alone and replay together. Check openings against settled frames for stretch and crop jumps. Compare source ranges and pictures for repeated shots even under new filenames. Keep intentional callbacks. Preserve approved takes and apply shared fixes to every affected duration, retimed to its own soundtrack. Re-render and recheck within scope. Report unavailable evidence. A review request alone authorizes findings only.
+
 ## Independent viewing
 
 For a blind review isolate the export. Withhold the plan, decisions, findings, names and other reviewers' answers until first impressions are frozen. Watch the actual movie at speed with sound and muted, then inspect the uncertain passages at phone size and frame by frame. When real-time playback isn't available, sample short motion sequences, listen directly to audio where possible, and disclose limitations. Use direction.py for chronological contact sheets and decoded evidence. Estimated boundaries, similarity and loudness are leads, never judgments. Check the entire runtime including holds, cuts with low pixel similarity and portions without dialogue. Record timestamp, what is actually visible and audible, likely viewer interpretation, severity and a concrete repair. Include what works. Separate listening, speech recognition, waveform checks and unsupported inference. Do not generate observations by iterating over planned actions, script lines or boundary order. Never auto-approve everything except the ending.

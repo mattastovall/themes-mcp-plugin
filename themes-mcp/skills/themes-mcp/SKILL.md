@@ -3,6 +3,8 @@ name: themes-mcp
 description: Create, revise, inspect, and organize images, videos, and per-thread Markdown documents in Themes. Use reviewed model prompting guidance, owned references, coherent batches, and the interactive generation grid.
 ---
 
+For hype edits, product montages and music- or voice-led ads, read `themes_creative_direction` with `action: "catalog"` and follow `montage`. Build anticipation, shot matches, sound and requested typography into the first cut. Use the spoken action and music to time each reveal. Inspect every requested duration at speed and frame by frame at joins, repair within scope and recheck before handoff. Preserve approvals and narrow edit boundaries. For saved exports page through `themes_review_cut_boundaries`. Check `openingFrames` and `repeatedVideoStarts` against playback. On older servers use the montage section in [creative direction](../cinematic-choreography/references/direction.md).
+
 For original films, revisions, and editorial review, follow [creative direction](../cinematic-choreography/references/direction.md) and use `themes_creative_direction` (catalog, plan, captions, graphics, sound, variants, critique). If unavailable, use the bundled offline review scripts and disclose missing hosted checks. Lead with audience, stakes, revelation and payoff. Borrow reference mechanics while preserving the brief. Change understanding, emotion or anticipation within shots before adding angles. Test acting, physical contact, screens, movement, transitions and the actual sound against visible action in context. Preserve approved decisions per version.
 
 When asked to fix a cut, follow [the repair workflow](../cinematic-choreography/references/repair.md), make and verify an editable candidate and run themes_creative_direction repair. Keep newer edits and approvals intact.
@@ -108,7 +110,17 @@ For document work, read [Thread Markdown operations](references/thread-context.m
 For a new take of a saved shot, read its generation details and preserve the prompt, ordered references, and start and end frames. Use the historical model only when the user requests the original. Otherwise list current MCP-enabled models for the input mode and check candidates with themes_find_compatible using the actual prompt, frames and requested settings. Select a confirmed match and show its exact endpoint. If none match, report that before generating.
 
 Honor a named model. Otherwise use `themes_list_models` for the intended output
-and input mode, preferring compatible favorites. `kind` means image or video;
+and input mode without query or favoritesOnly. Match the brief to the returned task recommendations.
+On both `themes_generate` and `themes_generate_batch` (including prepared
+dispatch), send `modelSelection: {task, policyId}` from that list. For an explicitly
+named model, include the user's exact naming words as `modelSelection.userRequest`.
+For a listed alternative, give the actual blocking requirement in
+`modelSelection.constraint`. Never invent user wording or a constraint. If
+policy changes, rediscover and inspect again. Keep original keys for reconciliation. Use the
+preferred model when compatible, then its alternatives. Check the requested
+references and settings with `themes_find_compatible`. Respect specific workflow
+requirements including masked edits. Use compatible favorites for ties or
+uncovered tasks. Never infer quality from list order or silently change a named model. `kind` means image or video;
 `inputMode` describes text, image, or multimodal input topology.
 
 Call `themes_inspect_model` for the exact model and input mode. Read the route,
