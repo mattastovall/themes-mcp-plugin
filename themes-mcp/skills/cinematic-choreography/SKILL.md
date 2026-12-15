@@ -3,6 +3,8 @@ name: cinematic-choreography
 description: Direct movement, staging, pacing and transitions within and between shots in any art direction. Use for editing existing videos, song and lyric cuts, interactive beat boards, character swaps, storyboards, animatics, camera and subject blocking, visual storytelling, reference motion transfer, or edits that feel repetitive or disconnected from sound.
 ---
 
+If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
+
 ## Review the rendered cut
 
 Default for finished videos and revisions unless the user narrows the task. Before editing, outline the opening feeling, contrast, supportive or counterpoint audio and intended feeling three seconds after the end. Map contiguous beats from zero, each with target emotion, tension 1–10, visible action, sound and handoff. Adapt the rhythm to the brief.

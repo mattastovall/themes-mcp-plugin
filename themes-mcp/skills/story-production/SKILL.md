@@ -3,6 +3,8 @@ name: story-production
 description: Plan, produce, review and resume character-driven story ads, animated explainers and narrative films in Themes. Use for scripts, coverage, cast and set continuity, pilot stills, approved motion, shot review, and production handoff.
 ---
 
+If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
+
 ## Choose the look before making images
 
 For a new ad or video, read the brief and prior choices first. A story, script, spokesperson, product photo, model or duration can be settled while art style is still open. “Make it” leaves the look open. Only “choose the look for me” or equivalent delegates it. Preserve an established look across cut lengths and revisions. Skip this step for script-only work, specific edits, retries or reviews.
