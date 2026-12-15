@@ -1,6 +1,6 @@
 {
   "name": "themes-mcp",
-  "version": "0.17.44",
+  "version": "0.18.0",
   "description": "Themes image and video generation workflows with compact MCP payloads, durable references, and grid-first results.",
   "author": {
     "name": "Themes",
@@ -20,7 +20,7 @@
   "interface": {
     "displayName": "Themes",
     "shortDescription": "Create and edit videos",
-    "longDescription": "Create images and videos, edit timelines, compare cuts and review exports. Link production projects to inspect footage, replace assets in batches and manage approved tasks.",
+    "longDescription": "Create images and videos, edit timelines, compare cuts and review exports. Inspect footage, review bulk replacements and save edits in your Themes workspace.",
     "developerName": "Themes",
     "category": "Creativity",
     "capabilities": [

@@ -22,7 +22,7 @@ Read the script aloud. For each beat identify what the viewer expects, the new e
 - Block. Lock head proportions, costume and three distinct mood faces. Animate gaze before the head, then the torso. Plant the feet and check hands against the prop during transfer. Stage the listener in the same view.
 - Vector. Pick one meaningful transformation. Keep labels still while the mechanism moves. Use parallax sparingly and contrast one accent against a quieter field.
 - Retro. Use a low-resolution target and nearest-neighbor enlargement. Favor coherent facet normals, a few color steps and stable edges. Check occlusion from the actual moving camera and avoid subpixel shimmer.
-- Cel. Draw distinct silhouettes for anticipation, impact and recovery. Preserve volumes and line weight. Offset eyes, ears and hands. Avoid continuous rubbery drift. For a full vintage cartoon in AdCut follow adcut-cel-short when applicable.
+- Cel. Draw distinct silhouettes for anticipation, impact and recovery. Preserve volumes and line weight. Offset eyes, ears and hands. Avoid continuous rubbery drift.
 - Anatomy. Choose the view that exposes the relevant structure. Verify labels, orientation, scale, direction and timing. Identify schematic motion. Never claim simulated clinical accuracy from an illustration.
 - Diorama. Fix the street grid, scale and travel axis. Pass one object between stations. Local lights, secondary motion and a motivated wide reveal show which step just changed. Avoid actors sliding through solid props.
 

@@ -114,7 +114,7 @@ Watch index.html. Open details after the blind pass. Play each changed shot at s
 
 ## Record and resume
 
-Use the connected host prefix `adcut_` or `themes_` on the following tools. Read access cannot save a finding. Use a local sidecar when a host is unavailable. Obtain authorization for private transfers, writes and spending.
+Use the prefix `themes_` on the following tools. Read access cannot save a finding. Use a local sidecar when a host is unavailable. Obtain authorization for private transfers, writes and spending.
 
 - `cinematic_review_get` with {film} returns sequence, open findings, missingShots, recheck, exportSha256 and deliveryReady. Read before modifying a previous cut and after saving. Do not reuse another project's film ID.
 - `cinematic_scene` with action plan_verification and inspection.focus audience or technical builds two neutral requests. Run these separately on the whole cut and changed generated shots within the authorized cap. Use clean blocking or a previous take for the left side. Never manufacture a baseline. Preserve reports and IDs. For an identified defect use focus repair and copy inspection.target including targetId from the open finding. Give neither reviewer the other's conclusions. The crop helps diagnose. Use exact shot or export bytes to certify.
