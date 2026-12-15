@@ -1,5 +1,25 @@
 # zachd films
 
+## Second-person invention comedy
+
+Use `{"action":"workflow","filmId":"zachd","scriptMode":"invention"}` with subjectPrompt set to the current subject. Cast the viewer as the inventor. A genuine little success earns a moment of praise, then its side effect forces the next fix. Deliver impossible escalation with complete sincerity. Keep fiction clear. Use original characters, wording and voice.
+
+For each cycle, demonstrate the fix, announce the invention by name aloud, hold on its success, then reveal its flaw. The flaw forces the next upgrade. Repeat two to five times as the runtime allows. Keep prior working parts. Vary each announcement and shorten the victory cue. Break the pattern at the payoff.
+
+**15 seconds · Lunch security**
+
+| Seconds | Voice | Picture and sound |
+|---|---|---|
+| 0–2 | You keep losing your lunch. | A hand steals a sandwich. |
+| 2–5 | So you lock the lid. Your first lunch safe! | Follow the bolt into its slot. Hold the box on a proud chord. |
+| 5–7 | Except they take the box. | The chord cuts out. The whole box slides away. |
+| 7–11 | You bolt it down. Behold, the lunch vault. | Match the lid bolt to a bolt through the table. Tug, hold, shorter chord. |
+| 11–15 | But you forgot one thing. | Pull wide. Two coworkers carry off the table. End on the squeal of its legs. |
+
+For 30 seconds show each mechanism in a cutaway. Let the second flaw motivate an oversized last fix that brings back the theft at a larger scale. The fiction should be clear. Leave time to see the result before moving on.
+
+## Mechanism explainer
+
 Play [the original study](../examples/zachd.mp4) with sound. Use the outside, inside and return structure on a different object. The cutaway simplifies a retractable pen latch. Verify real parts before making a technical claim.
 
 | Seconds | Narration | Picture, transition and sound |

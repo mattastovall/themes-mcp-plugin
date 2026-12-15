@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "themes-mcp",
-  "version": "0.17.43",
+  "version": "0.17.44",
   "description": "Themes image and video generation workflows with compact MCP payloads, durable references, and grid-first results.",
   "author": {
     "name": "Themes",
@@ -19,8 +19,8 @@
     "com.openai": {
       "interface": {
         "displayName": "Themes",
-        "shortDescription": "Create images and videos",
-        "longDescription": "Create images, edit and compare shots, score footage, analyze references, and run saved creative workflows. Import owned media into After Effects.",
+        "shortDescription": "Create and edit videos",
+        "longDescription": "Create images and videos, edit timelines, compare cuts and review exports. Link production projects to inspect footage, replace assets in batches and manage approved tasks.",
         "developerName": "Themes",
         "category": "Creativity",
         "capabilities": [

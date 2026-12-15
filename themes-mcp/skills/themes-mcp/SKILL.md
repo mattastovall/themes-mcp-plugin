@@ -5,6 +5,18 @@ description: Create, revise, inspect, and organize images, videos, and per-threa
 
 If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
 
+## Use Themes as the production workspace
+
+Start new briefs in a Themes thread. Keep one authoritative timeline and one approval history. Choose the existing project when revising a cut. A Themes cutId and a production projectId identify separate records. Never silently copy media, change billing accounts, or create a replacement project. For an explicit handoff, preserve the editable .adcut archive and media hashes. Verify the reopened revision, duration, layers, audio and export.
+
+For existing production projects or advanced operations look for the linked adcut_ and media_ tools on this connection. If absent, use themes_production_connection when listed. Give the owner its private connection link, explain the separate grant and refresh tools after authorization. Personal connections need read, editorial and generation permissions. Do not pass tokens in chat. If the host caches tools, reconnect or use an already authorized direct production MCP. Linking never authorizes an operation or spend.
+
+- Open an existing project with adcut_projects_list, adcut_project_get and adcut_editor_open. Read the current revision before editing. Verify it again after applying operations.
+- For precise diagnostics use media_frames, media_contact_sheet, media_pose, media_depth, media_optical_flow, media_waveform or media_shots on an authorized source. Compare before and after at the same timestamps. Inspect paid model costs first.
+- For bulk replacement create a draft, use adcut_bulk_replace_find_ranges, inspect originals, save evidence via adcut_bulk_replace_range_review and wait for approval before adcut_bulk_replace. Keep original source coordinates. Check the authorized integration catalog before promising Frame.io access.
+- Check adcut_budget_read before paid tasks. Keep the approved cap and commandId. Use adcut_task_get to reconcile any timeout before retrying. Only relay explicit human approvals. Undo, cancel and budget changes require user direction.
+- Export through the project that owns the cut. Inspect decoded frames and audio, grade, then deliver. Keep drafts, rendered exports and approved versions distinct.
+
 ## Review the rendered cut
 
 Default for finished videos and revisions unless the user narrows the task. Before editing, outline the opening feeling, contrast, supportive or counterpoint audio and intended feeling three seconds after the end. Map contiguous beats from zero, each with target emotion, tension 1–10, visible action, sound and handoff. Adapt the rhythm to the brief.
@@ -25,7 +37,7 @@ When open, call `themes_creative_direction` with action `suggest`, storyGoal and
 
 Offer More looks or a custom blend. Repeat suggest with `sampleSet: "collection"` for contrasting worlds and motion or use lighthouse, characters or technical. Set previewFormat to image or video.
 
-**Direct the whole film.** For `zachd films` call suggest with sampleSet `zachd` and previewFormat `video`. Play the narrated study with sound. Use design with `{"base":"zachd"}` to recover the complete direction even when the user already chose it. Follow [the timed directing guide](../shorts-studio/references/zachd.md). For every look carry reference.direction into the world, transition, pacing, narration and sound plan. Compare distinct staging and movement. Reserve matched finishes for deliberate texture tests.
+**Direct the whole film.** For `zachd films` call suggest with sampleSet `zachd` and previewFormat `video`. Play the narrated study with sound. It demonstrates the explainer. For invention comedy use workflow with filmId `zachd` and scriptMode `invention`. Show the working fix, announce its name, pause, then reveal its flaw. Repeat and save the chosen direction after approval. If undecided, pitch both openings on the same subject. Use design with `{"base":"zachd"}` to recover the complete direction even when the user already chose it. Follow [the timed directing guide](../shorts-studio/references/zachd.md). For every look carry reference.direction into the world, transition, pacing, narration and sound plan. Compare distinct staging and movement. Reserve matched finishes for deliberate texture tests.
 
 **Finish a bespoke theme.** Capture the user's reusable instructions in `design.behavior`, including how to direct, compare, revise and review shots. After they approve a bespoke theme, save privately via `themes_style_save` unless declined or one-off. Use a fresh UUID and expectedRevision 0 for a new theme. For an update read the current revision, preserve unchanged rules and examples and merge only accepted changes. Verify with `themes_style_get`, report the name and revision or disclose failure. Never save a passing suggestion or a project-only edit as a preference.
 
