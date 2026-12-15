@@ -20,7 +20,7 @@ For 30 seconds show each mechanism in a cutaway. Let the second flaw motivate an
 
 ## Mechanism explainer
 
-Play [the original study](../examples/zachd.mp4) with sound. Use the outside, inside and return structure on a different object. The cutaway simplifies a retractable pen latch. Verify real parts before making a technical claim.
+Request `themes_creative_direction` with `{"action":"suggest","sampleSet":"zachd","previewFormat":"video"}` and play the returned presentation with sound. Use the outside, inside and return structure on a different object. The cutaway simplifies a retractable pen latch. Verify real parts before making a technical claim.
 
 | Seconds | Narration | Picture, transition and sound |
 |---|---|---|

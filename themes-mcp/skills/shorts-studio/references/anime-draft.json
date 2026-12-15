@@ -8,12 +8,12 @@
     "seed": 999765511,
     "prompt_expansion_mode": "disabled"
   },
-  "guide": "examples/guides/anime-restaged.mp4",
+  "guide": "https://mcp.themegen.ai/style-samples/v6/guides/anime-restaged.mp4",
   "artwork": [
-    "examples/art/anime-1.png",
-    "examples/art/anime-2.png",
-    "examples/art/anime-3.png",
-    "examples/art/anime-4.png"
+    "https://mcp.themegen.ai/style-samples/v6/art/anime-1.png",
+    "https://mcp.themegen.ai/style-samples/v6/art/anime-2.png",
+    "https://mcp.themegen.ai/style-samples/v6/art/anime-3.png",
+    "https://mcp.themegen.ai/style-samples/v6/art/anime-4.png"
   ],
   "adapters": [],
   "review": "Use the first three shots only. At 24 fps map source frame boundaries 0,46,119,174 to output 0,47,112,153. Replace the sky with the independent ending pass. Recheck timing on rerender.",
@@ -21,9 +21,9 @@
     "endpoint": "minimax/h3-max/reference-to-video",
     "guide": null,
     "artwork": [
-      "examples/art/anime-4.png",
-      "examples/art/anime-1.png",
-      "examples/art/anime-3.png"
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-4.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-1.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-3.png"
     ],
     "settings": {
       "aspect_ratio": "9:16",
@@ -38,12 +38,12 @@
   },
   "singlePass": {
     "endpoint": "minimax/h3-max/reference-to-video",
-    "guide": "examples/guides/anime-short.mp4",
+    "guide": "https://mcp.themegen.ai/style-samples/v6/guides/anime-short.mp4",
     "artwork": [
-      "examples/art/anime-1.png",
-      "examples/art/anime-2.png",
-      "examples/art/anime-3.png",
-      "examples/art/anime-4.png"
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-1.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-2.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-3.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-4.png"
     ],
     "settings": {
       "aspect_ratio": "9:16",
@@ -58,12 +58,12 @@
   },
   "happyWanPrime": {
     "endpoint": "alibaba/happy-wan/prime/reference-to-video",
-    "guide": "examples/guides/anime.mp4",
+    "guide": "https://mcp.themegen.ai/style-samples/v6/guides/anime.mp4",
     "artwork": [
-      "examples/art/anime-1.png",
-      "examples/art/anime-2.png",
-      "examples/art/anime-3.png",
-      "examples/art/anime-4.png"
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-1.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-2.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-3.png",
+      "https://mcp.themegen.ai/style-samples/v6/art/anime-4.png"
     ],
     "settings": {
       "duration": 9,
