@@ -65,7 +65,7 @@ For existing videos, song captions, cast changes, motion direction, staging, pac
 
 Use `themes_present` for a single item, a shortlist, or several groups in one review. Each group has a label and a selection mode (`none`, `one`, or `many`). Give every item a stable ID and a readable label. Include full script text, exact returned image/video URLs for generated characters, and playable audio for voice candidates. Use existing `voicePreview` arguments for private or catalog samples. Keep selected generation handles, speech runs, and script versions tied to their group. In text-only clients, show the complete texts and available media links with selection labels.
 
-For open-ended requests to find voices, call themes_voices_browse twice, source=fish_library (Fish Audio) and source=library (ElevenLabs). Respect explicit source limits. Use short title keywords and language for Fish, since gender, age and accent can exclude every result. Broaden empty searches and report unavailable sources while showing other matches. In themes_present label each playable option with provider and name, use distinct IDs and set voicePreview to {catalog, voiceId} from its exact page when previewAvailable is true. Present the curated shortlist together, with one group per undecided concept. Reuse recorded candidates. A review choice identifies the item the user picked. Follow their instructions about recording, applying it, or exporting.
+For open-ended requests to find voices, call themes_voices_browse twice, source=fish_library (Fish Audio) and source=library (ElevenLabs). Respect explicit source limits. If the connector rejects fish_library as an unknown source, use source=library with query prefixed by fish: for the same Fish public catalog. Use short title keywords and language for Fish, since gender, age and accent can exclude every result. Broaden empty searches and report unavailable sources while showing other matches. In themes_present label each playable option with provider and name, use distinct IDs and set voicePreview to {catalog, voiceId} from its exact page when previewAvailable is true. Present the curated shortlist together, with one group per undecided concept. Reuse recorded candidates. A review choice identifies the item the user picked. Follow their instructions about recording, applying it, or exporting.
 
 ## Resolve a pasted `gref_` handle
 
@@ -402,8 +402,8 @@ For character-driven narrative ads, animated explainers, staged still-to-motion 
 ## Voice library
 
 For Fish Audio use `fish_library` or `fish_owned` in `themes_voices_browse`.
-Use `studio` for personal saved voices. Keep the full `fish:` ID or Studio UUID
-for `themes_voice_speak` and `themes_voice_use`. For new voices select
+Use `studio` for personal saved voices and keep Studio UUIDs unchanged.
+For `themes_voice_speak` and `themes_voice_use`, use the full fish_ voiceId for Fish speech. For an older fish: selection replace only the colon with an underscore, keep all 32 hex digits and omit modelId and settings when the connector only exposes ElevenLabs models. Never send the bare Fish ID. For new voices select
 `provider=fish`, audition a design before saving, or clone an owned
 `referenceAssetId` with explicit rights. Wait for training before synthesis.
 
