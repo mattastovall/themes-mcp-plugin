@@ -401,10 +401,26 @@ For a chain of separate edits, use exactly the prior chosen successful result's
 thread preview, failed result, or request ID. Use Show all generations when
 comparing the newest unbatched chain with an older batch.
 
-On explicit video analysis, prepare inspection with
-`themes_prepare_media_inspection`, poll `themes_get_media_inspection`, and
-inspect the returned timestamped frames. Samples cannot prove complete motion
-continuity or audio content. Opening an inspector does not start analysis.
+Treat vague video feedback like “something feels off” or “still happening” as
+a request to inspect the current render. Use the last requested change and
+approved version to locate the beat. If unclear, scan the whole cut at speed
+with sound before asking for a timecode. For recreation, map the reference’s
+pacing, typography, motion curves, transitions and sound cues before editing.
+
+Step through the suspect interval from the last good frame through the entire
+exit or wipe until the incoming shot settles. Compare visible elements, motion
+and sound across both sides of each change. Cite the
+first and last affected frames or estimated times. Separate what changed
+from the suspected cause. Respect narrow questions and diagnosis-only requests.
+For authorized fixes, preserve unrelated choices including entrances and
+verify the same interval in the actual export and preview where available.
+
+For saved generations use `themes_prepare_media_inspection`, poll
+`themes_get_media_inspection`, and inspect timestamped frames. For authorized
+[reference analysis](references/reference-analysis.md) use full mode within
+budget for motion. Samples cannot clear brief defects. Use decoded frames
+from the exact render for gaps or state what remains unverified. Opening
+an inspector does not start analysis.
 
 ## 6. Return the result
 
