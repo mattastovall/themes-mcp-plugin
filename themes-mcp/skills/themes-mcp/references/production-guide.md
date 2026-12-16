@@ -6,10 +6,10 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Start
 
-1. For new videos with an open look, call themes_creative_direction suggest and show playable Shorts Studio options via themes_present. Wait for a choice before generation. Skip this for an established look or explicit delegation. A brief or model choice alone leaves the look open. For finished edits keep an editable Themes cut and show themes_editor_open. Record the real user response via themes_select_motion_style with threadId before video generation. Read themes_production_guide for the current step.
+1. New video with an open look? Call themes_present_motion_styles with {} on its own before making assets. It opens two playable Shorts Studio films inline. Ask which style to use and wait. A brief or past footage alone does not settle the look. Honor an approved style or explicit delegation. Record the actual decision through themes_select_motion_style on the thread. Keep an editable Themes cut and show themes_editor_open. See themes_production_guide.
 2. Read the brief and previous decisions. Preserve an approved look for revisions and variants. For a specific edit, single asset, script or inspection, go straight to that task.
-3. Check themes_styles_list and themes_style_get for a matching saved direction. For new looks infer storyGoal. Request action suggest with styleChoice open and previewFormat video. Catalog lists possibilities only.
-4. Pass artStyleReview.presentation.arguments to themes_present. Compare two distinct worlds on the same opening beat. Explain pace, transition, voice and sound. Recommend one and offer a blend or more looks. Without a widget show playable links and ask in chat. A story choice alone leaves style open.
+3. Use themes_styles_list and themes_style_get to restore a requested saved look. Otherwise call themes_present_motion_styles with {}. For more options use sampleSet such as drawn, cinema or clay. Keep the same signed-in Themes connector.
+4. Use the returned labels and film IDs. Explain how each would stage the same beat, recommend one and offer a custom blend. Ask and wait. If the picker fails, retry it alone with {}. On older clients use themes_creative_direction suggest with storyGoal moving-symbol, styleChoice open and previewFormat video, then send artStyleReview.presentation.arguments to themes_present. If widgets are unavailable, link the returned MP4s. Never replace the samples with previous cuts.
 5. Use themes_resolve_thread_request to establish the project thread. Call themes_select_motion_style only after a decision. For chosen send the selected style name as style and the user’s exact style phrase or picker label as response. For delegated supply an explicit instruction to choose the style and the chosen name. Keep that threadId for all shots. Never supply your own response.
 6. Once settled, restore the saved revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Decide which moments need new assets, then assemble in Themes. Report the editor link, saved revision and review status.
 
@@ -17,10 +17,8 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ```json
 {
-  "action": "suggest",
-  "storyGoal": "performance",
-  "styleChoice": "open",
-  "previewFormat": "video"
+  "tool": "themes_present_motion_styles",
+  "arguments": {}
 }
 ```
 

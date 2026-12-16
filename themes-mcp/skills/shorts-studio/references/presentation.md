@@ -1,7 +1,7 @@
 # Show the difference
 
 
-Use `themes_present` whenever a decision depends on seeing an image or watching movement. Pass the returned presentation arguments directly for style suggestions. For custom comparisons reuse this shape with exact approved HTTPS playback URLs and stable version IDs.
+Use `themes_present` whenever a decision depends on seeing an image or watching movement. For Shorts Studio motion styles, use `themes_present_motion_styles` directly. For custom comparisons reuse this shape with exact approved HTTPS playback URLs and stable version IDs.
 
 ```json
 {"title":"Choose a finish","groups":[{"label":"Same shot, two treatments","selection":"one","items":[
@@ -16,11 +16,11 @@ Use `themes_present` whenever a decision depends on seeing an image or watching 
 
 ## Direct by story
 
-Fetch the current list from `themes_creative_direction` with `{"action":"catalog"}`. Use `workflows` for film IDs and titles. For previews call `{"action":"suggest","storyGoal":"style-comparison","previewFormat":"video"}` and read `artStyleReview.more.sampleSets`. Request only the desired group with `action: "suggest"` and `sampleSet`. Pass `artStyleReview.presentation.arguments` (or `presentation.arguments` in browse mode) to `themes_present`. Use returned HTTPS URLs, never localBase. If unavailable, explain that previews require Themes. Describe the story structure and how one transition, voice and sound cue work together. Translate the treatment to the new subject. Use the selected reference ID for design.base, retain the complete direction and add accepted changes. Keep the example plot and recording out of new work. For timing, begin from the spoken performance, then check the reveal muted and the narration audio-only.
+For the full list use `themes_creative_direction` with `{"action":"catalog"}` and read `workflows`. For inline examples use `themes_present_motion_styles` with `{}` or a specific `sampleSet`. Use the returned HTTPS URLs and film IDs.
 
 ## Miniature sets
 
-For clay or a model town, use creative_direction with action suggest, sampleSet clay and previewFormat video. Show both narrated films inline. For a bespoke version seed design.base with clay (character) or diorama (town). Keep the chosen material and camera rules. Build real depth and check contact shadows and tool marks in close-up. Use scripts/clay-studies.py for the editable Blender sets. Use flat diagrams only for blocking. The miniature ID identifies the Atmospheric Visual Essay.
+For clay or a model town, call `themes_present_motion_styles` with `{"sampleSet":"clay"}`. Show both narrated films inline. For a bespoke version seed design.base with clay (character) or diorama (town). Keep the chosen material and camera rules. Build real depth and check contact shadows and tool marks in close-up. Use scripts/clay-studies.py for the editable Blender sets. Use flat diagrams only for blocking. The miniature ID identifies the Atmospheric Visual Essay.
 
 ## Shot transitions in the review films
 
