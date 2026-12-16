@@ -1,0 +1,48 @@
+# Editable compositing
+
+Use the same cut for Canvas and Cuts. A Photoshop-style layer mask reveals white, hides black and keeps fractional coverage. Layer opacity, mask density, feather radius, brush hardness and image blur are different controls. Keep source pixels and named masks intact. Save edits through the cut operations API.
+
+## Open or create
+
+1. For an existing cut, call `themes_inspect_composite` with `cutId`. Include the user's `sessionId` in every inspection, preview, job request and edit envelope when working on an open editor. If the session expires, ask the user to reconnect the editor. Never fall back to writing the saved cut.
+2. For a new composite, use `themes_create_composite` with an owned `threadId`, name, width, height and a stable requestKey. Optional generationIds are ordered back to front. Use transparent for a still with alpha. Use an opaque background to export video.
+3. Read the returned revision and inspect the intended layer by layerId. Check the source, time, locks, mask target and existing filter settings. A saved document has no user focus. An attached document includes its local context. Confirm the target if ambiguous.
+4. Call `themes_describe_timeline_operations` with operationType `editComposite` to list the available commands. Use `editComposite.mask.refineEdge` or the corresponding operation name for the field schema. Bounds are in composition pixels. Brush, gradient, path and edge coordinates use the layer's recipe dimensions. A temporal stroke uses source ticks with an exclusive end. Use actual ticksPerSecond and the clip's rate and sourceStart.
+
+## Select and refine
+
+For a clean alpha source, use its alpha. For a product or person, estimate and submit a `themes_mask_job` with layerId, positive and negative seed points, expectedRevision, requestKey and tick. Use method `hq-sam` for a still with points or a box. The result is pinned by SHA-256. Use `color` for color selection. The default chooses HQ-SAM on stills. Use alternates for additional color tolerances. Inspect the mask PNG and the actual composite of each candidate. Check lettering, contact shadows, edge crops, clipping at frame borders and unintended holes. Local color segmentation can miss fine detail. A model selection in the browser creates a separate selection. Use the selection as a mask after review.
+
+For a moving insert, use a linked mask, then submit a mask job with `track: {maskId, before, after}`. The units are frames on each side of the cue. The default uses source-resolution motion samples and a local deformation mesh. Set track.quality to `proxy` for 640 px translation. Check the endpoints, reported stops and fast motion. A new interval replaces only its own samples. Use a fresh preview of corrected frames. Do not claim source-resolution rotoscoping or reliable occlusion recovery.
+
+For local edge guidance supply `mask.refineEdge` with an area and trimap set to foreground, background or unknown. Keep RGB cleanup separate using `mask.set` with decontaminate from 0 to 1. For a stack mask, use target `filters`. For one filter only, create a `selection` and use its ID as that filter's maskId. Use a top adjustment for final grain. A layer filter affects that layer alone. Filter opacity is 0 to 100, brush flow, mask density and layer opacity are 0 to 1. Example command list for a selected insert with an existing mask follows.
+
+```json
+[
+  {
+    "op": "mask.refineEdge",
+    "layerId": "insert",
+    "maskId": "subject",
+    "area": {"kind":"rectangle","x":420,"y":60,"width":55,"height":170},
+    "shiftPx": -1,
+    "edgeAware": 0.8,
+    "featherPx": 0.75
+  },
+  {
+    "op": "filter.add",
+    "layerId": "insert",
+    "filterId": "film",
+    "filter": "noise",
+    "settings": {"type":"film-grain","amount":9,"seed":421},
+    "timeMode":"fixed"
+  }
+]
+```
+
+## Review, apply and recover
+
+Send `themes_preview_composite` with cutId, expectedRevision, a fresh requestKey, commands, compositionId and tick. Optionally name a mask using `{layerId,maskId}` or specify a frame-space crop. Call `themes_mask_job` with action `status`, cutId and jobId. Check before, after, difference and grayscale images. Use full frame to check for unexpectedly changed regions. URLs are temporary. Never treat preview URLs as durable source IDs.
+
+Pass the reviewed job to `themes_apply_timeline_operations` with the same cutId and expectedRevision and exactly one operation. Set type to `editComposite`, proposalId to the reviewed jobId, digest to its digest and requestKey to a new stable edit key. For attached work include sessionId inside the operation. Repeat a key only to retry identical input. On conflict inspect and preview again.
+
+For attached edits a proposed receipt requests local review. Wait for acceptance and read back the new state. Local acceptance and saving the server revision are separate. For independent edits read back the committed revision, then return the Canvas link. To undo the latest independent edit use one editComposite with a fresh requestKey and undoRequestKey equal to the prior edit key. For local changes use editor Undo. Keep PNG previews separate from the final video export.
