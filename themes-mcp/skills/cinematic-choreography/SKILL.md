@@ -9,6 +9,8 @@ description: Direct movement, staging, pacing and transitions within and between
 
 **Work in Themes** — Call `themes_production_guide` with the relevant topic before each unfamiliar step. Start with `start` or go straight to `generation`, `editor`, `timeline`, `fields`, `hyperframes`, `captions`, `audio`, `analysis`, `joins` or `review`. For finished videos keep the editable cut. Show `themes_editor_open` and the saved revision with the reviewed export. Explain blockers before changing workflows. If the guide tool is unavailable, read the matching section of the [bundled guide](../themes-mcp/references/production-guide.md) and check available schemas.
 
+When someone asks to adjust a detail themselves or returns to the same issue, offer [focused editor controls](../themes-mcp/references/editor-controls.md) before another render. Use `themes_present_controls` to show the relevant part of the cut with just those controls inline and in the editor. This applies to styling, layout, effects, timing and motion. Respect a decline.
+
 If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
 
 ## Review the rendered cut
