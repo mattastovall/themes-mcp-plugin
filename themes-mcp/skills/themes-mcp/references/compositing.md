@@ -1,5 +1,11 @@
 # Editable compositing
 
+Open an existing cut with `themes_editor_open` using its `cutId` and `view: "canvas"`. Expand the player to edit layers. Switch to Timeline for Cuts. In the workspace, select a thread and use Saved cuts → Open Canvas. New composite creates a blank document.
+
+Use distinct request keys for preview and apply, even when they refer to the same proposal. Retry a step with its original key and identical inputs. With a shared session, wait for review and save before reporting a durable change. Read the saved revision and affected mask properties back.
+
+Inspect the rendered matte against a contrasting background. High segmentation scores can coexist with holes in low-contrast fabric or missing hair. Report tracking stops in seconds and review the remaining frames manually. A tracked boundary around glass does not reconstruct transparency.
+
 Use the same cut for Canvas and Cuts. A Photoshop-style layer mask reveals white, hides black and keeps fractional coverage. Layer opacity, mask density, feather radius, brush hardness and image blur are different controls. Keep source pixels and named masks intact. Save edits through the cut operations API.
 
 ## Open or create
