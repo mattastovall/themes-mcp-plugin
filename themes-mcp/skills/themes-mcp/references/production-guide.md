@@ -177,7 +177,7 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Review
 
-1. Read themes_get_story_cut. Export the saved cutId and expectedRevision with themes_export_story_cut. Poll themes_get_story_cut for the matching export ID, revision and completed output. Ignore stale exports. A queued render is pending.
+1. Read themes_get_story_cut. Default to themes-render on the user’s device. If missing, ask for explicit installation consent and wait. Follow the plugin local rendering guide. For hosted output only, export the saved cutId and expectedRevision with themes_export_story_cut. Poll themes_get_story_cut for the matching export ID, revision and completed output. Ignore stale exports. A queued render is pending.
 2. Check the opening hook, transitions, caption holds, final frame and sound sync. Watch muted, listen without picture, then watch together at speed. Inspect difficult joins frame by frame. Label sampled evidence and incomplete passes.
 3. Use themes_creative_direction grade with the timed review. Describe the intended emotional progression and cite observed picture and sound at each beat. Keep unverified responses hypothetical. After repairs inspect the new export again.
 4. Show themes_present with the matching media.review and selection none for a review, one for alternatives or many for a shortlist. Label versions, duration and what differs. Use playable video for motion. Without a widget provide accessible private links and matching choices.
