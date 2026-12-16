@@ -6,9 +6,9 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Start
 
-1. New video with an open look? Call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. A brief or past footage alone does not settle the look. Honor an approved style or explicit delegation. Record the actual decision through themes_select_motion_style on the thread. Keep an editable Themes cut and show themes_editor_open. See themes_production_guide.
+1. Only for a high-level brief without enough visual direction (e.g. “make an ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Keep an editable Themes cut and show themes_editor_open. See themes_production_guide.
 2. Read the brief and previous decisions. Preserve an approved look for revisions and variants. For a specific edit, single asset, script or inspection, go straight to that task.
-3. Use themes_styles_list and themes_style_get to restore a requested saved look. Otherwise call themes_present_motion_styles with {}. For more options use sampleSet such as drawn, cinema or clay. Keep the same signed-in Themes connector.
+3. Use themes_styles_list and themes_style_get to restore a requested saved look. Only for an underspecified production brief call themes_present_motion_styles with {}. For more options use sampleSet such as drawn, cinema or clay. Keep the same signed-in Themes connector.
 4. After a successful picker call, end the turn. You may offer more looks or a blend in one line. Never duplicate the picker with a separate question tool or start research while waiting. If the picker fails, retry it alone with {}. On older clients use themes_creative_direction suggest with storyGoal moving-symbol, styleChoice open and previewFormat video, then send artStyleReview.presentation.arguments to themes_present. If widgets are unavailable, link the returned MP4s. Never replace the samples with previous cuts.
 5. Use themes_resolve_thread_request to establish the project thread. Call themes_select_motion_style only after a decision. For a picker reply set basis to chosen and copy the full label verbatim into both style and response. Use id only as filmId in the workflow. For a typed choice use the selected name and exact user phrase. For delegated supply an explicit instruction to choose the style and the chosen name. Keep that threadId for all shots. Never supply your own response.
 6. Once settled, restore the saved revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Decide which moments need new assets, then assemble in Themes. Report the editor link, saved revision and review status.
@@ -24,10 +24,11 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Generation
 
-1. Start from the agreed treatment. Separate source footage from editable titles, captions, voice and music. Search for usable owned assets before spending. Keep the same threadId and exact generationRef objects.
-2. Call themes_list_models for the actual kind and inputMode without query or favoritesOnly. Inspect the recommended model with themes_inspect_model, then read themes_get_prompt_guidance for its route. Confirm required inputs with themes_find_compatible.
-3. Use modelSelection with task and policyId from discovery. Honor explicit model choices and record real constraints. Use themes_quote_generations and stay within the approved cost. Stop on a provider or account block.
-4. Use themes_generate for one shot. For related shots prepare with themes_prepare_generation_batch, review the prompts, then dispatch themes_generate_batch. Keep idempotency keys stable per request. Poll themes_wait_for_jobs before retrying. Present the actual takes for selection.
+1. For video, use referenceImagesUrl for visual guidance even with one image. Choose a compatible reference-to-video mode. Use firstFrameUrl for an opening frame. Never pad the input with duplicate images.
+2. Start from the agreed treatment. Separate source footage from editable titles, captions, voice and music. Search for usable owned assets before spending. Keep the same threadId and exact generationRef objects.
+3. Call themes_list_models for the actual kind and inputMode without query or favoritesOnly. Inspect the recommended model with themes_inspect_model, then read themes_get_prompt_guidance for its route. Confirm required inputs with themes_find_compatible.
+4. Use modelSelection with task and policyId from discovery. Honor explicit model choices and record real constraints. Use themes_quote_generations and stay within the approved cost. Stop on a provider or account block.
+5. Use themes_generate for one shot. For related shots prepare with themes_prepare_generation_batch, review the prompts, then dispatch themes_generate_batch. Keep idempotency keys stable per request. Poll themes_wait_for_jobs before retrying. Present the actual takes for selection.
 
 ## Editor
 
