@@ -1,7 +1,7 @@
 {
   "name": "themes-mcp",
-  "version": "0.18.2",
-  "description": "Themes image and video generation workflows with compact MCP payloads, durable references, and grid-first results.",
+  "version": "0.19.0",
+  "description": "Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
   "author": {
     "name": "Themes",
     "url": "https://www.themegen.ai"
@@ -30,7 +30,7 @@
     ],
     "websiteURL": "https://www.themegen.ai",
     "defaultPrompt": [
-      "Generate a set of images in Themes and show me the grid",
+      "Show me motion styles for my video, then build the chosen direction in the Themes editor",
       "Inspect these references and create a coherent image batch",
       "Import this edit into a new After Effects composition"
     ],

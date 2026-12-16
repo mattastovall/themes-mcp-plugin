@@ -1,5 +1,7 @@
 # Themes MCP plugin
 
+Version 0.19.0 pairs with Themes MCP schema 1.66.0. Read `themes_production_guide` with no arguments to start. For a specific task pass `topic`, for example `{"topic":"captions"}`. Use `analysis` to select an inspection, `joins` to check an edit, `fields` for procedural motion and `hyperframes` for editable HTML scenes. The editor accepts ordered gallery references directly. Video generation requires a motion style decision recorded by `themes_select_motion_style` on the same thread. Only pass the user’s chosen label or explicit delegation. A decision is agent-reported and never authorizes spending or publishing.
+
 Version 0.7.0 adds native studio voice parity: built-in and private saved or
 cloned voice discovery, design auditions, private saving, gated speech, and
 explicit use on editable timelines. Voice synthesis remains private and uses

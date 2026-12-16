@@ -1,7 +1,11 @@
 ---
 name: themes-mcp
-description: Create, revise, inspect, and organize images, videos, and per-thread Markdown documents in Themes. Use reviewed model prompting guidance, owned references, coherent batches, and inline previews.
+description: Direct and edit videos in Themes. Guide motion style selection, generation, timelines, Fields, HyperFrames, captions, audio, inspection and review. Also create images and manage thread documents.
 ---
+
+**New video with an open look** — Before generation call `themes_creative_direction` with action `suggest`, storyGoal, styleChoice `open` and previewFormat `video`. Pass `artStyleReview.presentation.arguments` to `themes_present`. Show two playable treatments and a custom option. Ask and wait. Catalog alone never settles style. Reuse an approved look or honor explicit delegation. Record the real decision with `themes_select_motion_style` on the project thread. Never invent a reply. If blocked, show the options and wait.
+
+**Work in Themes** — Call `themes_production_guide` with the relevant topic before each unfamiliar step. Start with `start` or go straight to `generation`, `editor`, `timeline`, `fields`, `hyperframes`, `captions`, `audio`, `analysis`, `joins` or `review`. For finished videos keep the editable cut. Show `themes_editor_open` and the saved revision with the reviewed export. Explain blockers before changing workflows. If the guide tool is unavailable, read the matching section of the [bundled guide](references/production-guide.md) and check available schemas.
 
 If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
 
