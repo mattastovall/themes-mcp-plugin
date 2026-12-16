@@ -3,7 +3,15 @@ name: shorts-studio
 description: Direct, render, check and assemble original animated vertical Shorts and Reels in Themes. Use for illustrated engineering, cinematic miniature sets, block comedy, visual metaphors, retro 3D, hand-drawn cel animation, anatomy, dioramas or audience-voted episodes.
 ---
 
-For story work, decide what the audience expects, what changes and what lands. Use [compelling scripts](../compelling-scripts/SKILL.md) for writing, [visual pacing](../visual-pacing/SKILL.md) for boards and cuts, and [audiovisual emotion](../audiovisual-emotion/SKILL.md) for feeling and sound. For a full sequence, carry the same beat IDs, timings and payoff through all three. Follow existing style selection and approvals. Keep narrow edits narrow. For writing alone, return the requested text without starting production.
+## Before writing or planning a story
+
+Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
+
+- Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.
+- Boards, shots, animation or cuts → [visual pacing](../visual-pacing/SKILL.md). Give each shot one discovery and carry the viewer's eye and motion across the cut.
+- Emotional arcs, music or sound → [audiovisual emotion](../audiovisual-emotion/SKILL.md). Shape pressure and relief, name the sound cue against the visible event and leave time for reaction.
+
+Carry the same beat IDs and times across requested tracks. Check that the audience can see each clue, that actions fit the available time and that the final beat answers the opening. Preserve approvals and narrow edits. Return the requested form only. Writing alone never starts production.
 
 For **Miniature Worlds** (handcrafted model animation, `diorama`), follow the [production defaults](references/miniature-worlds.json) from the first cut. Build an editable AdCut timeline with Artlist music, Soundly effects and animated one-word subtitles. Respect explicit overrides and the scope of individual shots and edits. The separate `miniature` sample is Atmospheric Visual Essay.
 

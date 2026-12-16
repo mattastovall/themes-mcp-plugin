@@ -1,9 +1,17 @@
 ---
 name: themes-mcp
-description: Direct and edit videos in Themes. Guide motion style selection, generation, timelines, Fields, HyperFrames, captions, audio, inspection and review. Also create images and manage thread documents.
+description: Use Themes to write scripts and stories, plan shots and sound, and direct or edit videos. Guide motion style selection, generation, timelines, Fields, HyperFrames, captions, audio, inspection and review. Also create images and manage thread documents.
 ---
 
-For story work, decide what the audience expects, what changes and what lands. Use [compelling scripts](../compelling-scripts/SKILL.md) for writing, [visual pacing](../visual-pacing/SKILL.md) for boards and cuts, and [audiovisual emotion](../audiovisual-emotion/SKILL.md) for feeling and sound. For a full sequence, carry the same beat IDs, timings and payoff through all three. Follow existing style selection and approvals. Keep narrow edits narrow. For writing alone, return the requested text without starting production.
+## Before writing or planning a story
+
+Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
+
+- Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.
+- Boards, shots, animation or cuts → [visual pacing](../visual-pacing/SKILL.md). Give each shot one discovery and carry the viewer's eye and motion across the cut.
+- Emotional arcs, music or sound → [audiovisual emotion](../audiovisual-emotion/SKILL.md). Shape pressure and relief, name the sound cue against the visible event and leave time for reaction.
+
+Carry the same beat IDs and times across requested tracks. Check that the audience can see each clue, that actions fit the available time and that the final beat answers the opening. Preserve approvals and narrow edits. Return the requested form only. Writing alone never starts production.
 
 When someone asks to adjust a detail themselves or returns to the same issue, offer [focused editor controls](references/editor-controls.md) before another render. Use `themes_present_controls` to show the relevant part of the cut with just those controls inline and in the editor. This applies to styling, layout, effects, timing and motion. Respect a decline.
 
