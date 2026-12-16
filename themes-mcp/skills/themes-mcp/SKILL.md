@@ -3,6 +3,10 @@ name: themes-mcp
 description: Use Themes to write scripts and stories, plan shots and sound, and direct or edit videos. Guide motion style selection, generation, timelines, Fields, HyperFrames, captions, audio, inspection and review. Also create images and manage thread documents.
 ---
 
+## Live tools
+
+When a Themes tool is missing or outdated, call `themes_discover` with a query, then with the exact `tool` to read its current contract. Use `themes_execute` with that name, the returned `version` and the original `arguments`. Keep the original cost limits, consent and idempotency key. After a stale version error, inspect the updated contract before resubmitting. Use the native tool directly for interactive displays. For a voice shortlist call `themes_ask` with `browse: "voices"` and `selection: "one"` on each group. More voices opens library search, filters and paging.
+
 ## Before writing or planning a story
 Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
 - Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.
@@ -103,7 +107,7 @@ For existing videos, song captions, cast changes, motion direction, staging, pac
 
 Use `themes_present` for a single item, a shortlist, or several groups in one review. Each group has a label and a selection mode (`none`, `one`, or `many`). Give every item a stable ID and a readable label. Include full script text, exact returned image/video URLs for generated characters, and playable audio for voice candidates. Use existing `voicePreview` arguments for private or catalog samples. Keep selected generation handles, speech runs, and script versions tied to their group. In text-only clients, show the complete texts and available media links with selection labels.
 
-If themes_present is missing, call themes_ask in this chat with the same arguments. It opens the same Themes presentation. Keep every requested option together. Never invoke a separate session to display a picker. If the user specifically requests a Themes presentation and neither tool is available, provide one local Themes presentation with playable samples and Copy choices instead of separate audio attachments.
+If themes_present is missing, call themes_ask in this chat with the same arguments. It opens the same Themes presentation. Keep every requested option together. Never invoke a separate session to display a picker. When native presentation is required and neither tool is available, report that the host omitted both tools. Do not substitute a different picker.
 
 For “let’s choose a voice”, voiceover casting or an uncast narration request, present a playable shortlist and ask “Which voice should we use for this concept?” Use the concept name, show about three distinct named matches when available and identify each provider. Call themes_present once in the current chat with selection=one and browse=voices per concept. A tool call in another session does not show a picker here. If the picker cannot render here, list the named samples inline and use the host choice control (request_user_input_async when available) with those same names, or ask directly by name if unavailable. Wait for the user’s selection before generating narration. A recommendation or default option is not consent. Honor a voice already specified or explicitly delegated. Keep requested sample reads separate from full narration and respect spending permissions.
 
