@@ -23,6 +23,18 @@ For **Miniature Worlds** (handcrafted model animation, `diorama`), follow the [p
 
 If Themes returns USER_NOT_LOGGED_IN or requests sign-in, pause dependent work. Show the host’s Connect Themes prompt if available, otherwise ask the user to sign in or reconnect Themes in their app settings. Wait for authentication, then resume with the same arguments and idempotency key. Do not substitute sketches, local assets or another generator without explicit approval. For a shared organization connection, ask the administrator to restore access instead.
 
+## Saved workflows
+
+For installed skills or a saved workflow, open [Themes skills](../themes-skills/SKILL.md). To capture behavior from the current conversation or recent thread requests, use [Extract skill](../extract-skill/SKILL.md). Review the proposed workflow with the user before saving.
+
+## Processing and workspace tools
+
+If the client only lists a few tools, use `themes_access_catalog` for discovery and `themes_access_tool` for execution with the same arguments and version checks.
+
+For upscaling, restoration and frame interpolation, inspect `themes_processing_catalog`. The generic generation allowlist does not determine processing availability. Use `themes_upscale_media` with a provider ID and its settings. For SeedVR2 stills the shortcut `model=seedvr2` accepts fractional scaleFactor, upscaleMode, targetResolution, noiseScale, outputFormat and seed. Only the active sizing mode applies. Use an owned generation handle or an uploaded `{referenceId}`. For multiple inputs quote `themes_process_batch`, check the aggregate against the approved budget, execute the same ordered items with the returned quotes and a stable key, then use `themes_wait_for_jobs` and export ordered generation handles. Never resubmit an uncertain job with a new key.
+
+Use `themes_library` to search across threads. Use `themes_set_bookmark`, `themes_moodboards` and `themes_manage_thread` for organization. Obtain explicit authorization before inviting anyone, sending email, rotating a link, deleting or moving items.
+
 ## Use Themes as the production workspace
 
 Work in one Themes thread. Use the signed-in workspace for every production step. Keep one saved cut and approval history. Never ask for another account or connector to unlock production.

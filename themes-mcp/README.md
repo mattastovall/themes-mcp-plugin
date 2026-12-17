@@ -1,5 +1,29 @@
 # Themes MCP plugin
 
+## Private skills in 0.24.0
+
+Use **Themes skills** to browse the bundled guides and your account workflows. Ask “Show my Themes skills” or select `themes-skills`. Open a named skill to see its complete SKILL.md. Visual Theme attachments remain discoverable through `themes_search_themes` with `skillOnly` enabled.
+
+Use **Extract skill** or ask “Turn the last task into a Themes skill”. The host reviews the visible conversation. An optional Themes thread ID lets the tool inspect your recent request summaries from that thread. Review the steps, corrections and checks, then approve the draft to save it. Only the reviewed document is stored. A connection with personal Theme management access is required for private workflows. A shared organization connection can still read the bundled guides.
+
+Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` through MCP prompts. Hosts decide how to display and refresh these entries. With local-only menus use the two bundled skills or ask in chat. Account workflows require no local file installation. To deploy, apply `20261217210000_themes_account_skills.sql` before activating this server version.
+
+## Bundled skill directory
+
+| Skill | Use it to |
+| --- | --- |
+| [themes-skills](skills/themes-skills/SKILL.md) | Browse, search, open and export saved workflows. |
+| [extract-skill](skills/extract-skill/SKILL.md) | Draft a private workflow from recent tasks and corrections. |
+| [themes-mcp](skills/themes-mcp/SKILL.md) | Create and edit media and manage Themes projects. |
+| [story-production](skills/story-production/SKILL.md) | Plan and resume a character-driven production. |
+| [shorts-studio](skills/shorts-studio/SKILL.md) | Direct and assemble animated vertical shorts. |
+| [compelling-scripts](skills/compelling-scripts/SKILL.md) | Develop hooks, dialogue and story structure. |
+| [visual-pacing](skills/visual-pacing/SKILL.md) | Plan shot lists, storyboards and visual rhythm. |
+| [cinematic-choreography](skills/cinematic-choreography/SKILL.md) | Direct staging, movement and transitions. |
+| [audiovisual-emotion](skills/audiovisual-emotion/SKILL.md) | Shape emotion with sound, timing and imagery. |
+
+## Earlier versions
+
 Version 0.21.1 pairs with Themes MCP schema 1.70.0. For video, use referenceImagesUrl for visual guidance and firstFrameUrl for an opening frame. A single motion style sends immediately. The picker is the only question. Only for high-level briefs without enough creative direction call `themes_present_motion_styles` with `{}` to display two playable Shorts Studio examples inline. Keep their labels and IDs. Wait for the user to select a style or request another comparison. Read `themes_production_guide` with no arguments to start. For a specific task pass `topic`, for example `{"topic":"captions"}`. Use `analysis` to select an inspection, `joins` to check an edit, `fields` for procedural motion and `hyperframes` for editable HTML scenes. The editor accepts ordered gallery references directly. Directed shots and video edits need no theme. Record a picker decision with `themes_select_motion_style` on the same thread. Only pass the user’s chosen label or explicit delegation. A decision is agent-reported and never authorizes spending or publishing.
 
 Version 0.7.0 adds native studio voice parity: built-in and private saved or
