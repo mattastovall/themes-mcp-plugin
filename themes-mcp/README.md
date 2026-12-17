@@ -6,7 +6,7 @@ Use **Themes skills** to browse the bundled guides and your account workflows. A
 
 Use **Extract skill** or ask “Turn the last task into a Themes skill”. The host reviews the visible conversation. An optional Themes thread ID lets the tool inspect your recent request summaries from that thread. Review the steps, corrections and checks, then approve the draft to save it. Only the reviewed document is stored. A connection with personal Theme management access is required for private workflows. A shared organization connection can still read the bundled guides.
 
-Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` through MCP prompts. Hosts decide how to display and refresh these entries. With local-only menus use the two bundled skills or ask in chat. Account workflows require no local file installation. To deploy, apply `20261217210000_themes_account_skills.sql` before activating this server version.
+Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` through MCP prompts. Hosts decide how to display and refresh these entries. For Codex, ask “Enable native Themes skill sync” to install name-only shortcuts. The installed plugin runs `node skills/themes-skills/scripts/sync-codex.mjs --enable` from its root. The shortcut reads the connected account at invocation. Refresh after changes on another device by asking “Show my Themes skills”. The plugin refreshes on browse and save through its skills, without a background service. Remove `~/.agents/.themes-skill-sync` to stop future refreshes. Account workflows require no local file installation. To deploy, apply `20261217210000_themes_account_skills.sql` before activating this server version.
 
 ## Bundled skill directory
 
