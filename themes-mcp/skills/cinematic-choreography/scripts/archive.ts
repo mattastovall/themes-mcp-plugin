@@ -1,3 +1,4 @@
+import { gzipSync } from 'node:zlib';
 // Run with Bun inside a checkout containing the AdCut document runtime.
 import { createHash, randomUUID } from 'node:crypto';
 import { readFile, writeFile, rename } from 'node:fs/promises';
@@ -105,8 +106,44 @@ if(history!==null || manifest.pictureHistory){
   manifest.pictureHistoryHead=status.head;
   manifest.deliveryReady=status.deliveryReady&&status.exportSha256===manifest.exportSha256;
 }else manifest.deliveryReady=false;
+const motionFiles = {};
+function storeParts(prefix: string, bytes: Buffer) {
+  // Each project file must be UTF-8 text under 1 MiB.
+  const encoded = gzipSync(bytes).toString('base64');
+  const parts: string[] = [];
+  for (let offset = 0; offset < encoded.length; offset += 786432) {
+    const id = prefix + '-' + parts.length;
+    const part = Buffer.from(encoded.slice(offset, offset + 786432));
+    parts.push(id);
+    Object.assign(motionFiles, {[id]: {id, name: id + '.gz.b64.txt', mime: 'text/plain',
+      sizeBytes: part.length, sha256: store(part, 'text/plain')}});
+  }
+  return parts;
+}
+for (const [i, entry] of entries.entries()) {
+  const m = entry.motion;
+  if (!m) continue;
+  const bytes = await readFile(join(dir, String(i).padStart(3, '0'), 'motion.json'));
+  const capture = JSON.parse(bytes.toString());
+  if (createHash('sha256').update(bytes).digest('hex') !== m.motionSha256 ||
+      m.plateSha256 !== entry.sha256 || m.shot !== entry.shot.id || m.frames !== entry.shot.frames ||
+      m.width !== width || m.height !== height || m.fps !== film.fps ||
+      capture.format !== 'engine-motion/v1' || capture.frames.length !== m.frames ||
+      ['engine','plateSha256','shot','width','height','fps'].some(k => capture[k] !== m[k]))
+    throw Error('Stale motion capture for ' + entry.shot.id);
+  entry.motionParts = storeParts('motion-' + i, bytes);
+  for (const [slot, actor] of entry.shot.actors.entries()) {
+    if (!actor.rig || entry.shot.route!=='staged') continue;
+    const rig = await readFile(join(dir,String(i).padStart(3,'0'),'rig-'+slot+'.glb'));
+    if (createHash('sha256').update(rig).digest('hex') !== entry.rigs?.[slot])
+      throw Error('Missing or changed rig for '+actor.id);
+    entry.rigParts ??= {};
+    entry.rigParts[slot] = storeParts('rig-'+i+'-'+slot,rig);
+  }
+}
 const plan = Buffer.from(JSON.stringify(manifest));
 document.projectFiles = {
+  ...motionFiles,
   plan: {
     id: 'plan',
     name: 'Choreography.json',

@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
+from engine_motion import capture
 from camera_path import camera_keys
 import bpy
 from mathutils import Vector
@@ -249,10 +250,37 @@ for index, shot in enumerate(film['shots']):
     if 'hills' in environment:
         for i in range(-5, 6):
             shape(None, 'Hill', (i*4, 10+abs(i), -.4), (5, 5, 2.3+math.sin(i*4)), environment['hills'])
-    for actor in shot['actors']:
-        build(actor)
+    for slot,actor in enumerate(shot['actors']):
+        if not actor.get('rig'):
+            build(actor)
+            continue
+        existing=set(scene.objects)
+        bpy.ops.import_scene.gltf(filepath=str(output/f'rig-{slot}.glb'))
+        armature,=[o for o in scene.objects if o not in existing and o.type=='ARMATURE']
+        armature.name=actor['id']
+        if armature.name!=actor['id'] or not armature.animation_data:
+            raise ValueError('Require a unique actor name and animated skeleton')
+        action=armature.animation_data.action
+        start,end=action.frame_range
+        if abs(end-start-shot['frames']+1)>.01:
+            raise ValueError('Rig duration differs from film')
+        actions={action}
+        for mesh in set(scene.objects)-existing:
+            if mesh.type!='MESH' or not mesh.data.shape_keys:continue
+            animation=mesh.data.shape_keys.animation_data
+            if animation and animation.action:actions.add(animation.action)
+        for layer in [layer for act in actions for layer in act.layers]:
+            for strip in layer.strips:
+                for bag in strip.channelbags:
+                    for curve in bag.fcurves:
+                        for keyframe in curve.keyframe_points:
+                            keyframe.co.x+=1-start
+                            keyframe.interpolation='LINEAR'
+                        curve.update()
+        scene.frame_end=shot['frames']
     for cue in shot['cues']:
         scene.timeline_markers.new(cue['action'], frame=cue['frame']+1)
     scene.frame_set(1)
+    capture(scene, shot['id'], folder/'capture.json')
     bpy.ops.wm.save_as_mainfile(filepath=str(folder/'source.blend'))
     bpy.ops.render.render(animation=True)

@@ -41,6 +41,14 @@ for frame in range(scene.frame_start, scene.frame_end+1):
     camera = scene.camera
     bones = []
     for obj in scene.objects:
+        if obj.type=='ARMATURE':
+            for bone in obj.pose.bones:
+                if not bone.parent or bone.name.startswith(('index_', 'middle_', 'pinky_', 'ring_', 'thumb_')):
+                    continue
+                points=[world_to_camera_view(scene,camera,obj.matrix_world @ node.head) for node in (bone.parent,bone)]
+                if all(p.z>0 for p in points):
+                    bones.append([[p.x,1-p.y] for p in points])
+            continue
         if not obj.parent or obj.name.split('.')[0] not in ('Waist','Head','Shoulder','Hip','Hand','Shoe'):
             continue
         points = [world_to_camera_view(scene,camera,node.matrix_world.translation) for node in (obj.parent,obj)]

@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import wave
 from array import array
+from engine_motion import check_video, seal, validate
 
 
 def digest(path):
@@ -59,22 +60,51 @@ def render_shot(index, shot):
         if 'model' in actor:
             checked(actor['model'])
     media = checked(shot['media']) if 'media' in shot else None
-    recipe = [{k:v for k,v in shot.items() if k != 'renderedSha256'}, film.get('environment'), fps, width, height, args.look, digest(stage), digest(stage.with_name('camera_path.py'))]
+    recipe = [{k:v for k,v in shot.items() if k != 'renderedSha256'}, film.get('environment'), fps, width, height, args.look, digest(stage), digest(stage.with_name('camera_path.py')), digest(stage.with_name('engine_motion.py'))]
+    rigs = []
+    if not media:
+        for slot,actor in enumerate(shot['actors']):
+            if not actor.get('rig'):
+                continue
+            if actor['rig'] not in ('adult-a','adult-b') or actor['kind']!='performer':
+                raise ValueError('Unsupported performer rig')
+            rigs.append(slot)
+            recipe.append(digest(stage.parent.parent/'assets'/(actor['rig']+'.glb')))
+        if rigs:
+            recipe.extend([digest(stage.with_name(n)) for n in ('bake-rig.mjs','humanoid.mjs','gnm_face.py')])
+            recipe.append(digest(stage.parent.parent/'assets'/'rigs.json'))
+    external = args.motion_root / f'{index:03}' / 'motion.json' if args.motion_root else None
+    if external and external.exists():
+        data=json.loads(external.read_text())
+        validate(data)
+        if not media or shot['route']=='generated' or data.get('plateSha256')!=shot['media']['sha256']:
+            raise ValueError('Require motion bound to the original engine media')
+        check_video(media,data)
+        recipe.append(digest(external))
+    else:
+        external=None
     fingerprint = hashlib.sha256(json.dumps(recipe, sort_keys=True).encode()).hexdigest()
     folder = root / f'{index:03}'
     clip = folder / 'clip.mp4'
     receipt = folder / 'receipt.json'
     if receipt.exists() and clip.exists():
         saved = json.loads(receipt.read_text())
-        if (saved['fingerprint'] == fingerprint and saved['sha256'] == digest(clip)
-                and (media or (folder/'source.blend').exists())):
+        if (all((folder/f'rig-{slot}.glb').exists() and
+                digest(folder/f'rig-{slot}.glb')==saved.get('rigs',{}).get(str(slot)) for slot in rigs)
+                and saved['fingerprint'] == fingerprint and saved['sha256'] == digest(clip)
+                and ((media and not external) or ((external or (folder/'source.blend').exists()) and (folder/'motion.json').exists()
+                    and saved.get('motion',{}).get('motionSha256')==digest(folder/'motion.json')))):
             return clip
     folder.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=root) as temp:
         work = Path(temp)
-        if media:
+        if external:
+            inputs = ['-i', media, '-fps_mode', 'passthrough']
+        elif media:
             inputs = ['-i', media, '-vf', f'fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease,pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1']
         else:
+            for slot in rigs:
+                run('node',stage.with_name('bake-rig.mjs'),source,index,slot,work/f'rig-{slot}.glb')
             run(args.blender, '-b', '-t', 6, '--factory-startup', '--disable-autoexec', '--python-exit-code', 1,
                 '--python', stage, '--', source, work, args.look, width, shot['id'])
             frames = work / f'{index:03}'
@@ -82,10 +112,26 @@ def render_shot(index, shot):
         ffmpeg(*inputs, '-an', '-frames:v', shot['frames'], '-c:v', 'libx264', '-pix_fmt', 'yuv420p',
                '-crf', 16, '-movflags', '+faststart', work/'clip.mp4')
         verify_video(work/'clip.mp4', shot['frames'])
-        if not media:
-            (frames/'source.blend').replace(folder/'source.blend')
+        saved=dict(fingerprint=fingerprint, sha256=digest(work/'clip.mp4'))
+        if not media or external:
+            if not external:
+                data=json.loads((frames/'capture.json').read_text())
+            if (data['shot'],data['width'],data['height'],data['fps'],len(data['frames']))!=(shot['id'],width,height,fps,shot['frames']):
+                raise ValueError('Capture and plate disagree')
+            if external:
+                data['sourcePlateSha256']=data.pop('plateSha256')
+            check_video(work/'clip.mp4',data)
+            saved['motion']=seal(data,work/'clip.mp4',work/'motion.json')
+            (work/'motion.json').replace(folder/'motion.json')
+            if not external:(frames/'source.blend').replace(folder/'source.blend')
+        if rigs:
+            saved['rigs']={}
+            for slot in rigs:
+                glb=work/f'rig-{slot}.glb'
+                saved['rigs'][str(slot)]=digest(glb)
+                glb.replace(folder/glb.name)
         (work/'clip.mp4').replace(clip)
-        (work/'receipt.json').write_text(json.dumps(dict(fingerprint=fingerprint, sha256=digest(clip))))
+        (work/'receipt.json').write_text(json.dumps(saved))
         (work/'receipt.json').replace(receipt)
     return clip
 
@@ -113,6 +159,7 @@ const v=b.parentElement.querySelector("video");v.pause();v.currentTime=Number(b.
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument('film', type=Path)
 parser.add_argument('output', type=Path)
+parser.add_argument('--motion-root',type=Path,help='Optional NNN/motion.json bound to imported engine media')
 parser.add_argument('--blender', default='blender')
 parser.add_argument('--look', choices=['studio', 'natural', 'ink'], required=True)
 parser.add_argument('--width', type=int, default=360)
@@ -146,6 +193,12 @@ for index, shot in enumerate(film['shots']):
                 raise ValueError('Staged render changed. Advance the revision and remove the stale renderedSha256.')
             shot['renderedSha256'] = rendered
         entries.append(dict(shot=shot, startFrame=start, clip=str(clip.relative_to(root)), sha256=digest(clip)))
+        saved=json.loads((clip.parent/'receipt.json').read_text())
+        if saved.get('rigs'):
+            entries[-1]['rigs']=saved['rigs']
+        motion=saved.get('motion')
+        if motion:
+            entries[-1]['motion']=motion
         marks.extend(start+cue['frame'] for cue in shot['cues'])
     start += shot['frames']
 manifest = dict(film=film, treatment=args.look, entries=entries, sourceSha256=digest(source))
