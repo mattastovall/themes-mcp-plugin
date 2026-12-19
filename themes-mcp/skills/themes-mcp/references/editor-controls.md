@@ -1,6 +1,10 @@
 # Let the user adjust the cut
 
-Offer the live preview as soon as someone asks for hands-on control or revisits an adjustable detail. For “the title is still too big”, show size and placement over the title. For “the three moves need tighter easing”, give each beat its own group with timing, easing and travel. Skip unrelated controls. Keep ordinary one-off edits direct.
+For keyed motion, read `themes_editor_context` then `themes_inspect_motion`. Call `themes_present_motion` with the appropriate returned presentation before another render. Use quick timing for a stagger, inline easing for one movement, or a scene for multiple beats. Carry the exact IDs and revision and add only requested suggestions. Keep timing unchanged on curve-only adjustments. Use one panel per decision. After manual changes, read `themes_get_motion_selection` and check the saved revision. The host may keep the player inline when expansion is unavailable.
+
+For external source timed in code, keep the source local. When a Themes checkout is available, `bun scripts/story-cut/portable-motion.ts source.json preview.html` accepts simple 2D AdCut document JSON and returns a standalone approximation with downloadable settings. Translate the selected key values back into the source renderer and verify the actual render before promising a match.
+
+For exposed rig inputs, offer the live preview as soon as someone asks for hands-on control or revisits an adjustable detail. For “the title is still too big”, show size and placement over the title. For “the three moves need tighter easing”, give each beat its own group with timing, easing and travel. Skip unrelated controls. Keep ordinary one-off edits direct.
 
 1. Read `themes_get_story_cut` for the current cut and revision. Check `rigControls` for the actual input IDs, names, ranges and times. Reuse existing bindings.
 2. Call `themes_present_controls` with the current `cutId`, `expectedRevision`, one `rigId` and `groups`. Each group has a short `label`, one to six `controlIds` and an optional `previewSeconds` in the rig's time range. Cue a frame where the change is visible. For example, pass `[{"label":"Title","controlIds":["size","y"],"previewSeconds":1.2}]` if those inputs exist. Use up to six groups.
