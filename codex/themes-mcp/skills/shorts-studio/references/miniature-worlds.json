@@ -1,0 +1,14 @@
+{
+  "look": "diorama",
+  "name": "Miniature Worlds",
+  "scope": "Use these defaults for a complete handcrafted miniature film, including its first review cut. Follow explicit overrides and preserve approved material. Keep standalone shots, concepts and targeted edits within their requested scope.",
+  "story": "Build the script around the source material. Make an abstract obstacle tangible, escalate it through specific actions, then land a clear reveal and a brief reaction. Time the edit against the actual narration and its pauses.",
+  "picture": "Build a distinct dimensional set for each story. Show corrugated cardboard edges, folded paper, painted wood, imperfect seams, practical light and contact shadows at macro scale. Track a recognizable moving subject through the set. Use clean text-free shots with depth, parallax and physical interaction. Reserve clear space for captions.",
+  "edit": "Assemble the film in AdCut and retain an editable timeline. Keep shots, narration, music, effects, word captions and the end card separately editable. Preserve source references and revision history.",
+  "music": "Search Artlist for music that supports the narration and reveal. Audition against the cut, use a track cleared for the project, retain its license reference, duck under speech and time the ending to the final beat.",
+  "effects": "Use Soundly for location ambience, tactile foley, movement, impacts and story-specific accents. Sync cues to visible events and leave room for silence and speech.",
+  "captions": "Subtitle the actual voiceover one word at a time. Use compact heavy uppercase type, white with yellow reserved for important words, a thick dark outline and solid fill painted over the stroke. Give each word a slight scale bounce around a fixed anchor. Start around 9% of frame width for font size, shrink long words to fit and keep the entire animated outline inside the delivery format's safe area.",
+  "ending": "For a branded close use the project's approved logo and call to action on a clean fully opaque end card. Clear captions on its first frame. Show the URL or call to action once.",
+  "review": "Watch the full export at speed with audio. Inspect every caption across its cue and both sides of every cut for clipping, drift, word timing, occlusion and end-card overlap. Verify speech clarity and the final mix. Deliver the review film and editable AdCut project. Report any gaps. Respect access, licensing, spending and publication limits.",
+  "timing": "Check the subject's whole path. Move caption placement only between words at scene transitions, never mid-word. Align word endings at shot boundaries to the cut frame, end exclusive. Adjust picture timing when needed to preserve speech. Never carry a caption across a cut."
+}

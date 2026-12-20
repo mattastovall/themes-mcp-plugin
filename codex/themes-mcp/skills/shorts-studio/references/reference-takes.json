@@ -1,0 +1,178 @@
+{
+  "anime": {
+    "endpoint": "alibaba/wan-3.0-prime/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Hand drawn theatrical anime, intricate cel shading, wet station at dusk. 0-2s Image 1 track beside the young woman sprinting right reaching for the last train, bag bouncing and red scarf trailing. 2-4.1s Image 2 doors snap together just before her hand arrives. She brakes, her reflection stops on the glass and the scarf swings forward. A golden streak glides across the glass. 4.1-6.4s Image 3 cut on that streak into her brown eye. Blink then look up, breath catches. 6.4-9s Image 4 reverse wide, train clears the frame revealing dozens of shooting stars streaking over the lake, reflected light ripples and her scarf slowly settles. Hold the wonder.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 9,
+      "resolution": "720p",
+      "audio": false,
+      "enable_prompt_expansion": false,
+      "seed": 1207006149
+    },
+    "adapters": [],
+    "review": "Wan 3 Prime is the narration reference. Keep her on the platform after the doors close. Use the restaged H3 Max alternative for drafts, then check the reflection and sky cue."
+  },
+  "plasticine": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Tactile miniature clay stop motion, fingerprints and stepped poses on twos. 0-3.1s tiny turquoise mail snail sets off from red postbox with purple shell rocking. 3.1-5.8s close sealed invitation bounces under strap. 5.8-9.1s snail ducks, squashes soft shell and squeezes under green gate then springs back. 9.1-13s pink snail accepts letter at warm cottage, a steaming soup bowl slides into view.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 13,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The shell compresses beneath the gate. The handoff is largely hidden by the cut."
+  },
+  "product": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Premium macro perfume photography. 0-2.3s turn wet cobalt cylindrical bottle on black slate, beads slide as gold cap rises. 2.3-4s cut tight to gold pump physically depressing. 4-6.75s nozzle fires cone of golden mist rightward, ride droplets through sunlight. 6.75-10s match flare to sunset on moving sea around the same intact capped bottle. Preserve glass silhouette.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The cap lift and mist preserve the blue glass. Verify pump travel for product accuracy."
+  },
+  "comic": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Black ink and cyan halftone noir comic with scarlet accents. 0-2.3s black cat crouches and twitches tail. 2.3-4.8s brass key swings on red string. 4.8-7s spring across moonlit alley, legs extend then tuck, snap string with teeth. 7-10s land with key dangling in mouth. A sardine slides into foreground as payment.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The leap reads against the moon and the key swings after landing. Check the instant of capture."
+  },
+  "doc": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Midnight gouache natural history. 0-2.5s drift among independently pulsing meadow lights. 2.5-4.7s macro firefly lands, grips a leaf, wing cases fold and the leaf springs back. 4.7-7s abdomen lights gold illuminating veins then goes dark. Wait. 7-10s one distant flash answers across the river and shimmers in broken ripples.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The abdomen casts light onto the leaf. The reply reads as another light over the water."
+  },
+  "realism": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Wet photographic coastal rescue. 0-2.3s fog rolls through pier, water churns under boards. 2.3-4.4s slack orange rope whips taut around a piling shedding drops. 4.4-6.6s orange life ring pops up through a wave, spins toward us on the pull, spray fills lens. 6.6-10s cut to orange towel. A soaked puppy noses out and sneezes, ears flop.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The rope tension cuts into a wave and the puppy blinks in the towel. The rescue is implied."
+  },
+  "oil": {
+    "endpoint": "alibaba/wan-3.0-prime/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Thick palette knife oil on canvas. 0-2.6s wilt sunflowers in waves, stems buckle. 2.6-5.1s dive into ochre cracks branching across earth in jagged strokes. 5.1-7.7s first heavy rain bends one bloom, blue paint splatters, petals uncurl. 7.7-11s yellow spreads in distinct impasto strokes as heads lift and face sunlight. Keep raised paint ridges visible. Paint every flower with thick irregular strokes, never use the geometric flat flowers from Video 1.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 11,
+      "resolution": "720p",
+      "audio": false,
+      "enable_prompt_expansion": false,
+      "seed": 1773749214
+    },
+    "adapters": [],
+    "review": "Wan retains the raised impasto in the rain. H3 introduced flat graphic blooms."
+  },
+  "surreal": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Photographic visual pun in four precise graphic match cuts, same round center each time. 0-1.8s clouds part around full moon. 1.8-3.6s cut to wobbling yolk as white sizzles and bubbles. 3.6-5.5s cut to billowing yellow balloon, ropes strain, basket swings as it lifts. 5.5-8s match to sun sinking behind waving wheat.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 8,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The round match cuts hold through the egg. The last transition dissolves into the sun."
+  },
+  "macro": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. High speed macro food photography on deep teal. 0-2.3s water rolls over lemon rind. 2.3-4.4s lemon splits in two, cut face turns toward lens. 4.4-7.1s race inside a wedge where translucent juice sacs compress and burst sequentially. 7.1-10s follow a single suspended drop down into the glass, crown splash collapses, ice rocks.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The lemon opens and juice impacts the glass. Treat the interior as an illustration."
+  },
+  "archive": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Sepia historical reconstruction on grainy film. 0-2.8s surf hammers lighthouse scaffold. 2.8-5.4s chain strains and stone swings into place, dust kicks up. 5.4-8.4s match arc to turning concentric Fresnel glass as lamp ignites. 8.4-12s beam sweeps through driving rain over breaking surf.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 12,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The hoist, lens and sweeping beam read in sequence. Label as reconstruction."
+  },
+  "dream": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Photoreal seamless impossible journey. 0-2.2s blue ornate bedroom door swings open casting moving light across bed. 2.2-4.2s cross sill onto windblown dunes. 4.2-6.6s climb rising sand steps through moving clouds with real footfall cadence. 6.6-9s blue door in sky opens back onto the identical bed, curtains billow.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 9,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "The doorway opens and sand rises into steps. The last view stops outside the door."
+  },
+  "model": {
+    "endpoint": "alibaba/wan-3.0-prime/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Tilt shift handmade miniature railway, brass and real wood. 0-2.5s approaching steam engine brakes hard, wheels stop at edge. 2.5-4.2s look down over broken trestle, splinters fall into canyon. 4.2-7.75s one yellow pencil snaps into two equal lengths, halves rotate and drop parallel across gap as rails. 7.75-10s train rolls across, wheels contact both rails, rods cycle, steam trails. Show the wood BREAK clearly before laying the rails. Use two short broken pieces of one pencil, only one eraser and one sharpened tip.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 10,
+      "resolution": "720p",
+      "audio": false,
+      "enable_prompt_expansion": false,
+      "seed": 1516714422
+    },
+    "adapters": [],
+    "review": "Wan shows the pencil separating and the wheels crossing. Verify the cut ends and wheel contact before reuse."
+  },
+  "book": {
+    "endpoint": "alibaba/wan-3.0-prime/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Colored pencil on fibrous storybook paper. 0-2.5s hedgehog in knitted red scarf peers at moon in pond and drops pebble. 2.5-4.8s splash fractures reflection into widening gold rings. 4.8-7.4s close worried blink, ears sink and paws clasp. 7.4-11s ripples fade back to one round moon, hedgehog sighs and smiles. Maintain textured reflections on detailed water throughout. Do not reproduce the flat diagram in Video 1.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 11,
+      "resolution": "720p",
+      "audio": false,
+      "enable_prompt_expansion": false,
+      "seed": 1574856743
+    },
+    "adapters": [],
+    "review": "Wan keeps the colored pencil texture through the ripple and the worried blink. H3 copied the diagram from the guide."
+  },
+  "collage": {
+    "endpoint": "minimax/h3/reference-to-video",
+    "prompt": "Animate a finished vertical short. Images 1 through 4 are the four successive shots. Match their exact designs, palette, material texture and lighting throughout. Use Video 1 ONLY for timing, blocking and cut points. Never copy the simplified guide rendering. Extend artwork vertically, no borders, captions or text. Animate the subjects physically through anticipation, contact and follow-through. No slideshow, still pans or morph dissolves. Hand torn paper stop motion with hard cast shadows. 0-2.5s archival rocket assembles on launchpad from sliding scraps. 2.5-5.1s wooden match strikes red paper, flame curls. 5.1-7.7s match flame to exhaust, paper rocket thrusts through cutout stars trailing torn white smoke. 7.7-11s navy paper tears apart to reveal same toy rocket sitting on father’s desk, scraps flutter down.",
+    "settings": {
+      "aspect_ratio": "9:16",
+      "duration": 11,
+      "resolution": "768P",
+      "prompt_expansion_mode": "disabled"
+    },
+    "adapters": [],
+    "review": "Launch smoke connects the match to the rocket. The desk reveal retains the torn paper."
+  }
+}

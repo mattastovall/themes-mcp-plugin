@@ -1,0 +1,15 @@
+{
+  "default": "For scripts, stories and sequences, decide what the audience expects, what changes and what lands. Apply the relevant storytelling guidance before drafting or boarding. Preserve approved choices and narrow edits. Return only the requested form. Writing or planning alone authorizes no generation.",
+  "compelling-scripts": {
+    "write": "Work backward from the final image or answer. Open on a concrete want, risk or contradiction a stranger can grasp. Plant a clue, invite a prediction and let a choice or evidence overturn it. Make each consequence drive the next beat. Close the main question. Give dialogue subtext, cut filler and time spoken lines for breath. Never invent proof.",
+    "shorts": "Combine action, concise optional text and speech that add different information. Try up to seven spoken words for familiar hooks and more context for unfamiliar mechanisms. Let each partial payoff raise a harder question. Deliver the value before one relevant CTA if requested."
+  },
+  "visual-pacing": {
+    "board": "Use contiguous beat IDs and time ranges. For each shot specify one discovery, framing, contrast, eye position in and out, action, camera, cut anchor and sound. Block anticipation, passing pose, contact and follow-through. Shape weight with duration and acceleration with spacing.",
+    "joins": "Carry direction and apparent speed, accelerate, redirect at the eye position, brake inside the next shot or earn a sudden stop. Vary scale and duration. Let reactions breathe. Pilot the hardest pair when authorized. Check muted playback, both sides of cuts, motion strips and phone-size silhouettes."
+  },
+  "audiovisual-emotion": {
+    "arc": "Name opening feeling, contrast, sound alignment or counterpoint and lingering feeling. On the same beat clock mark tension 1–10, expectation, delay, outcome, reaction and time to understand. Alternate pressure and relief. Pair framing changes with voice, music, effects or deliberate quiet.",
+    "sync": "Name cue offsets from visible events. Lead with a sound for anticipation, sync contact, trail a sound for reaction. Protect key words. Check the actual export muted, audio alone and together at normal speed. Repair the smallest failing cue and recheck its neighbors. Distinguish plans from observed playback."
+  }
+}

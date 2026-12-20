@@ -8,7 +8,7 @@
       "name": "themes-mcp",
       "source": {
         "source": "local",
-        "path": "./themes-mcp"
+        "path": "./codex/themes-mcp"
       },
       "policy": {
         "installation": "AVAILABLE",

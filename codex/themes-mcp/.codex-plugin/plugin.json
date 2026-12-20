@@ -1,0 +1,42 @@
+{
+  "name": "themes-mcp",
+  "version": "0.27.1",
+  "description": "Tune any project with inline controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
+  "author": {
+    "name": "Themes",
+    "url": "https://www.themegen.ai"
+  },
+  "homepage": "https://mcp.themegen.ai",
+  "keywords": [
+    "themes",
+    "image-generation",
+    "video-generation",
+    "mcp",
+    "creative-workflows"
+  ],
+  "skills": "./skills/",
+  "commands": "./commands/",
+  "mcpServers": "./.mcp.json",
+  "interface": {
+    "displayName": "Themes",
+    "shortDescription": "Create and edit videos",
+    "longDescription": "Create images and videos, edit timelines, compare cuts and review exports. Inspect footage, review bulk replacements and save edits in your Themes workspace.",
+    "developerName": "Themes",
+    "category": "Creativity",
+    "capabilities": [
+      "Interactive",
+      "Read",
+      "Write"
+    ],
+    "websiteURL": "https://www.themegen.ai",
+    "defaultPrompt": [
+      "Show me motion styles for my video, then build the chosen direction in the Themes editor",
+      "Inspect these references and create a coherent image batch",
+      "Import this edit into a new After Effects composition"
+    ],
+    "brandColor": "#FF7E1D",
+    "screenshots": [],
+    "logo": "./assets/themes-icon.png",
+    "composerIcon": "./assets/themes-icon.svg"
+  }
+}

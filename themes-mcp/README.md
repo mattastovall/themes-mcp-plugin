@@ -86,7 +86,7 @@ in `~/.cursor/mcp.json`.
 | File | Consumer |
 | --- | --- |
 | `plugin.json` + `mcp.json` | Portable Agent Plugins package (OpenAI). OpenAI presentation metadata lives under `extensions.com.openai.interface`; `mcp.json` requires `type: "streamable-http"`. |
-| `.codex-plugin/plugin.json` + `.mcp.json` | Codex compatibility fallback. Ignored by hosts that read the root `extensions.com.openai` block. |
+| `.codex-plugin/plugin.json` + `.mcp.json` | The published Codex marketplace uses this pair in `codex/themes-mcp/`. A root `plugin.json` would take precedence and limit tool discovery in Codex 0.179. |
 | `.claude-plugin/plugin.json` + `.mcp.json` | Claude Code. |
 | `.cursor-plugin/plugin.json` + `mcp.cursor.json` | Cursor. |
 | `opencode.json` | OpenCode v2 uses `mcp.servers.themes`. Use `opencode-v1.json` only on v1. |
@@ -146,7 +146,10 @@ claude plugin install themes-mcp@themes-web
 Codex:
 
 ```sh
-codex plugin marketplace add ./plugins
+# From themes-web, build the same Codex package as the public marketplace.
+marketplace=$(mktemp -d)
+node scripts/package-themes-codex-marketplace.mjs "$marketplace"
+codex plugin marketplace add "$marketplace"
 codex plugin add themes-mcp --marketplace themes-web
 ```
 
