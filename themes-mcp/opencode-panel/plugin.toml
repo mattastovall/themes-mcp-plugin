@@ -1,0 +1,7 @@
+id = "themes-panel"
+name = "Themes"
+version = "0.2.0"
+contract = "1.15"
+description = "Open the latest Themes thread from this session in a side panel."
+entry = "init.js"
+capabilities = ["embeds"]

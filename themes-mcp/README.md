@@ -176,12 +176,12 @@ Run `opencode mcp list`. If authentication is needed, run
 
 ### OpenCode Desktop panel
 
-With OpenCode Desktop 2.4.4, copy the bundled `opencode-panel` directory to
+For OpenCode Desktop 2.6, copy the bundled `opencode-panel` directory to
 `~/.config/opencode/plugins/themes-panel/` (create the parent directory if needed).
+For the older 2.4.4 desktop runtime, copy `package.legacy.json` over `package.json` in the installed folder. Reload plugins or restart Desktop.
 In a chat, select **+ → Themes** in the session panel or run `/themes`.
-The panel opens the most recent Themes thread identified in the chat’s loaded
-Themes tool results or linked in an assistant reply. If none is identified, it opens the Themes generation workspace.
-Sign in to Themes in the panel if prompted. The desktop Browser extension must be enabled.
+The panel opens the most recent Themes thread identified in a completed tool result or an assistant link. Desktop 2.6 checks the 40 most recent session messages. If none is identified, it opens the Themes generation workspace.
+Sign in to Themes in the panel if prompted. Desktop 2.6 requires the embedded web view permission. Desktop 2.4.4 requires its Browser extension.
 
 ## Branding and schema support (0.1.4)
 
