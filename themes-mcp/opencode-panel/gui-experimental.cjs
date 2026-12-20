@@ -34,8 +34,11 @@ function latestThread(messages) {
         (call) => /(?:^|[._:/-])themes_/.test(call.tool),
       );
       if (!themesTool && !wrappedThemesTool) continue;
-      if (validThreadId(part.state.input.threadId)) return part.state.input.threadId;
-      for (const item of part.state.content) {
+      const input = part.state.input;
+      const args = /(?:^|[._:/-])themes_(?:access_tool|execute)$/.test(part.name)
+        ? input?.arguments : input;
+      if (validThreadId(args?.threadId)) return args.threadId;
+      for (const item of part.state.content ?? []) {
         if (item.type !== "text") continue;
         const linked = linkedThread(item.text);
         if (linked) return linked;

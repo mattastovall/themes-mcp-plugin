@@ -31,7 +31,9 @@ For installed skills or a saved workflow, open [Themes skills](../themes-skills/
 
 ## Processing and workspace tools
 
-If the client only lists a few tools, use `themes_access_catalog` for discovery and `themes_access_tool` for execution with the same arguments and version checks.
+**Short tool lists.** Prefer the native tool on this connection. If hidden, call `themes_access_catalog` with a query, follow `nextOffset` as needed, then pass the exact name as `tool` to get its schema. Call `themes_access_tool` with that exact name, the returned `version` and validated `arguments`. For example, to list one thread, inspect `{"tool":"themes_library"}`, then send `{"tool":"themes_library","version":"<returned version>","arguments":{"action":"threads","limit":1}}`. Preserve the same consent, cost limits and idempotency key. Never retry an uncertain write just to display its UI.
+
+**Display fallback.** Check for a rendered panel before saying it opened. If a host only returns text or structured content, show the returned preview or workspace links, preserve item labels and IDs, and wait for any required choice. Use only returned URLs. If a required picker is missing, rediscover its exact tool and use its supported previews. If neither works, report the limitation and stop before generation.
 
 For upscaling, restoration and frame interpolation, inspect `themes_processing_catalog`. The generic generation allowlist does not determine processing availability. Use `themes_upscale_media` with a provider ID and its settings. For SeedVR2 stills the shortcut `model=seedvr2` accepts fractional scaleFactor, upscaleMode, targetResolution, noiseScale, outputFormat and seed. Only the active sizing mode applies. Use an owned generation handle or an uploaded `{referenceId}`. For multiple inputs quote `themes_process_batch`, check the aggregate against the approved budget, execute the same ordered items with the returned quotes and a stable key, then use `themes_wait_for_jobs` and export ordered generation handles. Never resubmit an uncertain job with a new key.
 

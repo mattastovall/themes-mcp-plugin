@@ -1,5 +1,21 @@
 # Themes MCP plugin
 
+## Verify a client without generating media
+
+1. Check for one production Themes connection and nine bundled skills where
+   plugin skills are supported. For direct MCP clients, add the skills directory
+   separately if the host supports it. Authorize the account in each client.
+2. Ask the agent to list one owned thread with `themes_library` using
+   `{"action":"threads","limit":1}`. An empty list is a valid result. On short
+   lists use `themes_access_catalog` with `{"tool":"themes_library"}`, then
+   `themes_access_tool` with the returned version, tool name and arguments.
+3. In a host with MCP Apps, open `themes_open_workspace` directly, select an
+   existing thread and check that its gallery loads. Check playback on an
+   existing clip and return to All threads. For a text client check the
+   returned thread labels and links instead. Do not start a generation.
+4. Repeat in a fresh session and check the workspace listing, member access
+   and sign-in independently on each desktop, web and mobile surface.
+
 ## Private skills in 0.24.0
 
 Use **Themes skills** to browse the bundled guides and your account workflows. Ask “Show my Themes skills” or select `themes-skills`. Open a named skill to see its complete SKILL.md. Visual Theme attachments remain discoverable through `themes_search_themes` with `skillOnly` enabled.
@@ -73,7 +89,7 @@ in `~/.cursor/mcp.json`.
 | `.codex-plugin/plugin.json` + `.mcp.json` | Codex compatibility fallback. Ignored by hosts that read the root `extensions.com.openai` block. |
 | `.claude-plugin/plugin.json` + `.mcp.json` | Claude Code. |
 | `.cursor-plugin/plugin.json` + `mcp.cursor.json` | Cursor. |
-| `opencode.json` | OpenCode (copy the `mcp.themes` entry into your config). |
+| `opencode.json` | OpenCode v2 uses `mcp.servers.themes`. Use `opencode-v1.json` only on v1. |
 
 Keep `name`, `version`, and the endpoint identical across manifests;
 `scripts/__tests__/themes-mcp-cursor-plugin.test.mjs` enforces this.
@@ -98,71 +114,17 @@ development environment has a different trusted HTTPS audience.
 
 ### ChatGPT web and mobile package
 
-The direct-MCP marketplace package and the registered ChatGPT connection are
-separate installations. A desktop marketplace install does not prove the skill
-is installed in ChatGPT web. For a private/workspace cloud package, bundle the
-same skill and assets with a registered ChatGPT app dependency:
+The public plugin connects directly. The private workspace build binds the
+registered Themes app through `.app.json`. The source for the
+[workspace listing](https://chatgpt.com/plugins/Plugin_94604821a6688191be32adba0bf428a1)
+is the private marketplace. Its release workflow builds the cloud package
+from this directory at the same version, retaining all skills and artwork
+and excluding direct server configurations and local commands. Verify the
+imported version on the listing after sync. Preserve the existing plugin ID.
 
-```sh
-node scripts/package-themes-chatgpt-plugin.mjs \
-  --app-id asdk_app_6aa36a849d788191925da16e3c8d7e6d \
-  --name themes-mcp-cloud \
-  --version 0.2.6 \
-  --output artifacts/themes-chatgpt-cloud-plugin-0.2.6.zip
-```
-
-That app ID was verified against the connected Themes ChatGPT listing and its
-installed `.app.json` on 2026-10-07. Verify its availability in the destination
-workspace before publishing; a personal connection does not grant organization
-access. The generator adds `extensions.com.openai.apps: "./.app.json"` and the
-matching compatibility declaration. It retains the skill, references, icons,
-identity, and presentation, and excludes direct MCP configs and local commands.
-The existing desktop/portable package is unchanged.
-
-The cloud package was published and installed on ChatGPT web on 2026-10-07:
-
-- Plugin: `Plugin_94604821a6688191be32adba0bf428a1`
-- Release: `pluginrel_6ac66e8ac0cc8191b2fa0fb873aca2c1`, version `0.2.6`
-- Scope: private workspace plugin
-- [Web listing](https://chatgpt.com/plugins/Plugin_94604821a6688191be32adba0bf428a1)
-
-The new package name avoids the existing external-import `themes-mcp` identity.
-The web listing offers Try in chat, the skill opens in the browser, and the web
-composer selects Themes. The app-backed entry remains the underlying connection
-dependency; its display name is now Themes and its description matches the product.
-Update this cloud plugin by its exact plugin
-ID and freshly retrieved current release ID; do not create another copy.
-
-### Cloud branding verification
-
-Version 0.2.6 includes the existing 180 × 180 orange Themes PNG for `logo`,
-`composerIcon`, and both dark variants, with manifest and assets at the ZIP root.
-The workspace admin's Upload new version flow preserved the Themes developer
-name; the earlier Plugin Creator upload normalized it to the account owner.
-Keep using that admin upload flow for this branded cloud package.
-
-The consumer listing currently shows Themes as developer and version 0.2.6, but
-still selects an inline generic SVG instead of the packaged orange logo. This is
-not a confirmed icon repair. The stored release contains the referenced PNG,
-and the hosted MCP's existing icon URLs return HTTP 200. Refresh tools completed,
-but did not repair the connected app's icon. Connection settings expose name and
-description editors only; its admin detail page reports access unavailable.
-The remaining icon registration/rendering issue is in the ChatGPT hosting path,
-with its exact cause unconfirmed. Verify the actual rendered orange icon before
-claiming branding complete; another source-only metadata edit is insufficient.
-
-Update an eligible existing cloud plugin with the archive and its current
-release ID. Externally imported/Git-managed listings cannot be overwritten with
-Plugin Creator; use their owning release process if it supports cloud packages,
-or explicitly create a separate private/workspace cloud plugin. Do not assume
-changing files converts the existing imported listing's installation type.
-For an overlay update, remove previously uploaded direct MCP configs through the
-supported deletion mechanism; simply omitting them from a ZIP does not delete them.
-
-After publication, verify that the web listing offers installation or Try in
-chat, shows both the Themes app and the `themes-mcp` skill, and that a new web
-chat can invoke the skill and list references without generating. Verify mobile
-separately. Packaging alone does not establish either host's behavior.
+Check the workspace's app approval and a member's own connection separately.
+A Connect button means the current user still needs to authorize. Check the
+listing icon separately from the underlying app and the embedded UI.
 
 This bound archive is for private/workspace use, not public-directory submission.
 Public submission uses the original portable MCP endpoint package and the
@@ -189,8 +151,9 @@ codex plugin add themes-mcp --marketplace themes-web
 ```
 
 The Codex marketplace name is taken from `plugins/.agents/plugins/marketplace.json`.
-The Claude plugin can be loaded directly with `--plugin-dir`; a marketplace entry
-is included for repository hosting later.
+For published installs, both marketplaces use
+`https://github.com/mattastovall/themes-mcp-plugin.git`. Update an existing
+installation in place. Do not add another server pointing to the same endpoint.
 
 Authentication happens when the host first connects to the MCP server. The
 plugin intentionally does not configure a bearer header or copy image bytes
@@ -202,21 +165,14 @@ After Effects delivery approval, and asynchronous JSON/CSV/PDF exports.
 
 ## OpenCode
 
-Add the `themes` entry from `opencode.json` to `opencode.json` in your project
-or to `~/.config/opencode/opencode.json`, then authenticate:
+Check `opencode --version`. For v2 merge `mcp.servers.themes` from
+`opencode.json` into your project or user config. For v1 merge
+`mcp.themes` from `opencode-v1.json`. Keep a single Themes entry.
+For workflow guidance add the absolute path of this package's `skills`
+directory to `skills.paths`. Leave OAuth discovery enabled.
 
-```sh
-opencode mcp auth themes
-opencode mcp list
-```
-
-OpenCode discovers OAuth from the server's `401` challenge and protected-resource
-metadata, then registers itself with Dynamic Client Registration (RFC 7591)
-against the Supabase authorization server. Do not set `oauth` unless you
-pre-register a client. If the flow fails, `opencode mcp debug themes` shows
-which discovery step broke. As of 2026-09-30 production metadata advertises a
-`registration_endpoint`; a full browser sign-in and consent has not been
-verified from OpenCode itself.
+Run `opencode mcp list`. If authentication is needed, run
+`opencode mcp auth themes` and recheck the connection.
 
 ### OpenCode Desktop panel
 
