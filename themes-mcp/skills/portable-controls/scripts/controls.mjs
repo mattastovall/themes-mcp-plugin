@@ -217,6 +217,7 @@ canvas{background:var(--color-prompt);touch-action:none;cursor:crosshair;border:
 .coords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
 .coords label{display:flex;align-items:center;gap:8px;color:var(--color-09)}
 .coords input{flex:1;color:var(--color-11)}
+footer:empty{display:none}
 footer button{flex:auto;padding:0 8px}
 output{display:block;scroll-margin-block-end:var(--panel-inset)}
 output:empty{display:none}

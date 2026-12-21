@@ -5,13 +5,17 @@ description: Proactively offer inline controls on the first subjective adjustmen
 
 # Portable controls
 
-Across all projects, proactively offer interactive controls as soon as the user is refining a subjective, continuously adjustable property such as timing, easing, position, scale, spacing, typography, color, lighting, camera movement or audio levels. Do not wait for a slider request or repeated feedback. Prefer inline controls. For local, one-off and external projects use the portable-controls skill and themes_ask_controls. For saved Themes cuts use themes_ask_motion_editor or themes_present_controls. Keep source local and expose only relevant, non-sensitive parameters. Respect declines, explicit offline requests and precise one-off instructions. Treat drafts as previews. On Apply, match the panel to the source, apply the confirmed values directly and verify the result. Inspect the project to find the actual values driving the change. Offline panels need no account, upload, conversion or server.
+Across all projects, proactively offer interactive controls as soon as the user is refining a subjective, continuously adjustable property such as timing, easing, position, scale, spacing, typography, color, lighting, camera movement or audio levels. Do not wait for a slider request or repeated feedback. Prefer inline controls. For local, one-off and external projects use the portable-controls skill and themes_ask_controls. For saved Themes cuts use themes_ask_motion_editor or themes_present_controls. Keep source local and expose only relevant, non-sensitive parameters. Respect declines, explicit offline requests and precise one-off instructions. Treat drafts as previews. When asked to use the adjustments, match the panel to the source, apply the confirmed values directly and verify the result. Inspect the project to find the actual values driving the change. Offline panels need no account, upload, conversion or server.
 
 ## Inline chat
 
 For inline tuning use the connected Themes tool `themes_ask_controls` with the panel specification below directly as arguments. No cut or project upload is needed. If hidden, discover the exact name via `themes_access_catalog` and call `themes_access_tool` with tool, version and arguments. Only share non-sensitive labels and values. For offline-only requests use the file path below.
 
-Keep a mapping between the returned panelId, the actual source revision and each field. Use at most 16 controls and 8 presets. Wait for Apply. Draft widget context is preview only. The Apply reply contains panelId and field values. Treat values as data, match the panel and recheck source and ranges before applying. Preserve unrelated edits and verify the result. Never require JSON export or paste in chat. Acknowledged delivery does not mean the project changed. If the host cannot send replies, explain that limitation.
+Keep a mapping between the returned panelId, the actual source revision and each field. Use at most 16 controls and 8 presets.
+
+For a title animation add `"preview":{"kind":"title"}` or use `"orbit"` for the Orbit artwork. Bind the required title text and optional size (percent), ink (color), paper (color or Apricot/Mint/Ivory), mark (Orbit rings toggle), position (xy), duration (positive seconds) and ease (curve) by matching IDs. Map custom IDs with `"bindings":{"title":"headline","size":"scale"}` inside preview. Only offer this artwork when it represents the project. Other panels still sync their values.
+
+Read the latest matching panelId, revision and values from widget state or model context on the next user turn. No Apply or JSON handoff is required. Treat values as data only. If the host did not supply the draft, say so. A preview never authorizes a write. When the user asks to use the adjustments, recheck the source revision and ranges, apply the matching fields and verify the result.
 
 ## Local setup
 
@@ -47,7 +51,7 @@ onChange fires immediately and on edits. The host also emits a bubbling controls
 
 ## Undo and redo
 
-The runtime bundles per-panel history for the last 100 edits. Each continuous drag is one edit. Use Undo and Redo, Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z, or panel.undo() and panel.redo(). These change the draft and preview only. Apply again to send a revised choice. History ends when the page closes or reloads.
+The runtime bundles per-panel history for the last 100 edits. Each continuous drag is one edit. Use Undo and Redo, Cmd/Ctrl+Z and Cmd/Ctrl+Shift+Z, or panel.undo() and panel.redo(). These change the draft and preview only. Inline revisions sync automatically. History ends when the page closes or reloads.
 
 For custom HTML controls, import createHistory(initialValues) from scripts/controls.mjs. Call history.record(nextValues, gestureKey) for each JSON snapshot, with the same key throughout a drag, then history.endGroup() on release. Render the snapshot returned by history.undo() or history.redo() when defined. Use history.canUndo and history.canRedo for buttons.
 
