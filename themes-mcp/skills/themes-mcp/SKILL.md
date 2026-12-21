@@ -218,9 +218,12 @@ For a new take of a saved shot, read its generation details and preserve the pro
 
 Honor a named model. Otherwise use `themes_list_models` for the intended output
 and input mode without query or favoritesOnly. Match the brief to the returned task recommendations.
-On both `themes_generate` and `themes_generate_batch` (including prepared
+On `themes_preview_generation`, `themes_generate` and `themes_generate_batch` (including prepared
 dispatch), send `modelSelection: {task, policyId}` from that list. If the connector omits the top-level field, send the same object as `advancedSettings.themesModelSelection` instead. If Themes is blocked, report the error and stop generation. Never switch to another generator without explicit user approval. For an explicitly
 named model, include the user's exact naming words as `modelSelection.userRequest`.
+For “latest” or “newest” family requests, omit modelId and preview with all
+media and settings. Keep the exact family wording and selection for submission.
+Inspect the resolved endpoint before spending. An exact version stays pinned.
 For a listed alternative, give the actual blocking requirement in
 `modelSelection.constraint`. Never invent user wording or a constraint. If
 policy changes, rediscover and inspect again. Keep original keys for reconciliation. Use the
