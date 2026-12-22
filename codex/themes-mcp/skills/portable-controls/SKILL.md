@@ -5,13 +5,25 @@ description: Proactively offer inline controls on the first subjective adjustmen
 
 # Portable controls
 
-Across all projects, proactively offer interactive controls as soon as the user is refining a subjective, continuously adjustable property such as timing, easing, position, scale, spacing, typography, color, lighting, camera movement or audio levels. Do not wait for a slider request or repeated feedback. Prefer inline controls. For local, one-off and external projects use the portable-controls skill and themes_ask_controls. For saved Themes cuts use themes_ask_motion_editor or themes_present_controls. Keep source local and expose only relevant, non-sensitive parameters. Respect declines, explicit offline requests and precise one-off instructions. Treat drafts as previews. When asked to use the adjustments, match the panel to the source, apply the confirmed values directly and verify the result. Inspect the project to find the actual values driving the change. Offline panels need no account, upload, conversion or server.
+Across all projects, proactively offer interactive controls as soon as the user is refining a subjective, continuously adjustable property such as timing, easing, position, scale, spacing, typography, color, lighting, camera movement or audio levels. Do not wait for a slider request or repeated feedback. For visual adjustments, show the real project updating alongside the controls while the user drags. For local, one-off and external projects use the portable-controls skill and themes_ask_controls. For saved Themes cuts use themes_ask_motion_editor or themes_present_controls. Keep source local and expose only relevant, non-sensitive parameters. Respect declines, explicit offline requests and precise one-off instructions. Treat drafts as previews. When asked to use the adjustments, match the panel to the source, apply the confirmed values directly and verify the result. Inspect the project to find the actual values driving the change. Offline panels need no account, upload, conversion or server.
 
 ## Inline chat
 
 For inline tuning use the connected Themes tool `themes_ask_controls` with the panel specification below directly as arguments. No cut or project upload is needed. If hidden, discover the exact name via `themes_access_catalog` and call `themes_access_tool` with tool, version and arguments. Only share non-sensitive labels and values. For offline-only requests use the file path below.
 
 Keep a mapping between the returned panelId, the actual source revision and each field. Use at most 16 controls and 8 presets.
+
+For layered artwork pass `preview.kind="artwork"` with a transparent foreground per format. Use an existing authorized Themes media URL on a permitted resource origin. For private local images, keep them local and use the offline builder below with embedded PNG or WebP data URLs. Never paste large base64 payloads into chat. The builder renders the same live preview without a template. Example preview object for a background color and light slider:
+
+```json
+{
+  "kind": "artwork",
+  "bindings": {"background": "paper", "light": "strength"},
+  "formats": [{"label": "1:1", "width": 1080, "height": 1080, "src": "<transparent preview image>", "glow": [540, 320, 230]}]
+}
+```
+
+Bind background to a color, light to additive RGB intensity, position to normalized xy for the foreground center, and scale and opacity to percentages. Omit unneeded bindings. Glow is [center X, center Y, radius] in design pixels with Gaussian falloff exp(-distance²/radius²). Supply it on every format when using light. Use up to four matching layouts and test every bound control. A flattened image cannot reveal changes behind it. For other effects, use a trusted local template wired to the actual project. Keep the original files unchanged until asked.
 
 For a title animation add `"preview":{"kind":"title"}` or use `"orbit"` for the Orbit artwork. Bind the required title text and optional size (percent), ink (color), paper (color or Apricot/Mint/Ivory), mark (Orbit rings toggle), position (xy), duration (positive seconds) and ease (curve) by matching IDs. Map custom IDs with `"bindings":{"title":"headline","size":"scale"}` inside preview. Only offer this artwork when it represents the project. Other panels still sync their values.
 
