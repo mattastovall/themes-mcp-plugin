@@ -17,7 +17,7 @@ output:empty {
 }
 .layout {
   display: grid;
-  height: var(--panel-height, 580px);
+  height: var(--panel-height, 900px);
   grid-template-columns: minmax(0, 1fr) clamp(330px, 36%, 420px);
   overflow: hidden;
 }
@@ -89,10 +89,47 @@ canvas {
   border-radius: 3px;
   cursor: nwse-resize;
 }
+.sidebar {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+}
 .panel {
+  height: 100%;
   overflow: auto;
-  padding: 0 14px 16px;
-  scrollbar-width: thin;
+  scrollbar-width: none;
+}
+.panel:focus-visible {
+  outline-offset: -2px;
+}
+.panel-content {
+  padding: 0 16px 14px 14px;
+}
+.rail {
+  position: absolute;
+  inset: 5px 0 5px auto;
+  width: 14px;
+  touch-action: none;
+  user-select: none;
+}
+.thumb {
+  margin-inline: auto;
+  width: 4px;
+  border-radius: 999px;
+  background: var(--color-06);
+  pointer-events: none;
+}
+.rail:is(:hover, :active) .thumb {
+  width: 6px;
+  background: var(--color-07);
+}
+@media (forced-colors: active) {
+  .rail {
+    display: none;
+  }
+  .panel {
+    scrollbar-width: auto;
+  }
 }
 header,
 .toolbar,
@@ -310,14 +347,14 @@ output {
 @media (max-width: 700px) {
   .layout {
     grid-template-columns: 100%;
-    grid-template-rows: 54% minmax(0, 1fr);
+    grid-template-rows: 52% minmax(0, 1fr);
   }
   .viewer {
     padding: 6px;
     gap: 4px;
   }
-  .panel {
-    padding-inline: 12px;
+  .panel-content {
+    padding-left: 12px;
   }
   input,
   textarea,

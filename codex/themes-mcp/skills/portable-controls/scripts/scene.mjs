@@ -425,8 +425,71 @@ export function mountScene(
     status.textContent = message;
     toast = setTimeout(() => (status.textContent = ""), 4200);
   }
-  const panel = add(layout, "section", null, "panel");
-  const header = add(panel, "header");
+  const sidebar = add(layout, "div", null, "sidebar");
+  const panel = add(sidebar, "section", null, "panel");
+  panel.tabIndex = 0;
+  panel.setAttribute("aria-label", "Scene controls");
+  const content = add(panel, "div", null, "panel-content");
+  // Leave wheel, touch and keyboard scrolling on the native scroll container.
+  const rail = add(sidebar, "div", null, "rail");
+  rail.setAttribute("aria-hidden", "true");
+  const thumb = add(rail, "div", null, "thumb");
+  let grab;
+  function syncScroll() {
+    const max = panel.scrollHeight - panel.clientHeight;
+    rail.hidden = max <= 0;
+    if (rail.hidden) return;
+    const length = rail.clientHeight;
+    const size = Math.min(
+      length,
+      Math.max(32, (length * panel.clientHeight) / panel.scrollHeight),
+    );
+    thumb.style.height = size + "px";
+    thumb.style.transform =
+      "translateY(" +
+      (length - size) * Math.max(0, Math.min(1, panel.scrollTop / max)) +
+      "px)";
+  }
+  const resizePanel = new ResizeObserver(syncScroll);
+  resizePanel.observe(panel);
+  resizePanel.observe(content);
+  panel.onscroll = syncScroll;
+  function scrollToPointer(e) {
+    if (grab?.id !== e.pointerId) return;
+    const travel = rail.clientHeight - thumb.getBoundingClientRect().height;
+    if (travel > 0)
+      panel.scrollTop =
+        ((e.clientY - rail.getBoundingClientRect().top - grab.offset) /
+          travel) *
+        (panel.scrollHeight - panel.clientHeight);
+  }
+  rail.onpointerdown = (e) => {
+    if (e.button !== 0 || !e.isPrimary) return;
+    e.preventDefault();
+    const rect = thumb.getBoundingClientRect();
+    grab = {
+      id: e.pointerId,
+      offset:
+        e.clientY >= rect.top && e.clientY <= rect.bottom
+          ? e.clientY - rect.top
+          : rect.height / 2,
+    };
+    rail.setPointerCapture(e.pointerId);
+    scrollToPointer(e);
+  };
+  rail.onpointermove = scrollToPointer;
+  rail.onlostpointercapture = () => {
+    grab = null;
+  };
+  rail.onwheel = (e) => {
+    if (e.ctrlKey || e.metaKey) return;
+    const before = panel.scrollTop;
+    panel.scrollTop +=
+      e.deltaY *
+      (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? panel.clientHeight : 1);
+    if (before !== panel.scrollTop) e.preventDefault();
+  };
+  const header = add(content, "header");
   add(header, "h2", spec.title);
   const undo = icon(header, "Undo", "↶", () => move("undo"));
   const redo = icon(header, "Redo", "↷", () => move("redo"));
@@ -438,14 +501,14 @@ export function mountScene(
     render();
   });
   if (modeButton) header.append(modeButton);
-  const tabs = add(panel, "nav", null, "tabs");
+  const tabs = add(content, "nav", null, "tabs");
   for (const name of ["Quick", "Inspector", "Layers"])
     button(tabs, name, () => {
       tab = name;
       if (name === "Inspector") selected ??= layers[0];
       render();
     });
-  const scope = add(panel, "div", null, "scope");
+  const scope = add(content, "div", null, "scope");
   let snapping = true;
   const snapButton = button(scope, "Snap", () => {
     snapping = !snapping;
@@ -468,9 +531,9 @@ export function mountScene(
     scopeButton.setAttribute("aria-pressed", String(linked));
   }
   const selection = add(scope, "strong");
-  const fields = add(panel, "div", null, "fields");
-  const askButton = button(panel, "Ask Themes…", () => openAsk(), "ask");
-  const question = add(panel, "form", null, "question");
+  const fields = add(content, "div", null, "fields");
+  const askButton = button(content, "Ask Themes…", () => openAsk(), "ask");
+  const question = add(content, "form", null, "question");
   question.hidden = true;
   const prompt = add(question, "textarea");
   prompt.maxLength = 500;
@@ -1609,6 +1672,7 @@ export function mountScene(
     destroy() {
       destroyed = true;
       resizeView.disconnect();
+      resizePanel.disconnect();
       window.removeEventListener("keydown", setSpace);
       window.removeEventListener("keyup", setSpace);
       window.removeEventListener("blur", setSpace);
