@@ -43,8 +43,9 @@ document.documentElement.dataset.controlsTheme=new URLSearchParams(location.sear
 ${runtime}
 const spec=${JSON.stringify(spec).replaceAll("<", "\\u003c")};
 document.title=spec.title;
-${artwork ? await readFile(new URL("./artwork.mjs", import.meta.url), "utf8") +
-  '\nwindow.preview=mountArtwork(document.querySelector("article"),spec.preview);' : ""}
+${artwork ? await readFile(new URL("./frame-export.mjs", import.meta.url), "utf8") +
+  await readFile(new URL("./artwork.mjs", import.meta.url), "utf8") +
+  '\nwindow.preview=mountArtwork(document.querySelector("article"),spec.preview,spec.title);' : ""}
 window.panel=mountControls(document.getElementById('controls'),spec,{standalone:true,onChange:window.preview,onApply:window.applySettings});
 </script>`;
 await writeFile(

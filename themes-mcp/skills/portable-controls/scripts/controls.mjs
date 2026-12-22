@@ -217,6 +217,20 @@ canvas{background:var(--color-prompt);touch-action:none;cursor:crosshair;border:
 .coords{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;margin-top:10px}
 .coords label{display:flex;align-items:center;gap:8px;color:var(--color-09)}
 .coords input{flex:1;color:var(--color-11)}
+section.art header{border-bottom:1px solid var(--color-03);padding-bottom:8px}
+section.art .actions{gap:0}
+section.art .actions button{color:var(--color-09)}
+section.art .choices{gap:6px}
+section.art .choices button{font-size:13px;min-height:36px;border-radius:9px;background:var(--color-03);border-color:transparent}
+section.art .choices button[aria-pressed=true]{border-color:var(--color-07)}
+section.art .choices button:hover{background:var(--color-04)}
+section.art .field{margin-top:12px}
+section.art input[type=number]{width:72px}
+section.art input[type=color]{width:72px}
+section.art details{margin-top:16px;border-top:1px solid var(--color-03);color:var(--color-09)}
+section.art summary{font-size:13px;cursor:pointer;padding:14px 0;color:var(--color-07)}
+section.art details footer{margin:0;padding:0;border:none;font-size:13px}
+@media(max-width:640px),(pointer:coarse){section.art .choices button{min-height:44px}}
 footer:empty{display:none}
 footer button{flex:auto;padding:0 8px}
 output{display:block;scroll-margin-block-end:var(--panel-inset)}
@@ -226,6 +240,8 @@ output:empty{display:none}
 `,
   );
   const panel = add(root, "section", null, { tabindex: "-1" });
+  const artwork = spec.preview?.kind === "artwork";
+  if (artwork) panel.classList.add("art");
   const header = add(panel, "header");
   add(header, "h2", spec.title);
   const refresh = [];
@@ -319,7 +335,7 @@ output:empty{display:none}
   }
   keys.addEventListener("keydown", shortcut);
 
-  if (spec.controls.some((c) => ["slider", "xy", "curve"].includes(c.type)))
+  if (!artwork && spec.controls.some((c) => ["slider", "xy", "curve"].includes(c.type)))
     add(panel, "p", "Drag numbers to adjust. Hold Shift to snap.", {
       class: "hint",
     });
@@ -361,6 +377,7 @@ output:empty{display:none}
       const wrap = name ? add(parent, "label", name) : parent;
       const n = add(wrap, "input", null, {
         type: "number",
+        title: "Drag to adjust. Hold Shift to snap.",
         min,
         max,
         step,
@@ -588,7 +605,9 @@ output:empty{display:none}
       });
     }
   }
-  const footer = add(panel, "footer");
+  const settings = artwork && !inline && !onApply ? add(panel, "details") : null;
+  if (settings) add(settings, "summary", "Import or export settings");
+  const footer = add(settings ?? panel, "footer");
   const json = () => JSON.stringify(values, null, 2);
   if (!inline) {
     const file = add(footer, "input", null, {
@@ -621,7 +640,7 @@ output:empty{display:none}
       }
     };
     add(footer, "button", "Save JSON", {
-      class: onApply ? "" : "primary",
+      class: onApply || settings ? "" : "primary",
     }).onclick = () => {
       const url = URL.createObjectURL(
         new Blob([json()], { type: "application/json" }),

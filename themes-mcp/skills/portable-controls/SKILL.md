@@ -23,6 +23,8 @@ For layered artwork pass `preview.kind="artwork"` with a transparent foreground 
 }
 ```
 
+For still endcards set `preview.subject` to `endcard` for Save endcard and Copy frame. Use `frame` for other stills. Provide native-size transparent artwork for final PNG quality. Smaller sources are scaled to the declared output dimensions. Use CORS-enabled media for remote exports. For an animated endcard, keep the source timeline in the Themes editor and use its Save endcard action to save and export the updated cut. Copy frame and Save frame in More options capture a still. Never substitute a still for an animated deliverable.
+
 Bind background to a color, light to additive RGB intensity, position to normalized xy for the foreground center, and scale and opacity to percentages. Omit unneeded bindings. Glow is [center X, center Y, radius] in design pixels with Gaussian falloff exp(-distance²/radius²). Supply it on every format when using light. Use up to four matching layouts and test every bound control. A flattened image cannot reveal changes behind it. For other effects, use a trusted local template wired to the actual project. Keep the original files unchanged until asked.
 
 For a title animation add `"preview":{"kind":"title"}` or use `"orbit"` for the Orbit artwork. Bind the required title text and optional size (percent), ink (color), paper (color or Apricot/Mint/Ivory), mark (Orbit rings toggle), position (xy), duration (positive seconds) and ease (curve) by matching IDs. Map custom IDs with `"bindings":{"title":"headline","size":"scale"}` inside preview. Only offer this artwork when it represents the project. Other panels still sync their values.
