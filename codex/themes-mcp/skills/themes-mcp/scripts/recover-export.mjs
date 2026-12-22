@@ -1,3 +1,4 @@
+import { recoveryArchive } from "./recovery-archive.mjs";
 // Run with Bun on the user's own computer. A ticket is a bearer secret, never an argument.
 import { createHash, randomUUID } from "node:crypto";
 import { access, mkdir, mkdtemp, readFile, rm, statfs, writeFile } from "node:fs/promises";
@@ -78,12 +79,14 @@ async function run() {
     return response.json();
   };
   const dir = await mkdtemp(join(tmpdir(), "themes-recovery-"));
-  const input = join(dir, "cut.json"),
+  const input = join(dir, "cut.adcut"),
     out = join(dir, "render.mp4");
   let timer,
     child,
     stopped = false;
+  const controller = new AbortController();
   const stop = () => {
+    controller.abort();
     stopped = true;
     child?.kill();
   };
@@ -91,16 +94,19 @@ async function run() {
   process.once("SIGTERM", stop);
   try {
     const snapshot = await post("download");
-    await writeFile(input, JSON.stringify(snapshot), { flag: "wx", mode: 0o600 });
+    timer = setInterval(() => post("heartbeat").catch(stop), 15000);
+    const archive = await recoveryArchive(snapshot, controller.signal);
+    const fs = await statfs(dir);
+    if (fs.bavail * fs.bsize < archive.size + 1024 ** 3) throw Error("Free more space for this render.");
+    await writeFile(input, await archive.bytes(), { flag: "wx", mode: 0o600 });
     if (stopped) throw Error("Stopped.");
     console.error("Rendering the saved revision…");
-    child = Bun.spawn([cli, input, out, "--fetch-media"], {
+    child = Bun.spawn([cli, input, out], {
       stdin: "ignore",
       stdout: "ignore",
       stderr: "ignore",
       cwd: dir,
     });
-    timer = setInterval(() => post("heartbeat").catch(stop), 15000);
     const code = await child.exited;
     child = null;
     clearInterval(timer);
@@ -145,7 +151,7 @@ try {
   console.log(JSON.stringify(action === "run" ? await run() : await check(action === "pair")));
 } catch (error) {
   console.error(
-    /^(Use |Themes |Update Themes|Chrome |FFmpeg|H.264|Free |Invalid |Recovery |Stopped|Local rendering|Render receipt|Upload )/.test(
+    /^(Use |Themes |Update Themes|Chrome |FFmpeg|H.264|Free |Invalid |Recovery |Stopped|Local rendering|Render receipt|Source |Upload )/.test(
       error.message,
     )
       ? error.message
