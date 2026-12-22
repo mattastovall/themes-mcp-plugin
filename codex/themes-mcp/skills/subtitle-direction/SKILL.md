@@ -41,3 +41,7 @@ Example for `themes_validate_subtitles` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Use themes_track_subject on a clean view of each face, mouth, package, label or working hand. Transfer confirmed boxes as timed obstacles to themes_validate_subtitles. Caption intersection counts use detected strokes and tracked rectangles. Inspect the full backing, legal copy and moving background before moving a caption. Keep one stable position across the phrase and preserve verbatim wording.

@@ -23,7 +23,7 @@
   },
   "cinematography": {
     "plan": "Name the discovery at the end of the shot. Test a locked view first. Set camera position for perspective, then focal length and sensor crop for framing. Track a stable hero feature and keep the product legible.",
-    "review": "Call themes_review_cinematography with normalized projected rectangles and matched landmarks. Confirm the intended parallax, focus and readability in the render. At continuous cuts check signed speed with themes_validate_continuity.",
+    "review": "Call themes_review_cinematography with normalized projected rectangles and matched landmarks. Confirm the intended parallax, focus and readability in the render. At continuous cuts check signed speed with themes_validate_continuity. Inspect themes_track_subject frames, ground each instance per shot and call themes_decompose_camera for background and residual movement.",
     "tool": "themes_review_cinematography"
   },
   "editorial-intelligence": {
@@ -43,7 +43,7 @@
   },
   "visual-attention": {
     "plan": "For each beat identify one primary read, supporting action, incoming direction and the next target. Lead the eye with gaze, movement, light or sound. Give a new object a quiet interval to be recognized.",
-    "review": "Use themes_film_analyze_attention on annotated target and competitor boxes with consistent strength estimates. Check the projected path at delivery size. Record viewer observations separately from estimated salience.",
+    "review": "Use themes_film_analyze_attention on annotated target and competitor boxes with consistent strength estimates. Check the projected path at delivery size. Record viewer observations separately from estimated salience. Ground focal subjects with themes_track_subject and compare timed boxes against graphics and captions.",
     "tool": "themes_film_analyze_attention"
   },
   "motion-graphics-direction": {

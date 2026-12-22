@@ -36,3 +36,7 @@ Example for `themes_film_analyze_pacing` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Place themes_decompose_camera samples, subject travel, speech and music on one frame grid. Compare a contact to the actual transient and the first readable frame to the stressed syllable. Do not use mix volume as speech timing. Keep intentional reaction holds explicit. Shift only the competing beat and recheck.

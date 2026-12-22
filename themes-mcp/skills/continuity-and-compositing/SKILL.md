@@ -30,3 +30,7 @@ Example for `themes_validate_continuity` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Take a separate visual anchor in each shot using themes_track_subject. Use themes_decompose_camera to distinguish a moving foreground from background travel. Compare visible shrinkage and screen direction independently of any world-space match. Check the contact shadow, light direction, occlusion order and highlight progression. Mark the join unknown when one side lacks evidence.

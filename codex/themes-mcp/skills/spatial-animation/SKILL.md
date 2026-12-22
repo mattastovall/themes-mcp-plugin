@@ -33,3 +33,7 @@ Example for `themes_validate_spatial_motion` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Block the force chain from support through the hips and torso to the hand and prop. For each contact record the pivot, scale, plane, grip, load, release and recovery. Check a tracked prop against its support in screen space with themes_decompose_camera. A slipping residual suggests a contact check. Confirm in world coordinates with themes_validate_spatial_motion before changing a rig.

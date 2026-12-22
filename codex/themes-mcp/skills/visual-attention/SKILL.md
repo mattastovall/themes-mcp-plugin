@@ -30,3 +30,7 @@ Example for `themes_film_analyze_attention` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+For each beat mark the primary target, supporting action, incoming motion, expected gaze and handoff. On a product demonstration follow the face, then hand, package, benefit and settled CTA. Use themes_track_subject to anchor those targets separately. Compare their projected boxes and movement with the intended handoff in themes_film_analyze_attention. An edge center can move because of typography. It cannot establish human gaze.

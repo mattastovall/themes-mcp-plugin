@@ -41,3 +41,17 @@ Example for `themes_review_cinematography` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Measure camera travel on rendered footage
+
+1. Call `themes_track_subject` with a source and no subjects. Read the images in inspectFrames order. Choose a sharp, unobstructed frame per shot and describe a distinguishing mark for each instance. Request other inspectFrames if needed. Confirm the shot boundaries and override false cuts with shotStarts. Zero is implicit. All indices are relative to this resampled window.
+2. Give each subject a role and a tight box from the top left, relative to the whole frame. For occlusions, turns and major pose changes add an anchor on either side. Check a few returned boxes against images before evaluating. Use the same identity across a cut only when the picture supports it. A label alone cannot locate an object.
+3. Call `themes_decompose_camera` with the same groundings. Example for a product with two confirmed views, with the upper region excluded because it contains moving scenery.
+
+```json
+{"source":{"threadId":"THREAD","generationRef":{"kind":"generation","handle":"gref_0123456789abcdef0123456789abcdef"}},"fps":30,"durationSeconds":8,"interval":6,"detailEvery":1,"exclude":[{"x":0,"y":0,"w":1,"h":0.5}],"subjects":[{"role":"product","label":"Silver bottle with green cap","anchors":[{"frame":25,"box":{"x":0.3,"y":0.2,"w":0.4,"h":0.6}},{"frame":155,"box":{"x":0.35,"y":0.25,"w":0.3,"h":0.45}}]}]}
+```
+
+Read camera as image motion on the selected background. The fit uses translation about the frame center, uniform scale and roll. For a static scene a right pan usually moves the picture left. Compare displacements over equal intervals. Inspect inliers, residual error and spatial support. A null fit has insufficient evidence. Shorten interval for fast travel. Use longer intervals to resolve small moves. Avoid flashing transitions, reflections, other actors, title cards and independent effects. Specify exclude boxes to isolate a stable plane. Compare near and far passes for parallax. A single view cannot distinguish a dolly from a zoom reliably.
+
+For a continuous pullback inspect the subject's local log-height rate on either side. The regression spans about 0.65 seconds and cannot certify a tangent. Inspect the last and first frame steps, playback and the original curves when available. Try the shot locked and with a longer lens before adding camera complexity. Adjust one cause, then repeat with the same windows and masks.

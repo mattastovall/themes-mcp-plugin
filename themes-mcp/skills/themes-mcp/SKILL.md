@@ -635,3 +635,7 @@ Call `themes_measure_render` with an owned video or supply a small MP4 proxy as 
 ```
 
 For longer films request overlapping windows up to 12 seconds each and merge by source time. Returned frames are resampled offsets. Use detailEvery 1 at joins. Inspect the frame before and after each candidate cut for flashes. Compare edge balance and tracked displacement against the intended composition and movement. Inspect a larger preview for missed text, actual product overlap and identity. Use timed transcript evidence for speech sync, never mix peaks. Check confirmed cues with themes_validate_subtitles and confirmed cuts with themes_film_analyze_pacing. Inspect playback and remeasure after edits.
+
+## Separate subjects from camera travel
+
+For an exported clip call `themes_track_subject` first with the same source and window as `themes_measure_render`. Inspect the returned images and identify the particular person, product, hand, label, prop or graphic. Supply `subjects` with normalized anchors to `themes_decompose_camera`. Use [cinematography](../cinematography/SKILL.md) for the procedure. Distinguish unobserved frames, partial framing and a genuine hold. Never describe a 2D residual as a measured world transform.

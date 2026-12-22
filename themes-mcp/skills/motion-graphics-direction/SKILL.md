@@ -32,3 +32,7 @@ Example for `themes_validate_motion` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Anchor the graphic and hero separately with themes_track_subject. A screen-fixed super can have a large residual against a moving world. Judge it in screen space. For a world-locked callout compare motion against its attachment plane instead. Remove secondary animation if it steals the reading window.

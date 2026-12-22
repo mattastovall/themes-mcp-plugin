@@ -41,3 +41,7 @@ Example for `themes_compare_edits` with illustrative data
 ```
 
 Use measured tracks or clearly identified planning estimates. Only the supplied intervals and properties are checked. Report missing evidence. Keep approved material and scope intact. For revisions inspect the affected frames and adjacent action, make the smallest authorized repair and replay at speed. Review alone does not authorize production or publication.
+
+## Inspect the rendered relationship
+
+Review pictures once before consulting the brief. Record what changed, what became readable and what you felt. For a motion match inspect subjects and background separately with themes_decompose_camera. Audition the same soundtrack with adjacent roll offsets from themes_compare_edits. Prefer the version serving emotion, story and rhythm before resolving minor geometry. Render alternatives only from real handles.
