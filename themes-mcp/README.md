@@ -35,8 +35,12 @@ Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` t
 | [shorts-studio](skills/shorts-studio/SKILL.md) | Direct and assemble animated vertical shorts. |
 | [compelling-scripts](skills/compelling-scripts/SKILL.md) | Develop hooks, dialogue and story structure. |
 | [visual-pacing](skills/visual-pacing/SKILL.md) | Plan shot lists, storyboards and visual rhythm. |
+| [animation-principles](skills/animation-principles/SKILL.md) | Choose curves, spacing and weight for type, characters and 3D shots. Diagnose motion frame by frame. |
+| [interaction-motion](skills/interaction-motion/SKILL.md) | Build or audit responsive UI transitions, interruption, focus and reduced motion. |
 | [cinematic-choreography](skills/cinematic-choreography/SKILL.md) | Direct staging, movement and transitions. |
 | [audiovisual-emotion](skills/audiovisual-emotion/SKILL.md) | Shape emotion with sound, timing and imagery. |
+
+For a quick motion reference call `themes_production_guide` with topic `animation` or `interaction_motion`. Both guides also appear under `storytelling` in the `themes_creative_direction` catalog. To read either full skill without local files, call `themes_skills` with `{"action":"read","source":"bundled","name":"animation-principles"}` or substitute `interaction-motion`.
 
 ## Earlier versions
 

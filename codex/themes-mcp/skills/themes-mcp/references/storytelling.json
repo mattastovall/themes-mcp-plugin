@@ -11,5 +11,13 @@
   "audiovisual-emotion": {
     "arc": "Name opening feeling, contrast, sound alignment or counterpoint and lingering feeling. On the same beat clock mark tension 1–10, expectation, delay, outcome, reaction and time to understand. Alternate pressure and relief. Pair framing changes with voice, music, effects or deliberate quiet.",
     "sync": "Name cue offsets from visible events. Lead with a sound for anticipation, sync contact, trail a sound for reaction. Protect key words. Check the actual export muted, audio alone and together at normal speed. Repair the smallest failing cue and recheck its neighbors. Distinguish plans from observed playback."
+  },
+  "animation-principles": {
+    "plan": "For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.",
+    "repair": "For a floaty impact inspect the final gaps and remove premature braking. For stiff motion trace the arc and offset secondary settling. Compare at 1× and in frame strips. Read animation-principles via themes_skills with action read and source bundled for timing, type, physics and 3D examples."
+  },
+  "interaction-motion": {
+    "plan": "For live UI create or audit feedback by task frequency, input and state. Respond immediately to repeated actions. Anchor transitions to their trigger and retarget interrupted motion from its visible position.",
+    "repair": "Check rapid reversal, keyboard focus, pending and failed actions. With reduced motion skip travel and preserve state feedback even without transition events. Read interaction-motion via themes_skills with action read and source bundled for component trials and audit steps."
   }
 }

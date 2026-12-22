@@ -248,3 +248,39 @@ Use the section that matches the task. Check the connected tool schemas before c
 3. Use themes_creative_direction grade with the timed review. Describe the intended emotional progression and cite observed picture and sound at each beat. Keep unverified responses hypothetical. After repairs inspect the new export again.
 4. Show themes_present with the matching media.review and selection none for a review, one for alternatives or many for a shortlist. Label versions, duration and what differs. Use playable video for motion. Without a widget provide accessible private links and matching choices.
 5. Show themes_editor_open with cutId or its editorUrl alongside the export. Identify the saved revision, outstanding checks and the decision needed. A preview, selection, approved edit and permission to publish are separate.
+
+## Animation
+
+1. For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.
+2. For a floaty impact inspect the final gaps and remove premature braking. For stiff motion trace the arc and offset secondary settling. Compare at 1× and in frame strips. Read animation-principles via themes_skills with action read and source bundled for timing, type, physics and 3D examples.
+
+### Example
+
+```json
+{
+  "tool": "themes_skills",
+  "arguments": {
+    "action": "read",
+    "source": "bundled",
+    "name": "animation-principles"
+  }
+}
+```
+
+## Interaction_motion
+
+1. For live UI create or audit feedback by task frequency, input and state. Respond immediately to repeated actions. Anchor transitions to their trigger and retarget interrupted motion from its visible position.
+2. Check rapid reversal, keyboard focus, pending and failed actions. With reduced motion skip travel and preserve state feedback even without transition events. Read interaction-motion via themes_skills with action read and source bundled for component trials and audit steps.
+
+### Example
+
+```json
+{
+  "tool": "themes_skills",
+  "arguments": {
+    "action": "read",
+    "source": "bundled",
+    "name": "interaction-motion"
+  }
+}
+```

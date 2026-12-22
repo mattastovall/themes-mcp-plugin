@@ -14,6 +14,8 @@ For a still, apply framing and readability only. For a sequence, map the approve
 
 ## Block before polishing
 
+Use [animation principles](../animation-principles/SKILL.md) for frame spacing, easing, material response and movement repairs.
+
 - Thumbnail one discovery per shot in the delivery aspect. Place the eye using one or two differences in space, line, shape, tone, color, movement or rhythm. Check silhouette, headroom, lead room and important text at quarter size. Use normalized coordinates from top left. Tighten to restrict information, widen to reveal relationships. Motivate a camera move by what it uncovers.
 - Block readable extremes with grounded weight, clear volume and a distinctive pose. Show preparation, a passing pose on the arc, contact and recovery. Use pose-to-pose for acting and straight-ahead passes for loose effects. Push a weak gesture before adding detail. Squash on contact only where the material yields and conserve volume.
 - Choose duration for weight and intent. Shape acceleration with spacing between positions. Ease into a real rest. Let cloth, limbs and camera settle at different times when motivated. Keep secondary action subordinate. For type, stagger by reading order and leave stationary reading time.
