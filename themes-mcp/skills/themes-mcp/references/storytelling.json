@@ -15,5 +15,45 @@
   "animation-principles": {
     "plan": "For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.",
     "repair": "Check sampled tracks with themes_validate_motion for gravity, signed camera velocity, acceleration, volume and settling. Repair failed intervals and recheck frame by frame and at 1×. Read animation-principles via themes_skills with action read and source bundled for film examples."
+  },
+  "spatial-animation": {
+    "plan": "Work backward from contact. Set a world scale, support planes, object pivots, collision bounds, joint limits and surface materials. Draw the force path before placing keys. Track the camera separately from the subject.",
+    "review": "Use themes_validate_spatial_motion on consecutive world landmarks. Split at impacts. Check planted drift, joint and angular limits, path kinks, jerk and candidate intersections. For flight and deformation also run themes_validate_motion. Inspect meshes at the flagged frames.",
+    "tool": "themes_validate_spatial_motion"
+  },
+  "cinematography": {
+    "plan": "Name the discovery at the end of the shot. Test a locked view first. Set camera position for perspective, then focal length and sensor crop for framing. Track a stable hero feature and keep the product legible.",
+    "review": "Call themes_review_cinematography with normalized projected rectangles and matched landmarks. Confirm the intended parallax, focus and readability in the render. At continuous cuts check signed speed with themes_validate_continuity.",
+    "tool": "themes_review_cinematography"
+  },
+  "editorial-intelligence": {
+    "plan": "Identify the emotional turn and the new information. Try a clean cut. Protect story and emotion first, then rhythm, eye trace, composition and physical continuity. Change one boundary at a time.",
+    "review": "Use themes_compare_edits for handle-safe roll alternatives. Preview the same passage with identical sound at speed, muted and audio only. Score only viewed alternatives. Keep a tie open. Recheck the selected trim and neighbors.",
+    "tool": "themes_compare_edits"
+  },
+  "pacing-and-rhythm": {
+    "plan": "Place the payoff and the reaction first. Map editorial, physical, camera, musical, verbal, informational, emotional and typographic timing to the same frames. Reserve strong synchronization for the most important change.",
+    "review": "Call themes_film_analyze_pacing with contiguous ranges, activity estimates and actual accents. Review repeated lengths, crowded events, speech and reading budgets. Mark intentional holds and keep purposeful silence.",
+    "tool": "themes_film_analyze_pacing"
+  },
+  "subtitle-direction": {
+    "plan": "Choose the text mode before styling. Bind verbatim dialogue to the selected source and group complete thoughts around breath and stress. Plan a stable reading area across the entire shot and protect the visual payoff.",
+    "review": "Run themes_validate_subtitles with measured cue ranges, shaped line widths, protected boxes and contrast across the shot. Review at phone size with sound off and then with speech. Recheck after trim, crop, font or language changes.",
+    "tool": "themes_validate_subtitles"
+  },
+  "visual-attention": {
+    "plan": "For each beat identify one primary read, supporting action, incoming direction and the next target. Lead the eye with gaze, movement, light or sound. Give a new object a quiet interval to be recognized.",
+    "review": "Use themes_film_analyze_attention on annotated target and competitor boxes with consistent strength estimates. Check the projected path at delivery size. Record viewer observations separately from estimated salience.",
+    "tool": "themes_film_analyze_attention"
+  },
+  "motion-graphics-direction": {
+    "plan": "Choose the first readable frame and the last frame that must remain still. Work backward to the entrance. Give each graphic a reason to move, an anchor and an exit relationship to the next shot.",
+    "review": "Sample the actual animated property through the hold with themes_validate_motion. Check the final glyph bounds, overshoot, first recognizable frame and contrast over moving picture. Confirm the competing accents with themes_film_analyze_attention.",
+    "tool": "themes_validate_motion"
+  },
+  "continuity-and-compositing": {
+    "plan": "State what persists across the join and what may change. Lock the matched feature, motion axis and timebase. Match apparent velocity, action phase, gaze, depth and light wherever continuity is intended.",
+    "review": "Run themes_validate_continuity with three real consecutive samples on each side of a carry. Inspect the matte and underlying plate separately. Play the join at 1× and examine both five-frame strips before and after repair.",
+    "tool": "themes_validate_continuity"
   }
 }

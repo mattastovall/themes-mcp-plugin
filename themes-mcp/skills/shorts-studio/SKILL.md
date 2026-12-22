@@ -6,12 +6,21 @@ description: Direct, render, check and assemble original animated vertical Short
 ## Before writing or planning a story
 Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
 - Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.
-- Boards, shots, animation or cuts → [visual pacing](../visual-pacing/SKILL.md). Give each shot one discovery and carry the viewer's eye and motion across the cut. For timing, weight, type or curves read [animation principles](../animation-principles/SKILL.md). Check measurable subject and camera motion with `themes_validate_motion` and recheck any repairs.
+- Boards, shots, animation or cuts → [visual pacing](../visual-pacing/SKILL.md). Give each shot one discovery and carry the viewer's eye and motion across the cut. For timing, weight, type or curves read [animation principles](../animation-principles/SKILL.md). Check measurable subject and camera motion with `themes_validate_motion` and recheck any repairs. See the film disciplines below.
 - Emotional arcs, music or sound → [audiovisual emotion](../audiovisual-emotion/SKILL.md). Shape pressure and relief, name the sound cue against the visible event and leave time for reaction.
 
 - **Only for an underspecified high-level production** — Call `themes_present_motion_styles` with `{}` on its own before making assets. This opens two playable Shorts Studio films inline. The picker is the question. End the turn immediately and wait. No separate question tool, research or extra calls. A short final line may offer more looks or a blend. Skip the picker for individual shots, video inputs, edits and briefs with enough direction to choose a look. Honor a previously approved look or explicit delegation. Record the real reply via `themes_select_motion_style` on the project thread. For a picker reply copy the full selected label verbatim into both `style` and `response` with basis `chosen`. Use the ID only as `filmId` for the workflow. Never invent a choice.
 - **Render saved cuts locally by default.** Before exporting, check for `themes-render` on the user's device and follow [local rendering and installation](../themes-mcp/references/local-rendering.md). If missing, explain the install and ask the user for explicit consent. Wait for approval before installing. Respect a decline. Use local output when available unless hosted output is requested or required. Treat any guide step calling themes_export_story_cut as hosted-only. Never queue duplicate cloud previews.
 - **Work in Themes** — Call `themes_production_guide` with the relevant topic before each unfamiliar step. Start with `start` or go straight to `generation`, `editor`, `timeline`, `fields`, `hyperframes`, `captions`, `audio`, `analysis`, `joins` or `review`. For finished videos keep the editable cut. Show `themes_editor_open` and the saved revision with the reviewed export. Explain blockers before changing workflows. If the guide tool is unavailable, read the matching section of the [bundled guide](../themes-mcp/references/production-guide.md) and check available schemas.
+
+## Film disciplines
+
+Read only the relevant guides. For MCP-only access use `themes_creative_direction` catalog → storytelling and `themes_skills` with action read, source bundled and the linked name.
+- 3D and lens → [spatial-animation](../spatial-animation/SKILL.md), [cinematography](../cinematography/SKILL.md).
+- Cut and timing → [editorial-intelligence](../editorial-intelligence/SKILL.md), [pacing-and-rhythm](../pacing-and-rhythm/SKILL.md).
+- Text and attention → [subtitle-direction](../subtitle-direction/SKILL.md), [visual-attention](../visual-attention/SKILL.md), [motion-graphics-direction](../motion-graphics-direction/SKILL.md).
+- Shot handoff → [continuity-and-compositing](../continuity-and-compositing/SKILL.md).
+
 
 Carry the same beat IDs and times across requested tracks. Check that the audience can see each clue, that actions fit the available time and that the final beat answers the opening. Preserve approvals and narrow edits. Return the requested form only. Writing alone never starts production.
 
