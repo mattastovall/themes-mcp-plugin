@@ -168,6 +168,34 @@ owned source, thread and aspect ratio. For subject following, inspect the first
 frame and supply normalized boxes for each named subject. Review timed fit and
 tracking warnings. Edit the returned normalized center keyframes and send the
 returned `edit` arguments to `render`. Use `read` on the saved output to reopen.
+For a sequence, use `themes_reframe(action="adapt")` with clips (source and
+optional labeled subjects) and targets (even width and height). Mark hands,
+products, faces and text explicitly. Unmarked clips get a detail estimate only.
+Use `matchSubject` for a shared first-frame label to align height and center,
+then inspect actual placement and timed warnings. Use normalized safeZone
+insets or `instagram-reels` ([Meta guidance](https://business-auth.facebook.com/business/ads-guide/update/image/instagram-reels/traffic/whatsapp?locale=en_GB)).
+Use previews=true for private local drafts and compareQuotes=true for provider
+comparisons. Review omitted clips, quote expiry and the batch total before
+executing approved items through themes_process_batch. Do not infer approval
+from the lowest reservation.
+
+Use target for exact output dimensions. Use canvas.fill blur, mirror, solid,
+sample, plate (freeze a clean frame at plateTime), background (owned media) or
+hybrid (the matching expanded generation under the original). Set canvas.scale,
+position and feather in output pixels for the blend width. For a crop, keyframe
+x/y and zoom with linear or smooth easing. Inspect the saved output at speed
+for drift, seams, duplicate detail and flicker even when sampled QC passes.
+
+Use provider=luma for a positioned video up to 10s, provider=ltx for sourceScale
+and videoStrength, or provider=flux-pro without prompt for stills up to 2048
+pixels of expansion per edge. Position x/y specifies the fraction of spare space
+to the left and above the source. Centered 4:5 video uses an intermediate ratio
+and a local crop. Preserve the returned settings on execute.
+For MiniMax H3 Max video expansion, set `provider="h3-max"` on `themes_expand_media`,
+a batch expand item or `quote_expansion`. Choose 480p, 768p (default) or 1080p
+with `outputResolution`. Prompt and seed are optional. For clips over five seconds,
+if Fal cannot quote overlap, offer shorter intervals. Keep provider and settings
+identical on execute. Omitting provider selects LTX for video.
 For a range where subjects cannot fit, use its returned expansion quote action;
 approve the price before executing with `themes_expand_media`. Pass the completed
 expanded generation and original range in `replacements` to render a single cut
@@ -188,6 +216,12 @@ and themeSelection in the original request only after the user asks to generate.
 
 For an explicit motion-reference edit or another direct video operation, call `themes_transform_shot` with the owned source video, thread, stable key, and one operation: `restyle` (materials or art direction), `camera_move` (a trajectory), `camera_angle` (a new viewpoint), or `relight` (sources, shadows and reflections). Describe the wanted change in `prompt`. An appearance still is optional. Select a continuous 2–15 second interval. Generate separate takes from the same source to compare alternatives. Poll with identical arguments and key. On completion call `themes_compare_shot` with the output generationRef. The review MP4 plays original left and edit right on one clock, with source audio. Inspect movement and identity before reporting success.
 
+
+## Static ads
+
+Use `themes_production_guide` with `topic: "static_ads"` or the [bundled workflow](references/production-guide.md#static_ads). Skip the motion picker. Generate clean art by default. For a generated typography proof or a supplied flattened ad, record the layout, remove the overlay copy with an image edit and inspect the clean result before restoring each block as native text. Keep packaging and logos intact. Use the still project for revisions and Figma import. Its Canvas link adds a separate editable copy.
+
+For style matching, inspect the original and clean plate side by side. Use line-level boxes in source pixels. Compare width, cap height, stroke contrast, terminals, spacing and fill against the proof. Match with editable faces such as Archivo Black 400, Anton 400, Barlow Condensed 900, Playfair Display 900, Lora 700, Roboto Slab 700, Pacifico 400, Space Mono 700 or Inter 400/700. The still editor’s Quick → Match styles from image compares a local proof against the clean plate. Review suggested faces, colors and placement before applying. Preserve the proof, check copy and line breaks at full size and disclose approximations.
 
 ## Generate the picture, then set the type
 
@@ -217,12 +251,6 @@ For restoring a generated image, removing artificial texture or rebuilding damag
 For document work, read [Thread Markdown operations](references/thread-context.md#saved-markdown-documents) before editing. These tools also work in the in-app chat agent. Use `themes_list_thread_files` to discover user documents, then `themes_read_thread_file` before editing. Preserve the stored `# Purpose` section and Markdown formatting; pass the current `version` on every edit, replacement, rename or delete. On conflict re-read and reconcile, never overwrite with a guessed newer revision. The complete document is limited to 256 KiB UTF-8, including Purpose. Generated `context.md` and media notes are separate and read-only. Use `themes_download_thread_file` for the saved result; a browser download path requires a browser session, not MCP OAuth. Do not apply media-generation steps to a file-only request.
 
 ## 2. Choose the model and read its guidance
-## Static ads
-
-Use `themes_production_guide` with `topic: "static_ads"` or the [bundled workflow](references/production-guide.md#static_ads). Skip the motion picker. Generate clean art by default. For a generated typography proof or a supplied flattened ad, record the layout, remove the overlay copy with an image edit and inspect the clean result before restoring each block as native text. Keep packaging and logos intact. Use the still project for revisions and Figma import. Its Canvas link adds a separate editable copy.
-
-For style matching, inspect the original and clean plate side by side. Use line-level boxes in source pixels. Compare width, cap height, stroke contrast, terminals, spacing and fill against the proof. Match with editable faces such as Archivo Black 400, Anton 400, Barlow Condensed 900, Playfair Display 900, Lora 700, Roboto Slab 700, Pacifico 400, Space Mono 700 or Inter 400/700. The still editor’s Quick → Match styles from image compares a local proof against the clean plate. Review suggested faces, colors and placement before applying. Preserve the proof, check copy and line breaks at full size and disclose approximations.
-
 
 For a new take of a saved shot, read its generation details and preserve the prompt, ordered references, and start and end frames. Use the historical model only when the user requests the original. Otherwise list current MCP-enabled models for the input mode and check candidates with themes_find_compatible using the actual prompt, frames and requested settings. Select a confirmed match and show its exact endpoint. If none match, report that before generating.
 
