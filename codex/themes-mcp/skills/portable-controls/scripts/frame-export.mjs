@@ -14,7 +14,8 @@ export async function exportFrame(render, name, copy, download = null) {
     return "Frame copied";
   }
   const blob = await render();
-  const filename = (name.replace(/[^a-z0-9_-]+/gi, "-").slice(0, 100) || "frame") + ".png";
+  const movie = blob.type.startsWith("video/webm");
+  const filename = (name.replace(/[^a-z0-9_-]+/gi, "-").slice(0, 100) || "frame") + (movie ? ".webm" : ".png");
   if (download) {
     const data = await new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -23,7 +24,7 @@ export async function exportFrame(render, name, copy, download = null) {
       reader.readAsDataURL(blob);
     });
     const result = await download({ contents: [{ type: "resource", resource: {
-      uri: "file:///" + filename, mimeType: "image/png", blob: data,
+      uri: "file:///" + filename, mimeType: blob.type, blob: data,
     } }] });
     if (result?.isError) throw Error("Download cancelled or blocked");
   } else {

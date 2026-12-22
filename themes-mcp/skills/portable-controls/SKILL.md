@@ -13,7 +13,35 @@ For inline tuning use the connected Themes tool `themes_ask_controls` with the p
 
 Keep a mapping between the returned panelId, the actual source revision and each field. Use at most 16 controls and 8 presets.
 
-For layered artwork pass `preview.kind="artwork"` with a transparent foreground per format. Use an existing authorized Themes media URL on a permitted resource origin. For private local images, keep them local and use the offline builder below with embedded PNG or WebP data URLs. Never paste large base64 payloads into chat. The builder renders the same live preview without a template. Example preview object for a background color and light slider:
+### Default for visual compositions
+
+Build new artwork and endcards as editable scenes. Keep the actual text, images, marks, shapes and lighting separate even when the user asks about one property. Quick pins are suggestions. The inspector exposes the other layer properties automatically. Send a panel like this:
+
+```json
+{
+  "title": "Endcard",
+  "controls": [],
+  "preview": {
+    "kind": "scene", "subject": "endcard",
+    "formats": [{"label":"1:1","width":1080,"height":1080}],
+    "layers": [
+      {"id":"bg","name":"Background","kind":"background","color":"#171717","light":90},
+      {"id":"headline","name":"Headline","kind":"text","text":"Hello","sizes":[90],"boxes":[[540,500,960,120]]}
+    ],
+    "quick": [{"layer":"bg","property":"color"},{"layer":"headline","property":"size"}]
+  }
+}
+```
+
+Use one background first, followed by image (src), text, rect or cross layers in drawing order. Each box is [center X, center Y, width, height] in output pixels, one per format. For a background, box center positions the glow and half its width gives the radius. Use #rrggbb colors, percentage scale and opacity, and degrees for rotation. Embed authorized preview images as PNG, WebP or JPEG data URLs or use allowed HTTPS origins. Optional fonts are objects with name and src (WOFF or WOFF2 data URL). Match text font to name. Keep private material offline. Keep hosted arguments below 256 KiB.
+
+For supported animation supply duration in seconds and keys like [{"layer":"headline","property":"opacity","time":0,"value":0},{"layer":"headline","property":"opacity","time":1,"value":100}]. Optional format is a zero-based index. Keys interpolate linearly. Scene animation export is silent WebM. Preserve saved cuts, audio, easing and more complex source timelines in their native editors.
+
+Keep IDs stable on revision. Read values.scene.edits and order by format index. Keys use formatIndex/layerId/property IDs. Preserve pins, keys, visibility and overrides. Treat any layer request as scoped to its named format and time. Return an updated editable scene when extending a control. The offline builder uses the same scene renderer without a template.
+
+### Single flattened foreground
+
+When only a baked foreground exists pass `preview.kind="artwork"` with a transparent foreground per format. Use an existing authorized Themes media URL on a permitted resource origin. For private local images, keep them local and use the offline builder below with embedded PNG or WebP data URLs. Never paste large base64 payloads into chat. The builder renders the same live preview without a template. Example preview object for a background color and light slider:
 
 ```json
 {

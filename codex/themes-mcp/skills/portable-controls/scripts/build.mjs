@@ -8,8 +8,11 @@ if (!source || !out?.endsWith(".html"))
     "Usage: node build.mjs panel.json preview.html [trusted-template.html]",
   );
 const spec = JSON.parse(await readFile(source, "utf8"));
-validatePanel(spec);
-validatePresets(spec);
+const scene = !template && spec.preview?.kind === "scene";
+if (!scene) {
+  validatePanel(spec);
+  validatePresets(spec);
+}
 const runtime = await readFile(
   new URL("./controls.mjs", import.meta.url),
   "utf8",
@@ -18,6 +21,8 @@ const css = await readFile(new URL("./theme.css", import.meta.url), "utf8");
 const artwork = !template && spec.preview?.kind === "artwork";
 const html = template
   ? await readFile(template, "utf8")
+  : scene ? `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;--panel-height:100dvh}</style><div id="scene"></div><!-- controls -->`
   : artwork ? `<!doctype html>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
@@ -46,7 +51,11 @@ document.title=spec.title;
 ${artwork ? await readFile(new URL("./frame-export.mjs", import.meta.url), "utf8") +
   await readFile(new URL("./artwork.mjs", import.meta.url), "utf8") +
   '\nwindow.preview=mountArtwork(document.querySelector("article"),spec.preview,spec.title);' : ""}
-window.panel=mountControls(document.getElementById('controls'),spec,{standalone:true,onChange:window.preview,onApply:window.applySettings});
+${scene ? await readFile(new URL("./frame-export.mjs", import.meta.url),"utf8") +
+  "\nconst SCENE_CSS="+JSON.stringify(await readFile(new URL("./scene.css",import.meta.url),"utf8"))+";\n"+
+  await readFile(new URL("./scene.mjs",import.meta.url),"utf8")+
+  '\nwindow.panel=mountScene(document.getElementById("scene"),spec,{onChange:window.preview});'
+  : "window.panel=mountControls(document.getElementById('controls'),spec,{standalone:true,onChange:window.preview,onApply:window.applySettings});"}
 </script>`;
 await writeFile(
   out,
