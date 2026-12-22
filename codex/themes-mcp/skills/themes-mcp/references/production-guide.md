@@ -127,10 +127,11 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Audio
 
-1. Set the intended delivery, pauses and music contrast. Open themes_voices_browse and use its inline player to compare voices. Keep the chosen voice ID and provider. Check exact names and pronunciation on a short read before producing the full take.
-2. After authorization use themes_voice_speak. Attach the approved runId with themes_attach_story_cut_audio and name, role and startSeconds. For an owned recording or score use themes_attach_story_cut_audio_reference with referenceId and gain from 0 to 1. Include cutId and expectedRevision.
-3. Use themes_audition_audio_on_shot for a sound or music offset against an owned shot. For an existing local HTML beat board, themes_beat_edit prepares a board patch only. For audio sync use waveform and listen to the track. Anchor key impacts to visible contact, let sound lead a reveal and leave space after a claim.
-4. Check source audioEnabled and overlapping tracks for doubled speech or music. Listen to voice alone, music and effects alone, then the exported mix at phone volume. A waveform helps find offsets and gaps. It cannot verify pronunciation or intelligibility.
+1. For repeat brand terms, resolve themes_pronunciation_context with the stable projectKey and language. Save the written term, spoken rendering, user intent and optional approved exampleRunId. Only mark explicit choices confirmed. Pass the same pronunciationContext into future voice calls and related productions. Preserve display copy. Audition the result.
+2. Set the intended delivery, pauses and music contrast. Open themes_voices_browse and use its inline player to compare voices. Keep the chosen voice ID and provider. Check exact names and pronunciation on a short read before producing the full take.
+3. After authorization use themes_voice_speak. Attach the approved runId with themes_attach_story_cut_audio and name, role and startSeconds. For an owned recording or score use themes_attach_story_cut_audio_reference with referenceId and gain from 0 to 1. Include cutId and expectedRevision.
+4. Use themes_audition_audio_on_shot for a sound or music offset against an owned shot. For an existing local HTML beat board, themes_beat_edit prepares a board patch only. For audio sync use waveform and listen to the track. Anchor key impacts to visible contact, let sound lead a reveal and leave space after a claim.
+5. Check source audioEnabled and overlapping tracks for doubled speech or music. Listen to voice alone, music and effects alone, then the exported mix at phone volume. A waveform helps find offsets and gaps. It cannot verify pronunciation or intelligibility.
 
 ## Analysis
 
