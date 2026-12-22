@@ -2,6 +2,7 @@
 
 | User request | Agent workflow |
 | --- | --- |
+| “Make a static ad” or “Make this ad editable in Figma” | Follow [static ads](production-guide.md#static_ads) for clean art or generated copy, text removal, editable Themes layers and Figma import. |
 | “Use our presenter with this product in three scenes” | Save the owned stills with `themes_save_reference_element`, using one named element per character, product or environment. Use `themes_find_reference_elements` to get versions. Pin them in `themes_use_reference_elements` and preview each scene. Reuse those exact versions when generating the scenes. |
 | “Swap the actor” or “change their jacket” | Use `themes_transform_shot` with `character_swap` or `wardrobe_swap`, an owned source and an owned reference. Describe the garment for wardrobe replacement. Review the original and the rendered take together. |
 | “Restore this generation” or “Fix the skin, lettering or rim” | Follow [image restoration](image-restoration.json) for written, blurred or depth-guided regeneration and optional product artwork, depth or normal references. Preserve the master and inspect native crops. |

@@ -134,11 +134,13 @@ export function sceneModel(scene) {
   };
 }
 
-export function mountScene(
-  root,
-  spec,
-  { onChange, download, ask, modeButton, allowed = [], saved } = {},
-) {
+/**
+ * @param {HTMLElement} root
+ * @param {object} spec
+ * @param {{viewport?: object, allowed?: string[], onChange?: Function, download?: Function, ask?: Function, modeButton?: HTMLElement, saved?: object}} [options]
+ */
+export function mountScene(root, spec, options = {}) {
+  const { onChange, download, ask, modeButton, allowed = [], saved, viewport } = options;
   const scene = spec.preview;
   const { layers, formats } = scene;
   const model = sceneModel(scene);
@@ -180,12 +182,20 @@ export function mountScene(
     return b;
   }
   const style = add(shadow, "style");
-  style.textContent = SCENE_CSS;
+  style.textContent = viewport?.css ?? SCENE_CSS;
   const layout = add(shadow, "div", null, "layout");
   const viewer = add(layout, "section", null, "viewer");
   const surface = add(viewer, "div", null, "surface");
   const frame = add(surface, "div", null, "frame");
   const canvas = add(frame, "canvas");
+  // The still editor supplies its own shaped SVG and inspector. Keep the same
+  // coordinate space, gestures, snapping, selection and zoom as inline scenes.
+  if (viewport) {
+    layout.style.gridTemplate = "minmax(0,1fr) / minmax(0,1fr)";
+    layout.style.height = "100%";
+    const artwork = add(frame, "slot");
+    artwork.style.cssText = "display:block;position:absolute;inset:0;pointer-events:none";
+  }
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", "Editable scene");
   let group = [];
@@ -531,6 +541,11 @@ export function mountScene(
     scopeButton.setAttribute("aria-pressed", String(linked));
   }
   const selection = add(scope, "strong");
+  if (viewport) {
+    sidebar.hidden = true;
+    exports.hidden = true;
+    toolbar.append(snapButton);
+  }
   const fields = add(content, "div", null, "fields");
   const askButton = button(content, "Ask Themes…", () => openAsk(), "ask");
   const question = add(content, "form", null, "question");
@@ -597,7 +612,7 @@ export function mountScene(
   };
   const get = (l, p) => model.value(state, l, fi, p, time);
   const animated = () => state.keys.some((k) => k.id.startsWith(fi + "/"));
-  const history = createHistory(state);
+  const history = viewport?.history ?? createHistory(state);
   const draft = () => ({
     scene: state,
     format: formats[fi].label,
@@ -606,6 +621,10 @@ export function mountScene(
     time,
   });
   function commit(key) {
+    if (viewport) {
+      viewport.transform(members().map(l => geometry(l)), key);
+      return;
+    }
     history.record(state, key);
     undo.disabled = !history.canUndo;
     redo.disabled = !history.canRedo;
@@ -631,6 +650,7 @@ export function mountScene(
     group = [];
     selected = null;
     tab = "Quick";
+    viewport?.select([]);
     question.hidden = true;
     askButton.hidden = false;
     render();
@@ -648,6 +668,7 @@ export function mountScene(
     const list = [...new Set(items.filter(selectable))];
     group = list.length > 1 ? list : [];
     selected = list.at(-1) ?? null;
+    viewport?.select(list.map(l => l.id));
     question.hidden = true;
     askButton.hidden = false;
     tab = keepLayers ? "Layers" : selected ? "Inspector" : "Quick";
@@ -722,12 +743,14 @@ export function mountScene(
       }
   }
   function choose(l, focus = false) {
+    if (viewport && !selectable(l)) return deselect();
     if (selected !== l) {
       question.hidden = true;
       askButton.hidden = false;
     }
     group = [];
     selected = l;
+    viewport?.select([l.id], focus);
     tab = "Inspector";
     render();
     panel.scrollTop = 0;
@@ -859,7 +882,7 @@ export function mountScene(
       canvas.height = height;
     }
     frame.style.setProperty("--ratio", width / height);
-    paint(canvas);
+    if (!viewport) paint(canvas);
     const active =
       playing || tab === "Quick" ? [] : members().map((l) => geometry(l));
     box.hidden = !active.length;
@@ -1110,6 +1133,7 @@ export function mountScene(
     if (ready && !busy && !e.shiftKey) choose(hit(e), true);
   };
   frame.oncontextmenu = (e) => {
+    if (viewport) return;
     e.preventDefault();
     if (ready && !busy && !drag) {
       if (!group.includes(hit(e))) choose(hit(e));
@@ -1303,6 +1327,10 @@ export function mountScene(
   }
   function render() {
     if (!ready) return;
+    if (viewport) {
+      transport.hidden = true;
+      return draw();
+    }
     for (const [i, b] of [...ratios.children].entries())
       b.setAttribute("aria-pressed", String(fi === i));
     if (group.length) {
@@ -1532,7 +1560,8 @@ export function mountScene(
     )
       return;
     e.preventDefault();
-    move(e.shiftKey ? "redo" : "undo");
+    if (viewport) viewport.move(e.shiftKey ? "redo" : "undo");
+    else move(e.shiftKey ? "redo" : "undo");
   }
   root.addEventListener("keydown", keyboard);
   function restore(data) {
@@ -1669,6 +1698,21 @@ export function mountScene(
         "Could not load scene artwork or fonts. Check the source assets.";
     });
   return {
+    sync(items, ids) {
+      if (!viewport) return;
+      const next = [layers[0], ...items];
+      // Keep references used by an active group drag stable.
+      layers.splice(0, layers.length, ...next.map(l => Object.assign(byId.get(l.id) ?? {}, l)));
+      byId.clear();
+      for (const l of layers) byId.set(l.id, l);
+      state.order[0] = layers.map(l => l.id);
+      state.edits[0] = {};
+      const list = ids.map(id => byId.get(id)).filter(selectable);
+      selected = list.at(-1) ?? null;
+      group = list.length > 1 ? list : [];
+      tab = selected ? "Inspector" : "Quick";
+      draw();
+    },
     destroy() {
       destroyed = true;
       resizeView.disconnect();

@@ -6,14 +6,14 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Start
 
-1. For editable cut changes (delay, stagger, zoom, easing, holds), call themes_ask_motion_editor FIRST with cutId and target on every refinement, even in review. Preview only. For ambiguity use themes_animation_discover with name movements. Only for a high-level brief without enough visual direction (e.g. “make an ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Keep an editable Themes cut and show themes_editor_open. See themes_production_guide.
+1. For editable cut changes (delay, stagger, zoom, easing, holds), call themes_ask_motion_editor FIRST with cutId and target on every refinement, even in review. Preview only. For ambiguity use themes_animation_discover with name movements. For static ads use themes_production_guide topic static_ads and skip motion selection. Only for a high-level brief without enough visual direction (e.g. “make a video ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. For video keep an editable Themes cut and show themes_editor_open. See themes_production_guide.
 2. For a new video style, derive reusable rules for appearance, camera, timing and gestures from the brief or reference. Save approved styles privately with themes_style_save when requested. Style design alone never starts production. When animating held poses with moving parts, try the Themes editor first. Call themes_animation_discover with category "preset" and name "scrapbook" for cutout tracks. Preview one gesture. Honor model choices and spending limits.
 3. For narrative work use themes_creative_direction catalog → storytelling. Carry the same beats through writing, staging and sound. For writing alone deliver the text directly.
-4. Read the brief and previous decisions. Preserve an approved look for revisions and variants. For a specific edit, single asset, script or inspection, go straight to that task.
+4. Read the brief and previous decisions. Preserve an approved look for revisions and variants. Go straight to specific edits.
 5. Use themes_styles_list and themes_style_get to restore a requested saved look. Only for an underspecified production brief call themes_present_motion_styles with {}. For more options use sampleSet such as drawn, cinema or clay. Keep the same signed-in Themes connector.
 6. After a successful picker call, end the turn. You may offer more looks or a blend in one line. Never duplicate the picker with a separate question tool or start research while waiting. If the picker fails, retry it alone with {}. On older clients use themes_creative_direction suggest with storyGoal moving-symbol, styleChoice open and previewFormat video, then send artStyleReview.presentation.arguments to themes_present. If widgets are unavailable, link the returned MP4s. Never replace the samples with previous cuts.
 7. Use themes_resolve_thread_request to establish the project thread. Call themes_select_motion_style only after a decision. For a picker reply set basis to chosen and copy the full label verbatim into both style and response. Use id only as filmId in the workflow. For a typed choice use the selected name and exact user phrase. For delegated supply an explicit instruction to choose the style and the chosen name. Keep that threadId for all shots. Never supply your own response.
-8. Once settled, restore the saved revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Decide which moments need new assets, then assemble in Themes. Report the editor link, saved revision and review status.
+8. For video restore the saved revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Report the editor link, saved revision and review status.
 
 ### Example
 
@@ -21,6 +21,61 @@ Use the section that matches the task. Check the connected tool schemas before c
 {
   "tool": "themes_present_motion_styles",
   "arguments": {}
+}
+```
+
+## Static_ads
+
+1. Confirm thread, format, references and exact copy with line breaks. Assign stable IDs per headline, offer, CTA and disclosure. Skip motion selection.
+2. Follow themes_production_guide topic generation per pass. Inspect the text-to-image or edit route and prompt guidance. Quote all passes within budget. Use themes_generate with modelSelection, same thread and distinct stable keys. Poll themes_wait_for_jobs.
+3. Without text (default), request space and contrast for each block without sending copy. For art alone use layers []. Skip removal if clean.
+4. With text, generate a proof with exact copy or use an existing ad. Keep the original. Inspect lettering at 100%. Match each line’s face, weight, size, tracking, fill, effects and alignment. Use approved copy. For pixel matching align one box per line and use Quick → Match styles from image with the original proof.
+5. Edit the proof to remove only overlay lettering, outlines and shadows. Restore texture. Preserve shapes, framing, packaging, logos and scene lettering. For painted regions use themes_inpaint_generation and poll themes_get_generation. Inspect at 100% for ghosts, drift and damaged print. Resolve defects before adding type.
+6. Call themes_create_still_layers with the verified plate and native layers back to front. Scale example boxes to source pixels. Return editorUrl and revision. For revisions read themes_get_still_layers then use themes_save_still_layers with expectedRevision and the full array.
+7. Preview with themes_ask_controls, controls: [], preview.kind=scene, subject=frame. Lock the clean image. Use native dimensions, center boxes and stable text IDs. Pin copy in Quick. On Apply convert boxes back to top-left pixels and save confirmed edits against the reviewed revision. Preserve other styles.
+8. Use canvasUrl and Add to Canvas on a blank canvas. For a three-second cut call themes_open_thread_cut with stillProjectId and expectedStillRevision. Bundled fonts travel with editable copy. Check other fonts for Inter substitution. Show themes_editor_open in canvas or timeline and reuse cutId.
+9. For Figma use themes_export_still_layers. Verify revision. Run figma/code.js in a local development plugin. Edit and restore native text. Check fonts, wrapping, contrast and effects against preview.png from Export ZIP. Hide copy to verify the clean plate. Report unverified destinations.
+
+### Example
+
+```json
+{
+  "tool": "themes_create_still_layers",
+  "arguments": {
+    "threadId": "replace-thread",
+    "name": "Launch 4x5",
+    "idempotencyKey": "launch-4x5-v1",
+    "source": {
+      "kind": "generation",
+      "handle": "gref_00000000000000000000000000000000"
+    },
+    "layers": [
+      {
+        "id": "headline",
+        "text": "Doors open Friday",
+        "x": 64,
+        "y": 84,
+        "width": 952,
+        "style": {
+          "family": "Inter",
+          "weight": 700,
+          "size": 80,
+          "fill": "#ffffff"
+        }
+      },
+      {
+        "id": "cta",
+        "text": "Get tickets",
+        "x": 64,
+        "y": 1180,
+        "style": {
+          "family": "Inter",
+          "size": 44,
+          "fill": "#ffffff"
+        }
+      }
+    ]
+  }
 }
 ```
 
