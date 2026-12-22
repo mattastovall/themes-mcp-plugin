@@ -36,6 +36,7 @@ output:empty {
 }
 .surface {
   display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   place-items: center;
   flex: 1;
   min-height: 0;
@@ -44,7 +45,9 @@ output:empty {
 }
 .frame {
   position: relative;
-  width: min(calc(100cqw - 22px), calc((100cqh - 26px) * var(--ratio)));
+  width: calc(
+    min(100cqw - 22px, (100cqh - 26px) * var(--ratio)) * var(--zoom, 1)
+  );
   aspect-ratio: var(--ratio);
   touch-action: none;
 }
@@ -388,4 +391,55 @@ output {
   background: var(--color-main);
   border-radius: 6px;
   padding: 3px 7px;
+}
+
+.surface.grab,
+.surface.grab * {
+  cursor: grab;
+}
+.surface.panning,
+.surface.panning * {
+  cursor: grabbing;
+}
+.zoom {
+  display: flex;
+  align-items: center;
+  margin-left: auto;
+  background: var(--color-main);
+  border-radius: 10px;
+}
+.zoom button {
+  font-size: 12px;
+  min-width: 48px;
+  padding: 0 4px;
+}
+.zoom .icon {
+  min-width: 32px;
+  font-size: 18px;
+}
+.viewer {
+  container-type: inline-size;
+}
+@container (max-width:420px) {
+  .toolbar nav button {
+    min-width: 32px;
+    padding-inline: 3px;
+    font-size: 12px;
+  }
+  .zoom button {
+    min-width: 38px;
+    padding: 0 1px;
+    font-size: 11px;
+  }
+  .zoom .icon {
+    min-width: 25px;
+    font-size: 16px;
+  }
+  .exports .primary {
+    padding: 0 6px;
+    font-size: 12px;
+  }
+  .exports .icon {
+    min-width: 28px;
+  }
 }

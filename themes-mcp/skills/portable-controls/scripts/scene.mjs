@@ -249,8 +249,165 @@ export function mountScene(
     button(ratios, f.label, () => {
       pause();
       fi = i;
+      changeView(1);
       render();
     });
+  // Keep the viewport separate from the artwork, history and export canvas.
+  let zoom = 1,
+    offsetX = 0,
+    offsetY = 0,
+    space = false,
+    pan,
+    gestureScale;
+  const touches = new Map();
+  const zoomBar = add(toolbar, "div", null, "zoom");
+  const minus = icon(zoomBar, "Zoom out", "−", () => changeView(zoom / 1.25));
+  const fit = button(zoomBar, "Fit", () => changeView(1));
+  fit.setAttribute("aria-label", "Fit canvas");
+  fit.title =
+    "Fit canvas · Pinch or ⌘/Ctrl + wheel to zoom · Space-drag to pan";
+  const plus = icon(zoomBar, "Zoom in", "+", () => changeView(zoom * 1.25));
+  zoomBar.addEventListener("click", (e) => {
+    if (e.detail > 0) canvas.focus({ preventScroll: true });
+  });
+  function changeView(next, anchor, dx = 0, dy = 0) {
+    const r = surface.getBoundingClientRect();
+    const ratio = formats[fi].width / formats[fi].height;
+    const base = Math.min(r.width - 22, (r.height - 26) * ratio);
+    const scale = Math.max(1, Math.min(8, next));
+    const factor = scale / zoom;
+    const x = Number.isFinite(anchor?.clientX)
+      ? anchor.clientX - r.left - r.width / 2
+      : 0;
+    const y = Number.isFinite(anchor?.clientY)
+      ? anchor.clientY - r.top - r.height / 2
+      : 0;
+    // The same point in the artwork stays under the cursor as the view scales.
+    const limit = (value, span) => Math.max(-span, Math.min(span, value));
+    offsetX = limit(
+      x + (offsetX - x) * factor + dx,
+      Math.max(0, (base * (scale - 1)) / 2),
+    );
+    offsetY = limit(
+      y + (offsetY - y) * factor + dy,
+      Math.max(0, (base * (scale - 1)) / (2 * ratio)),
+    );
+    zoom = scale;
+    frame.style.setProperty("--zoom", zoom);
+    frame.style.translate = offsetX + "px " + offsetY + "px";
+    fit.textContent = zoom === 1 ? "Fit" : Math.round(zoom * 100) + "%";
+    minus.disabled = zoom === 1;
+    plus.disabled = zoom === 8;
+  }
+  const resizeView = new ResizeObserver(() => changeView(zoom));
+  resizeView.observe(surface);
+  surface.addEventListener(
+    "wheel",
+    (e) => {
+      const magnify = e.ctrlKey || e.metaKey;
+      if (!ready || busy || (!magnify && zoom === 1)) return;
+      e.preventDefault();
+      if (drag || pan || touches.size || gestureScale) return;
+      const unit =
+        e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? surface.clientHeight : 1;
+      const dy = e.deltaY * unit;
+      if (magnify) {
+        const speed = e.ctrlKey
+          ? Math.max(0.0025, Math.min(0.01, 0.25 / Math.abs(dy)))
+          : 0.0025;
+        changeView(zoom * Math.exp(-dy * speed), e);
+      } else changeView(zoom, null, -e.deltaX * unit, -dy);
+    },
+    { passive: false },
+  );
+  // WebKit emits gesture events instead of Chromium's Ctrl-wheel pinch.
+  for (const event of ["gesturestart", "gesturechange", "gestureend"]) {
+    surface.addEventListener(
+      event,
+      (e) => {
+        if (!ready || busy || drag || touches.size) return;
+        e.preventDefault();
+        if (event === "gesturestart") gestureScale = zoom;
+        else if (event === "gestureend") gestureScale = null;
+        else if (gestureScale && Number.isFinite(e.scale))
+          changeView(gestureScale * e.scale, e);
+      },
+      { passive: false },
+    );
+  }
+  function setSpace(e) {
+    if (e.type === "keydown") {
+      if (
+        e.code !== "Space" ||
+        (!surface.matches(":hover") && shadow.activeElement !== canvas) ||
+        shadow.activeElement?.matches("input,textarea,select,button")
+      )
+        return;
+      e.preventDefault();
+      space = true;
+    } else if (e.type === "blur" || e.code === "Space") space = false;
+    surface.classList.toggle("grab", space);
+  }
+  window.addEventListener("keydown", setSpace);
+  window.addEventListener("keyup", setSpace);
+  window.addEventListener("blur", setSpace);
+  function pinch() {
+    const [a, b] = touches.values();
+    return {
+      clientX: (a.clientX + b.clientX) / 2,
+      clientY: (a.clientY + b.clientY) / 2,
+      distance: Math.max(
+        1,
+        Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY),
+      ),
+    };
+  }
+  surface.addEventListener("pointerdown", (e) => {
+    if (!ready || busy) return;
+    if (e.pointerType === "touch") {
+      touches.set(e.pointerId, e);
+      if (touches.size < 2) return;
+      if (drag) {
+        clearTimeout(drag.timer);
+        drag = null;
+        marquee.hidden = true;
+        guides.replaceChildren();
+        history.endGroup();
+      }
+    } else if (!drag && !pan && (e.button === 1 || (space && e.button === 0))) {
+      pan = e;
+      surface.classList.add("panning");
+    } else return;
+    e.preventDefault();
+    e.stopPropagation();
+    surface.setPointerCapture(e.pointerId);
+  });
+  surface.addEventListener("pointermove", (e) => {
+    if (pan?.pointerId === e.pointerId) {
+      changeView(zoom, null, e.clientX - pan.clientX, e.clientY - pan.clientY);
+      pan = e;
+    } else if (touches.has(e.pointerId)) {
+      const before = touches.size === 2 ? pinch() : null;
+      touches.set(e.pointerId, e);
+      if (!before) return;
+      const after = pinch();
+      changeView(
+        (zoom * after.distance) / before.distance,
+        before,
+        after.clientX - before.clientX,
+        after.clientY - before.clientY,
+      );
+    }
+  });
+  for (const event of ["pointercancel", "pointerup", "lostpointercapture"]) {
+    surface.addEventListener(event, (e) => {
+      touches.delete(e.pointerId);
+      if (pan?.pointerId === e.pointerId) {
+        pan = null;
+        surface.classList.remove("panning");
+      }
+    });
+  }
   const exports = add(toolbar, "div", null, "exports");
   const copy = icon(exports, "Copy frame", "", () => output("copy"));
   copy.innerHTML =
@@ -722,7 +879,10 @@ export function mountScene(
     for (const candidate of candidates) {
       const distance = Math.abs(candidate.delta - delta);
       // Favor the canvas center and outer boundaries over nearby artwork.
-      if (distance <= tolerance * 0.6 && [0, size / 2, size].includes(candidate.line)) {
+      if (
+        distance <= tolerance * 0.6 &&
+        [0, size / 2, size].includes(candidate.line)
+      ) {
         nearest = candidate;
         break;
       }
@@ -1448,6 +1608,10 @@ export function mountScene(
   return {
     destroy() {
       destroyed = true;
+      resizeView.disconnect();
+      window.removeEventListener("keydown", setSpace);
+      window.removeEventListener("keyup", setSpace);
+      window.removeEventListener("blur", setSpace);
       pause();
       clearTimeout(drag?.timer);
       clearTimeout(toast);
