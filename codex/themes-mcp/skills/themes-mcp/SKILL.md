@@ -625,3 +625,13 @@ For a local revision, open the existing card and read its current revision. Rend
 3. In a Themes checkout, save the kit JSON and run `bun scripts/elements/shot-board.ts kit.json shot-03`. Open `shot-03/board.html` to scrub the actual Three.js scene. For camera stills run Blender in background with `--factory-startup --disable-autoexec --python-exit-code 1 --python plugins/themes-mcp/skills/themes-mcp/scripts/render-shot-preview.py -- shot-03 15`. Repeat at other distinct frames. Review `shot-03/frames.html` and keep the GLB, scene JSON and .blend with the shot.
 4. In Themes, pass the returned scene to `themes_elements_create` or save a new Element version. `themes_elements_render` returns axis views of the model and a presentation object ready for `themes_present`. Use a camera-rendered still for pose or lighting decisions. For an authorized Themes presentation of a local PNG, use `themes_create_reference_upload`, PUT the bytes with the returned headers, and call `themes_commit_reference`. Use its returned imageUrl in `themes_present` as groups[].items[].media[] with type image. Group by shot, label the frame and camera, and set selection to one for a camera choice or none for inspection. Keep the stable referenceId for later sessions and refresh expiring links. Offline reviewers can deliver the local HTML board and source files.
 5. After selection, attach the chosen shot through the destination cut's owned-media workflow. Keep other shots, captions and the original mix editable. A camera selection applies to that framing; delivery approval belongs to the exported revision.
+
+## Review a finished render
+
+Call `themes_measure_render` with an owned video or supply a small MP4 proxy as `source.mp4Base64` via code. Keep frame cadence and audio intact. Never paste large media into chat.
+
+```json
+{"source":{"threadId":"THREAD","generationRef":{"kind":"generation","handle":"gref_0123456789abcdef0123456789abcdef"}},"startSeconds":0,"durationSeconds":8,"fps":30,"detailEvery":10}
+```
+
+For longer films request overlapping windows up to 12 seconds each and merge by source time. Returned frames are resampled offsets. Use detailEvery 1 at joins. Inspect the frame before and after each candidate cut for flashes. Compare edge balance and tracked displacement against the intended composition and movement. Inspect a larger preview for missed text, actual product overlap and identity. Use timed transcript evidence for speech sync, never mix peaks. Check confirmed cues with themes_validate_subtitles and confirmed cuts with themes_film_analyze_pacing. Inspect playback and remeasure after edits.
