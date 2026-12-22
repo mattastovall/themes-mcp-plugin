@@ -289,6 +289,15 @@ export function mountScene(
       render();
     });
   const scope = add(panel, "div", null, "scope");
+  let snapping = true;
+  const snapButton = button(scope, "Snap", () => {
+    snapping = !snapping;
+    snapButton.setAttribute("aria-pressed", String(snapping));
+  });
+  snapButton.setAttribute("aria-pressed", "true");
+  snapButton.setAttribute("aria-label", "Snap");
+  snapButton.title =
+    "Snap to edges, centers and angles. Hold Option or Alt to move freely.";
   const scopeButton = button(scope, "All formats", () => {
     linked = !linked;
     updateScope();
@@ -677,6 +686,55 @@ export function mountScene(
     }
     return layers[0];
   }
+  const guides = add(frame, "div", null, "guides");
+  function snapTargets(items) {
+    const peers = layers
+      .filter((l) => selectable(l) && !items.some((g) => g.l === l))
+      .map((l) => geometry(l));
+    const { width, height } = formats[fi];
+    const bounds = extent(items);
+    return ["x", "y"].map((axis) => {
+      const size = axis === "x" ? width : height;
+      const radius = axis === "x" ? bounds.w : bounds.h;
+      const edges = new Set([0, size]),
+        centers = new Set([size / 2]);
+      for (const g of peers) {
+        const r = axis === "x" ? g.dx : g.dy;
+        centers.add(g[axis]);
+        edges.add(g[axis] - r);
+        edges.add(g[axis] + r);
+      }
+      const candidates = [];
+      function target(line, offset) {
+        if (line >= 0 && line <= size)
+          candidates.push({ line, delta: line - bounds[axis] - offset });
+      }
+      for (const line of centers) target(line, 0);
+      for (const line of edges) {
+        target(line, -radius);
+        target(line, radius);
+      }
+      return { axis, size, candidates };
+    });
+  }
+  function align({ axis, size, candidates }, delta, tolerance) {
+    let nearest;
+    for (const candidate of candidates) {
+      const distance = Math.abs(candidate.delta - delta);
+      // Favor the canvas center and outer boundaries over nearby artwork.
+      if (distance <= tolerance * 0.6 && [0, size / 2, size].includes(candidate.line)) {
+        nearest = candidate;
+        break;
+      }
+      if (distance <= tolerance && (!nearest || distance < nearest.distance))
+        nearest = { ...candidate, distance };
+    }
+    if (!nearest) return delta;
+    const line = add(guides, "div", null, "guide " + axis);
+    line.style[axis === "x" ? "left" : "top"] =
+      (nearest.line / size) * 100 + "%";
+    return nearest.delta;
+  }
   function sweep(d, px, py) {
     const x = (px + d.px) / 2,
       y = (py + d.py) / 2,
@@ -752,6 +810,7 @@ export function mountScene(
         d.items = members().map((l) => geometry(l));
         if (!d.items.length) return;
         d.center = group.length ? extent(d.items) : d.items[0];
+        if (!d.handle) d.targets = snapTargets(d.items);
         if (group.length && d.handle) d.snapshots = groupTransform();
       }
     }
@@ -762,24 +821,48 @@ export function mountScene(
     }
     if (!d.center) return;
     const { x, y, rotation, scale } = d.center;
+    guides.replaceChildren();
+    const snap = snapping && !e.altKey;
     if (d.handle === "Rotate") {
       const a = Math.atan2(py - y, px - x) - Math.atan2(d.py - y, d.px - x);
       let angle =
         rotation + (Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI;
-      if (e.shiftKey) angle = Math.round(angle / 15) * 15;
+      const step = e.shiftKey ? 15 : 45;
+      const nearest = Math.round(angle / step) * step;
+      if (
+        !e.altKey &&
+        (e.shiftKey || (snap && Math.abs(nearest - angle) <= 3))
+      ) {
+        angle = nearest;
+        add(guides, "span", angle + "°", "snap-label");
+      }
       if (d.snapshots) transform(d.snapshots, 1, angle);
       else model.set(state, selected, fi, "rotation", angle, time, linked);
     } else if (d.handle === "Resize") {
-      const ratio =
+      let ratio =
         Math.hypot(px - x, py - y) /
         Math.max(1, Math.hypot(d.px - x, d.py - y));
+      const pct = scale ?? 100;
+      if (snap && Math.abs(pct * ratio - 100) <= 2) {
+        ratio = 100 / pct;
+        add(guides, "span", "100%", "snap-label");
+      }
       if (d.snapshots) transform(d.snapshots, ratio, 0);
       else model.set(state, selected, fi, "scale", scale * ratio, time, linked);
-    } else
-      for (const g of d.items) {
-        model.set(state, g.l, fi, "x", g.x + px - d.px, time, linked);
-        model.set(state, g.l, fi, "y", g.y + py - d.py, time, linked);
+    } else {
+      let dx = px - d.px,
+        dy = py - d.py;
+      if (snap) {
+        const tolerance =
+          (5 * canvas.width) / canvas.getBoundingClientRect().width;
+        dx = align(d.targets[0], dx, tolerance);
+        dy = align(d.targets[1], dy, tolerance);
       }
+      for (const g of d.items) {
+        model.set(state, g.l, fi, "x", g.x + dx, time, linked);
+        model.set(state, g.l, fi, "y", g.y + dy, time, linked);
+      }
+    }
     commit("drag");
     draw();
     refreshInputs();
@@ -793,6 +876,7 @@ export function mountScene(
         clearTimeout(d.timer);
         drag = null;
         marquee.hidden = true;
+        guides.replaceChildren();
         history.endGroup();
         if (e.type === "pointerup" && !d.moved && !d.handle && d.target) {
           if (d.shift) toggle(d.target);
