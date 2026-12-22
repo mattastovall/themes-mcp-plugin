@@ -646,6 +646,15 @@ Call `themes_measure_render` with an owned video or supply a small MP4 proxy as 
 
 For longer films request overlapping windows up to 12 seconds each and merge by source time. Returned frames are resampled offsets. Use detailEvery 1 at joins. Inspect the frame before and after each candidate cut for flashes. Compare edge balance and tracked displacement against the intended composition and movement. Inspect a larger preview for missed text, actual product overlap and identity. Use timed transcript evidence for speech sync, never mix peaks. Check confirmed cues with themes_validate_subtitles and confirmed cuts with themes_film_analyze_pacing. Inspect playback and remeasure after edits.
 
+## Optimize a 3D product shot against the brief
+
+Discover and execute `themes_optimize_3d_shot` for joint framing, contact, material and motion review. Use a pinned revision or inline bindings as below, with 3–600 frames. The tool renders upright world-space proxies. Never send untrusted source or claim the proxy is the final scene. Obtain the actual geometry dimensions and pivots first.
+
+- List the hero first. Give each box or upright cylinder a unique tracked target, size and bottom-center base. Use move only on axes that may shift as a unit. For a stack list each support before its dependent, set support to its name and allow y motion. Protect physical drop axes. The solver checks half frames, so inspect fast crossings separately.
+- Model a camera rig with world x/y center, pitch in radians (positive above the subject), positive boom position.z, focal length in sensor heights and aspect width/height. Specify maxShift, optional maxWiden and release frame for a return to neutral. Existing rig translation keys are locked. Set margin and bottom for title and subtitle reserves.
+- Supply roughness, metalness, key light and optional PNG hero albedo. Request includeSheet to inspect the original and winning rows. Sample impact, label reveal, both sides of the cut and hero hold. Contrast and highlight coverage are pixel estimates, not OCR or calibrated exposure. Weight, anticipation, attention and energy are motion and composition proxies. Set intent to the actual brief. Preserve stylized exaggeration by omitting conflicting motion rules.
+- Inspect trials and selectedTrial. Use the returned experiment with themes_scene_preview on the same revision. Confirm that the rig, pivot, materials and light match the proxy. Check actual pixels, velocity at cuts and full-speed playback. Only then consider promoting a reviewed experiment. needs-review returns no patch.
+
 ## Repair motion inside a 3D scene
 
 Discover and execute `themes_repair_3d_motion` before compositing. Pass source as {sceneId,revision} for an owned scene or {frames,fps,bindings} for an inline experiment. Bindings use seconds and slopes in units per second. Specify rules only for axes with an approved intent. Each rule replaces the whole keyed interval on that channel when it fails. Split complex choreography into independently tracked rigs first. Never pass arbitrary source code to the repair tool.
