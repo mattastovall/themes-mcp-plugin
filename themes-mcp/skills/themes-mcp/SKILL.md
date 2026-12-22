@@ -644,6 +644,16 @@ Call `themes_measure_render` with an owned video or supply a small MP4 proxy as 
 
 For longer films request overlapping windows up to 12 seconds each and merge by source time. Returned frames are resampled offsets. Use detailEvery 1 at joins. Inspect the frame before and after each candidate cut for flashes. Compare edge balance and tracked displacement against the intended composition and movement. Inspect a larger preview for missed text, actual product overlap and identity. Use timed transcript evidence for speech sync, never mix peaks. Check confirmed cues with themes_validate_subtitles and confirmed cuts with themes_film_analyze_pacing. Inspect playback and remeasure after edits.
 
+## Repair motion inside a 3D scene
+
+Discover and execute `themes_repair_3d_motion` before compositing. Pass source as {sceneId,revision} for an owned scene or {frames,fps,bindings} for an inline experiment. Bindings use seconds and slopes in units per second. Specify rules only for axes with an approved intent. Each rule replaces the whole keyed interval on that channel when it fails. Split complex choreography into independently tracked rigs first. Never pass arbitrary source code to the repair tool.
+
+- For a rigid drop from rest specify kind drop, target, position axis as property, contact and landing frames and floor in local coordinates (positive up, include pivot offset). Use a supported surface, one rebound and a resting endpoint. The drop defines gravity. Flight time fixes the apex.
+- For an uninterrupted move specify kind travel with target, property and optional cut frame. Use space distance for a positive camera boom distance along a fixed optical axis with constant focal length. This keeps apparent size moving smoothly across a cut. Linear space eases a position or unwrapped rotation between resting endpoints. Preserve intentional changes of direction and jumps by excluding those tracks.
+- For a smooth intensity ramp use kind light with property intensity on a named light. Preserve hard lighting cuts by omitting them. Confirm the worker supports intensity before rendering.
+
+Review audit and experiment. A needs-review or unchanged result leaves the source alone. For repaired results send the complete experiment to themes_scene_preview on the same revision. Inspect the actual geometry, floor contact, silhouettes, shadows and frames around the join with themes_scene_analyze. Check the exported motion with themes_decompose_camera and watch at speed. Promote only an accepted experiment with themes_scene_edit and the matching expectedRevision. Curve checks alone cannot certify pixels, camera aim, collisions or exposure.
+
 ## Repair an editable render and recheck it
 
 Use `themes_repair_render` via discovery and execution for a reversible film preview. Work on a copy. Use a clean caption-free plate with the original mix, an owned thread generation or a small inline MP4. Keep the whole request under 256 KiB. Use the same window and fps for every measurement. Frame indices start at zero and ends are exclusive.
