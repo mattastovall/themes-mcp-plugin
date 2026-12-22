@@ -648,6 +648,10 @@ Call `themes_measure_render` with an owned video or supply a small MP4 proxy as 
 
 For longer films request overlapping windows up to 12 seconds each and merge by source time. Returned frames are resampled offsets. Use detailEvery 1 at joins. Inspect the frame before and after each candidate cut for flashes. Compare edge balance and tracked displacement against the intended composition and movement. Inspect a larger preview for missed text, actual product overlap and identity. Use timed transcript evidence for speech sync, never mix peaks. Check confirmed cues with themes_validate_subtitles and confirmed cuts with themes_film_analyze_pacing. Inspect playback and remeasure after edits.
 
+## Fit video to editable 3D
+
+Discover themes_reconstruct_scene and execute it with an owned clip or short inline MP4. Inspect themes_solve_camera, themes_reconstruct_environment and themes_reconstruct_actors for assumptions. Supply landmarks for calibration and world joints for performances. Compare stage initial with themes_refine_reconstruction. Send scene to themes_scene_create, render, then compare actual footage with themes_match_reference. Report missing tracks and assumed scale. Read [the reference workflow](references/video-reconstruction.md).
+
 ## Optimize a 3D product shot against the brief
 
 Discover and execute `themes_optimize_3d_shot` for joint framing, contact, material and motion review. Use a pinned revision or inline bindings as below, with 3–600 frames. The tool renders upright world-space proxies. Never send untrusted source or claim the proxy is the final scene. Obtain the actual geometry dimensions and pivots first.
