@@ -14,10 +14,6 @@
   },
   "animation-principles": {
     "plan": "For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.",
-    "repair": "For a floaty impact inspect the final gaps and remove premature braking. For stiff motion trace the arc and offset secondary settling. Compare at 1× and in frame strips. Read animation-principles via themes_skills with action read and source bundled for timing, type, physics and 3D examples."
-  },
-  "interaction-motion": {
-    "plan": "For live UI create or audit feedback by task frequency, input and state. Respond immediately to repeated actions. Anchor transitions to their trigger and retarget interrupted motion from its visible position.",
-    "repair": "Check rapid reversal, keyboard focus, pending and failed actions. With reduced motion skip travel and preserve state feedback even without transition events. Read interaction-motion via themes_skills with action read and source bundled for component trials and audit steps."
+    "repair": "Check sampled tracks with themes_validate_motion for gravity, signed camera velocity, acceleration, volume and settling. Repair failed intervals and recheck frame by frame and at 1×. Read animation-principles via themes_skills with action read and source bundled for film examples."
   }
 }

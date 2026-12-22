@@ -252,7 +252,7 @@ Use the section that matches the task. Check the connected tool schemas before c
 ## Animation
 
 1. For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.
-2. For a floaty impact inspect the final gaps and remove premature braking. For stiff motion trace the arc and offset secondary settling. Compare at 1× and in frame strips. Read animation-principles via themes_skills with action read and source bundled for timing, type, physics and 3D examples.
+2. Check sampled tracks with themes_validate_motion for gravity, signed camera velocity, acceleration, volume and settling. Repair failed intervals and recheck frame by frame and at 1×. Read animation-principles via themes_skills with action read and source bundled for film examples.
 
 ### Example
 

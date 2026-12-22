@@ -5,7 +5,7 @@ description: Design or diagnose animation in Themes films, motion graphics, kine
 
 # Direct one movement
 
-Name what should catch the eye, the event it must hit and what should continue afterward. Preserve approved frames, style, sound cues and physical constraints. For a shot sequence use [visual pacing](../visual-pacing/SKILL.md) and [cinematic choreography](../cinematic-choreography/SKILL.md). For controls operated by a person use [interaction motion](../interaction-motion/SKILL.md).
+Name what should catch the eye, the event it must hit and what should continue afterward. Preserve approved frames, style, sound cues and physical constraints. For a shot sequence use [visual pacing](../visual-pacing/SKILL.md) and [cinematic choreography](../cinematic-choreography/SKILL.md). Keep the subject, camera and supporting layers on one frame clock.
 
 For subjective refinements to a saved cut open `themes_ask_motion_editor` first with cutId and target. For local work use `themes_ask_controls` with a replay and relevant parameters. Respect precise one-off instructions and declined controls. Preview before applying. For implementation inspect `themes_animation_discover` for supported movements, units and properties. Examples below are starting points, not tool arguments. A critique alone authorizes no edits or renders.
 
@@ -58,6 +58,25 @@ Group by meaning and stagger in reading order. For four words at 30 fps try star
 ## Spatial animation
 
 Set world units, pivot, support plane and camera target before keying. For a turntable, center the pivot on the product base, test a quarter turn and inspect the label edge-on. For an orbit, hold the product fixed and track near and far landmarks for parallax. Inspect a side view for sliding, intersections and broken joint arcs. Check the delivery camera for silhouette and focus. Bake dependent simulations only after timing is stable. For compositing retain the evaluated pose and camera per frame. See [engine motion](../cinematic-choreography/references/engine-motion.md).
+
+## Validate a movement
+
+When frame samples are available, call `themes_validate_motion` before rendering. Supply fps, firstFrame, step in frames and a tolerance for each physical assumption. Use actual output coordinates for a projected move. Keep units consistent. Never infer a measurement from a prompt.
+
+```json
+{"fps":30,"checks":[
+  {"kind":"gravity","label":"ball rise","firstFrame":30,"step":5,"samples":[0,20,35,50,100],"rest":"end","tolerance":1},
+  {"kind":"acceleration","label":"fall in px","firstFrame":0,"samples":[0,0.55,2.2,4.95],"target":990,"tolerance":0.01},
+  {"kind":"continuity","label":"pullback width","firstFrame":47,"before":[400,380,361],"after":[200,190,180.5],"metric":"logSize","tolerance":0.03},
+  {"kind":"volume","label":"contact","firstFrame":30,"scales":[{"x":1.1,"y":0.82,"z":1.1}],"tolerance":0.02},
+  {"kind":"settling","label":"hero title opacity","firstFrame":48,"samples":[0.7,0.95,1,1,1],"target":1,"byFrame":50,"tolerance":0.01}
+]}
+```
+
+- Split free flight at contacts and apexes. Use gravity only for constant projected acceleration. Its expected positions preserve timing and endpoints. For acceleration use signed units per second squared. Check the interpolated frames too.
+- For a carry across a cut use three consecutive samples ending on the outgoing shot and three starting on the incoming shot. Compare each position axis in units per second or log size per second for a pullback. Allow an intentional rest only where motivated. A bounce reverses speed and is a separate event.
+- Use actual 3D scale ratios for volume. A silhouette alone cannot establish depth. For settling include the deadline and the full intended hold so a late rebound is visible.
+- Within approved scope, repair only the failing span, sample it again and rerun the same checks. Report residual failures. Keep intentionally stylized timing when requested. Mathematical checks cover supplied data only. Verify the rendered action and adjacent cuts at speed.
 
 ## Diagnosis and repair
 
