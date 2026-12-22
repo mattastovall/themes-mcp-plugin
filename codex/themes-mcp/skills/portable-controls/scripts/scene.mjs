@@ -188,6 +188,12 @@ export function mountScene(
   const canvas = add(frame, "canvas");
   canvas.tabIndex = 0;
   canvas.setAttribute("aria-label", "Editable scene");
+  let group = [];
+  const outlines = add(frame, "div", null, "members");
+  const marquee = add(frame, "div", null, "marquee");
+  marquee.hidden = true;
+  canvas.title =
+    "Shift-click to toggle layers. Drag on empty space or hold and drag to select an area.";
   const box = add(frame, "div", null, "outline");
   box.hidden = true;
   for (const [name, symbol] of [
@@ -202,6 +208,17 @@ export function mountScene(
         return;
       e.preventDefault();
       const p = name === "Resize" ? "scale" : "rotation";
+      if (group.length) {
+        const delta = ["ArrowUp", "ArrowRight"].includes(e.key) ? 1 : -1;
+        transform(
+          groupTransform(),
+          p === "scale" ? 1 + delta / 100 : 1,
+          p === "rotation" ? delta : 0,
+        );
+        commit();
+        render();
+        return;
+      }
       edit(
         selected,
         p,
@@ -307,7 +324,11 @@ export function mountScene(
     question.hidden = false;
     askButton.hidden = true;
     prompt.placeholder =
-      "What should change on " + (selected?.name ?? "this scene") + "?";
+      "What should change on " +
+      (group.length
+        ? group.length + " layers"
+        : (selected?.name ?? "this scene")) +
+      "?";
     prompt.setAttribute("aria-label", prompt.placeholder);
     prompt.focus();
   }
@@ -318,7 +339,11 @@ export function mountScene(
       "Edit " +
       spec.title +
       " · " +
-      (selected ? selected.name + " (" + selected.id + ")" : "whole scene") +
+      (group.length
+        ? group.map((l) => l.name + " (" + l.id + ")").join(", ")
+        : selected
+          ? selected.name + " (" + selected.id + ")"
+          : "whole scene") +
       " · " +
       (linked ? "all formats" : formats[fi].label) +
       " at " +
@@ -348,6 +373,7 @@ export function mountScene(
     scene: state,
     format: formats[fi].label,
     selection: selected?.id ?? null,
+    ...(group.length ? { selectionIds: group.map((l) => l.id) } : {}),
     time,
   });
   function commit(key) {
@@ -373,6 +399,7 @@ export function mountScene(
     draw();
   }
   function deselect() {
+    group = [];
     selected = null;
     tab = "Quick";
     question.hidden = true;
@@ -380,23 +407,97 @@ export function mountScene(
     render();
     panel.scrollTop = 0;
   }
-  viewer.addEventListener("pointerdown", (e) => {
-    if (
-      !ready ||
-      busy ||
-      drag ||
-      e.button !== 0 ||
-      frame.contains(e.target) ||
-      e.target.closest("button,input,select,textarea")
-    )
-      return;
-    deselect();
-  });
+  function selectable(l) {
+    return (
+      l && l.kind !== "background" && get(l, "visible") && !get(l, "locked")
+    );
+  }
+  function members() {
+    return group.length ? group : [selected].filter(selectable);
+  }
+  function selectMany(items, keepLayers = false) {
+    const list = [...new Set(items.filter(selectable))];
+    group = list.length > 1 ? list : [];
+    selected = list.at(-1) ?? null;
+    question.hidden = true;
+    askButton.hidden = false;
+    tab = keepLayers ? "Layers" : selected ? "Inspector" : "Quick";
+    render();
+    if (!keepLayers) panel.scrollTop = 0;
+  }
+  function toggle(l, keepLayers = false) {
+    if (!selectable(l)) return;
+    const items = members();
+    selectMany(
+      items.includes(l) ? items.filter((item) => item !== l) : [...items, l],
+      keepLayers,
+    );
+  }
+  // Project the rotated box onto the canvas axes for handles and marquee tests.
+  function geometry(l, i = fi) {
+    const read = (p) => model.value(state, l, i, p, time);
+    const x = read("x"),
+      y = read("y"),
+      scale = read("scale"),
+      rotation = read("rotation");
+    const a = (rotation * Math.PI) / 180,
+      c = Math.cos(a),
+      s = Math.sin(a);
+    const w = (read("width") * scale) / 200,
+      h = (read("height") * scale) / 200;
+    const dx = w * Math.abs(c) + h * Math.abs(s),
+      dy = w * Math.abs(s) + h * Math.abs(c);
+    return { l, x, y, rotation, scale, w, h, c, s, dx, dy };
+  }
+  function extent(items) {
+    const left = Math.min(...items.map((g) => g.x - g.dx)),
+      right = Math.max(...items.map((g) => g.x + g.dx));
+    const top = Math.min(...items.map((g) => g.y - g.dy)),
+      bottom = Math.max(...items.map((g) => g.y + g.dy));
+    return {
+      x: (left + right) / 2,
+      y: (top + bottom) / 2,
+      w: (right - left) / 2,
+      h: (bottom - top) / 2,
+      rotation: 0,
+    };
+  }
+  function place(node, { x, y, w, h, rotation }) {
+    Object.assign(node.style, {
+      width: (w * 200) / canvas.width + "%",
+      height: (h * 200) / canvas.height + "%",
+      left: (x * 100) / canvas.width + "%",
+      top: (y * 100) / canvas.height + "%",
+      transform: "translate(-50%,-50%) rotate(" + rotation + "deg)",
+    });
+  }
+  function groupTransform() {
+    return [...(linked ? formats.keys() : [fi])].map((i) => {
+      const items = group
+        .filter((l) => !model.value(state, l, i, "locked", time))
+        .map((l) => geometry(l, i));
+      return { i, items, ...extent(items) };
+    });
+  }
+  function transform(snapshots, factor, degrees) {
+    const a = (degrees * Math.PI) / 180,
+      c = Math.cos(a) * factor,
+      s = Math.sin(a) * factor;
+    for (const { i, items, x, y } of snapshots)
+      for (const g of items) {
+        const write = (p, v) => model.set(state, g.l, i, p, v, time, false);
+        write("x", x + (g.x - x) * c - (g.y - y) * s);
+        write("y", y + (g.x - x) * s + (g.y - y) * c);
+        if (factor !== 1 || !degrees) write("scale", g.scale * factor);
+        if (degrees || factor === 1) write("rotation", g.rotation + degrees);
+      }
+  }
   function choose(l, focus = false) {
     if (selected !== l) {
       question.hidden = true;
       askButton.hidden = false;
     }
+    group = [];
     selected = l;
     tab = "Inspector";
     render();
@@ -530,26 +631,15 @@ export function mountScene(
     }
     frame.style.setProperty("--ratio", width / height);
     paint(canvas);
-    const l = selected;
-    box.hidden =
-      playing ||
-      !l ||
-      tab === "Quick" ||
-      l.kind === "background" ||
-      !get(l, "visible") ||
-      get(l, "locked");
-    if (!box.hidden) {
-      const w = get(l, "width"),
-        h = get(l, "height"),
-        s = get(l, "scale") / 100;
-      Object.assign(box.style, {
-        width: ((w * s) / width) * 100 + "%",
-        height: ((h * s) / height) * 100 + "%",
-        left: (get(l, "x") / width) * 100 + "%",
-        top: (get(l, "y") / height) * 100 + "%",
-        transform: "translate(-50%,-50%) rotate(" + get(l, "rotation") + "deg)",
-      });
-    }
+    const active =
+      playing || tab === "Quick" ? [] : members().map((l) => geometry(l));
+    box.hidden = !active.length;
+    outlines.replaceChildren();
+    if (active.length > 1) {
+      for (const item of active)
+        place(add(outlines, "div", null, "outline"), item);
+      place(box, extent(active));
+    } else if (active.length) place(box, active[0]);
     scrub.value = time;
     clock.textContent = time.toFixed(2) + " s";
     undo.disabled = !history.canUndo;
@@ -587,62 +677,135 @@ export function mountScene(
     }
     return layers[0];
   }
-  frame.onpointerdown = (e) => {
-    if (!ready || busy || e.button !== 0) return;
-    pause();
+  function sweep(d, px, py) {
+    const x = (px + d.px) / 2,
+      y = (py + d.py) / 2,
+      w = Math.abs(px - d.px) / 2,
+      h = Math.abs(py - d.py) / 2;
+    marquee.hidden = false;
+    place(marquee, { x, y, w, h, rotation: 0 });
+    const hits = layers.filter(selectable).filter((l) => {
+      const g = geometry(l),
+        dx = x - g.x,
+        dy = y - g.y;
+      return (
+        Math.abs(dx) <= w + g.dx &&
+        Math.abs(dy) <= h + g.dy &&
+        Math.abs(dx * g.c + dy * g.s) <=
+          g.w + w * Math.abs(g.c) + h * Math.abs(g.s) &&
+        Math.abs(dy * g.c - dx * g.s) <=
+          g.h + w * Math.abs(g.s) + h * Math.abs(g.c)
+      );
+    });
+    const next = [...new Set([...(d.shift ? d.previous : []), ...hits])];
+    if (
+      next.length !== members().length ||
+      next.some((l, i) => members()[i] !== l)
+    )
+      selectMany(next);
+  }
+  viewer.onpointerdown = (e) => {
+    if (!ready || busy || drag || e.button !== 0 || !e.isPrimary) return;
     const handle = e.target.closest("[data-handle]")?.dataset.handle;
-    if (!handle) choose(hit(e));
-    if (selected.kind === "background" || get(selected, "locked")) return;
-    const [px, py] = point(e),
-      x = get(selected, "x"),
-      y = get(selected, "y");
-    drag = {
+    if (!handle && e.target.closest("button,input,select,textarea")) return;
+    const inside = frame.contains(e.target),
+      target = inside ? hit(e) : null;
+    if (!inside && !surface.contains(e.target)) {
+      deselect();
+      return;
+    }
+    pause();
+    const [px, py] = point(e);
+    const d = (drag = {
+      id: e.pointerId,
       handle,
+      target,
       px,
       py,
-      x,
-      y,
-      scale: get(selected, "scale"),
-      rotation: get(selected, "rotation"),
-    };
-    frame.setPointerCapture(e.pointerId);
-  };
-  frame.onpointermove = (e) => {
-    if (!drag) return;
-    const [px, py] = point(e),
-      d = drag;
-    const change = (p, v) => model.set(state, selected, fi, p, v, time, linked);
-    if (d.handle === "Rotate") {
-      const a =
-        Math.atan2(py - d.y, px - d.x) - Math.atan2(d.py - d.y, d.px - d.x);
-      const angle =
-        d.rotation + (Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI;
-      change("rotation", e.shiftKey ? Math.round(angle / 15) * 15 : angle);
-    } else if (d.handle === "Resize") {
-      change(
-        "scale",
-        (d.scale * Math.hypot(px - d.x, py - d.y)) /
-          Math.max(1, Math.hypot(d.px - d.x, d.py - d.y)),
-      );
-    } else {
-      change("x", d.x + px - d.px);
-      change("y", d.y + py - d.py);
+      left: e.clientX,
+      top: e.clientY,
+      shift: e.shiftKey,
+      previous: members(),
+      sweep: !handle && (!selectable(target) || e.shiftKey),
+    });
+    if (!inside && !e.shiftKey) deselect();
+    if (!handle) {
+      canvas.focus({ preventScroll: true });
+      d.timer = setTimeout(() => {
+        if (drag !== d || d.moved) return;
+        d.sweep = true;
+        marquee.hidden = false;
+        place(marquee, { x: px, y: py, w: 2, h: 2, rotation: 0 });
+      }, 320);
     }
+    (inside ? frame : surface).setPointerCapture(d.id);
+  };
+  viewer.onpointermove = (e) => {
+    const d = drag;
+    if (!d || d.id !== e.pointerId) return;
+    if (!d.moved) {
+      if (Math.hypot(e.clientX - d.left, e.clientY - d.top) < 4) return;
+      d.moved = true;
+      clearTimeout(d.timer);
+      if (!d.sweep) {
+        if (!d.handle && !group.includes(d.target)) choose(d.target);
+        d.items = members().map((l) => geometry(l));
+        if (!d.items.length) return;
+        d.center = group.length ? extent(d.items) : d.items[0];
+        if (group.length && d.handle) d.snapshots = groupTransform();
+      }
+    }
+    const [px, py] = point(e);
+    if (d.sweep) {
+      sweep(d, px, py);
+      return;
+    }
+    if (!d.center) return;
+    const { x, y, rotation, scale } = d.center;
+    if (d.handle === "Rotate") {
+      const a = Math.atan2(py - y, px - x) - Math.atan2(d.py - y, d.px - x);
+      let angle =
+        rotation + (Math.atan2(Math.sin(a), Math.cos(a)) * 180) / Math.PI;
+      if (e.shiftKey) angle = Math.round(angle / 15) * 15;
+      if (d.snapshots) transform(d.snapshots, 1, angle);
+      else model.set(state, selected, fi, "rotation", angle, time, linked);
+    } else if (d.handle === "Resize") {
+      const ratio =
+        Math.hypot(px - x, py - y) /
+        Math.max(1, Math.hypot(d.px - x, d.py - y));
+      if (d.snapshots) transform(d.snapshots, ratio, 0);
+      else model.set(state, selected, fi, "scale", scale * ratio, time, linked);
+    } else
+      for (const g of d.items) {
+        model.set(state, g.l, fi, "x", g.x + px - d.px, time, linked);
+        model.set(state, g.l, fi, "y", g.y + py - d.py, time, linked);
+      }
     commit("drag");
     draw();
     refreshInputs();
   };
-  frame.onlostpointercapture = () => {
-    drag = null;
-    history.endGroup();
-  };
+  viewer.onpointerup =
+    viewer.onpointercancel =
+    viewer.onlostpointercapture =
+      (e) => {
+        const d = drag;
+        if (!d || d.id !== e.pointerId) return;
+        clearTimeout(d.timer);
+        drag = null;
+        marquee.hidden = true;
+        history.endGroup();
+        if (e.type === "pointerup" && !d.moved && !d.handle && d.target) {
+          if (d.shift) toggle(d.target);
+          else choose(d.target);
+        }
+      };
   frame.ondblclick = (e) => {
-    if (ready && !busy) choose(hit(e), true);
+    if (ready && !busy && !e.shiftKey) choose(hit(e), true);
   };
   frame.oncontextmenu = (e) => {
     e.preventDefault();
-    if (ready && !busy) {
-      choose(hit(e));
+    if (ready && !busy && !drag) {
+      if (!group.includes(hit(e))) choose(hit(e));
       openAsk();
     }
   };
@@ -656,13 +819,14 @@ export function mountScene(
     if (!e.key.startsWith("Arrow")) return;
     e.preventDefault();
     const p = ["ArrowUp", "ArrowDown"].includes(e.key) ? "y" : "x";
-    edit(
-      selected,
-      p,
-      get(selected, p) +
-        (e.shiftKey ? 10 : 1) *
-          (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1),
-    );
+    pause();
+    const delta =
+      (e.shiftKey ? 10 : 1) *
+      (["ArrowLeft", "ArrowUp"].includes(e.key) ? -1 : 1);
+    for (const l of group.length ? group : [selected])
+      model.set(state, l, fi, p, get(l, p) + delta, time, linked);
+    commit();
+    draw();
     refreshInputs();
   };
   const labels = {
@@ -834,6 +998,12 @@ export function mountScene(
     if (!ready) return;
     for (const [i, b] of [...ratios.children].entries())
       b.setAttribute("aria-pressed", String(fi === i));
+    if (group.length) {
+      const remaining = group.filter(selectable);
+      group = remaining.length > 1 ? remaining : [];
+      selected = remaining.at(-1) ?? null;
+      if (!selected && tab === "Inspector") tab = "Quick";
+    }
     for (const b of tabs.children)
       b.setAttribute("aria-pressed", String(tab === b.textContent));
     fields.replaceChildren();
@@ -854,7 +1024,9 @@ export function mountScene(
         ? "Adjustments"
         : tab === "Layers"
           ? state.order[fi].length + " layers"
-          : selected.name;
+          : group.length
+            ? group.length + " selected"
+            : selected.name;
     if (tab === "Quick") {
       for (const k of state.pins) field(byId.get(k.layer), k.property, true);
       if (!state.pins.length)
@@ -864,8 +1036,10 @@ export function mountScene(
         const l = byId.get(id),
           i = state.order[fi].indexOf(id);
         const row = add(fields, "div", null, "layer");
-        row.classList.toggle("active", l === selected);
-        const pick = button(row, l.name, () => choose(l));
+        row.classList.toggle("active", group.includes(l) || l === selected);
+        const pick = button(row, l.name, (e) =>
+          e.shiftKey ? toggle(l, true) : choose(l),
+        );
         pick.title = l.kind;
         if (!i) continue;
         for (const direction of [1, -1]) {
@@ -917,6 +1091,13 @@ export function mountScene(
           },
         ).disabled = locked;
       }
+    } else if (group.length) {
+      add(fields, "p", "Drag to move together. Shift-click to toggle layers.");
+      for (const l of group) {
+        const row = add(fields, "div", null, "layer");
+        button(row, l.name, () => choose(l));
+        icon(row, "Deselect " + l.name, "×", () => toggle(l));
+      }
     } else {
       if (get(selected, "locked"))
         button(fields, "Unlock layer", () => {
@@ -942,7 +1123,11 @@ export function mountScene(
       }
     }
     askButton.textContent =
-      "Ask Themes about " + (selected?.name ?? "this scene") + "…";
+      "Ask Themes about " +
+      (group.length
+        ? group.length + " layers"
+        : (selected?.name ?? "this scene")) +
+      "…";
     draw();
   }
   async function movie(out) {
@@ -1019,7 +1204,15 @@ export function mountScene(
     }
   }
   function keyboard(e) {
-    if (e.key === "Escape" && ready && !busy && !drag) {
+    if (e.key === "Escape" && ready && !busy && (!drag || drag.sweep)) {
+      if (drag) {
+        const d = drag;
+        clearTimeout(d.timer);
+        drag = null;
+        marquee.hidden = true;
+        selectMany(d.previous);
+        return;
+      }
       deselect();
       return;
     }
@@ -1096,6 +1289,14 @@ export function mountScene(
       formats.findIndex((f) => f.label === data.format),
     );
     selected = byId.get(data.selection) ?? null;
+    if (Array.isArray(data.selectionIds)) {
+      const items = [
+        ...new Set(
+          data.selectionIds.map((id) => byId.get(id)).filter(selectable),
+        ),
+      ];
+      if (items.length > 1) group = items;
+    }
     time = Math.min(duration, Math.max(0, Number(data.time) || 0));
     history.record(state);
   }
@@ -1164,6 +1365,7 @@ export function mountScene(
     destroy() {
       destroyed = true;
       pause();
+      clearTimeout(drag?.timer);
       clearTimeout(toast);
       root.removeEventListener("keydown", keyboard);
       faces.forEach((face) => document.fonts.delete(face));
