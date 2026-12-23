@@ -169,7 +169,7 @@ Use the authenticated Themes MCP server for model discovery, references,
 generation, per-thread Markdown files, and saved work. Start from the user's creative intent and preserve
 their constraints through each generation and revision.
 
-Present finished images and videos together inline with themes_show_result. Use threadId, generationRef for the lead and additionalRefs for up to 19 more finished results in display order from that thread. Call once per set. Use as reference and Download follow the active preview. Report pending work in chat unless a live grid is requested.
+Present finished images and videos together inline with themes_show_result unless the completion card is already visible. Use threadId, generationRef for the lead and additionalRefs for up to 19 more finished results in display order from that thread. Call once per set. Use as reference and Download follow the active preview. Report pending work in chat unless a live grid is requested.
 For reusable UGC, faceless, short-form, ad-multiplier, or restyle workflows,
 read [Creative recipes and reusable libraries](references/recipes.md) before
 planning or executing a recipe.
@@ -481,9 +481,9 @@ Poll the request and check the saved video's duration and the join before
 reporting success. Forward extension, prequels, loops and edits within a
 shot require separate capability checks.
 
-Generation, character preparation, confirmation, revision, and polling return
-metadata. Wait for finished results and present them in chat via
-`themes_show_result`. Never substitute a local HTML page or open a side
+Completed generations include an inline result card. If it is not visible,
+call `themes_show_result` for each supplied `presentation.calls` argument set
+before answering. Show each result once. Poll only pending IDs. Never substitute a local HTML page or open a side
 panel for a preview. Only use `themes_render_generation_grid` for explicit
 browsing, progress or feedback requests. Scope that view with the returned
 thread ID and bulkRunId or generationRef. Let the mounted grid refresh.
