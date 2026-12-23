@@ -649,7 +649,7 @@ For longer films request overlapping windows up to 12 seconds each and merge by 
 
 ## Automatic full-body capture
 
-For footage of one person, discover and execute themes_capture_motion. Use up to six seconds at a time. No supplied pose keys are needed. Send the returned scene to themes_scene_create or request output tracks for 33 XYZ landmarks. Inspect coverage, camera support and the performer mask. Report interpolated and missing frames. Depth and camera motion are estimates. See [capture details](references/video-reconstruction.md).
+Discover themes_capture_motion. Use up to six seconds of video, maxPeople 1–4 and zero-based performer. Inspect coverage, fit.contacts, unreachable locks and camera support. Output scene or ensemble creates editable scene arguments. Use tracks for 33 XYZ points, world for camera poses and triangulated points, bvh for skeletal motion, or retarget for a local Blender transfer script. Bind a pinned GLB Element via rig for hosted character animation. Review identity and hand or foot alignment at occlusions. Report assumed scale and fallback camera steps. See [capture details](references/video-reconstruction.md).
 
 ## Fit video to editable 3D
 
