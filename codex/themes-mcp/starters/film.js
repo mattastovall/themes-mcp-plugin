@@ -195,7 +195,6 @@ var ThemesFilm = (() => {
       });
       mesh.instanceMatrix.needsUpdate = true;
     };
-    sample(0);
     return { mesh, sample };
   }
   function cyclorama(span) {

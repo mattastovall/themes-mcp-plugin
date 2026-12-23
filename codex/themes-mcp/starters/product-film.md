@@ -1,6 +1,6 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.3.1/film.js and your scene in that order. Use 1.3.1/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.3.2/film.js and your scene in that order. Use 1.3.2/themes.d.ts for signatures.
 
 ## Decide what the audience discovers
 
@@ -17,7 +17,7 @@ Use const F=ThemesFilm, T=Themes3D.THREE in async setup(ctx). All helpers run lo
 - Use F.drop(t-start,height,gravity,restitution) for clearance above contact. Add the object half-height and support height. Use F.settle(t-start,hz,decay) for a compliant response from 0 to 1 with overshoot. Delay loose parts, anchor the pivot and clamp rigid stops. Do not bounce every element.
 - F.light(ctx,{floor:0,span:6,key:[3,5,2]}) adds reflections, a shadow receiver and a key. Enable castShadow and receiveShadow on appropriate meshes. Keep the shadow frustum tight. Use F.surface("metal"|"glass"|"rubber"|"lacquer", options) for native physical materials. Glass needs visible things behind it, credible wall thickness, thickness and attenuationDistance in scene units, and edge reflections. Check overlap and occlusion from the actual camera. Use opaque proxies only during iteration.
 - F.turned([[0,0],[1,0],[1,1],[.9,1],[.9,.1],[0,.1]],material,.02,192) makes a hollow vessel with rounded transitions. Order radius and height from bottom to outer wall, lip and inner wall. Inspect seams and highlights in motion. For other shapes build the actual geometry. await F.mark(parent,dataURL,width,height,optionalGeometry) returns a mesh to position on the part. Embed artwork bytes. Use matching cylindrical geometry for wraps.
-- F.grains(count,geometry,material,i=>ctx.random(),(obj,seed,t,i)=>{obj.position.y=F.drop(t-seed,1)}) returns {mesh,sample}. Add mesh and call sample(t) inside frame. Use seeds once. Distribute origins on the actual releasing surface and vary delay, size, speed and drag together. Inspect contacts and volume.
+- F.grains(count,geometry,material,i=>ctx.random(),(obj,seed,t,i)=>{obj.position.y=F.drop(t-seed,1)}) returns {mesh,sample}. Add mesh and call sample(t) inside frame, including frame zero. Particle motion now starts on your first sample, after setup has initialized all curves. Use seeds once. Distribute origins on the actual releasing surface and vary delay, size, speed and drag together. Inspect contacts and volume.
 
 ## Frame and light the product
 
