@@ -1,6 +1,29 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.5.0/film.js and your scene in that order. Use 1.5.0/themes.d.ts for signatures.
+## Prove the object before directing motion
+
+For an original mechanism start with **product-proof.html** in this folder. Save a local copy. It contains the runtime and a static lift study. Search for `async function build({T,F,root,rig,brand})`. Replace its body, save and refresh. No server, package manager, hosted rendering or account is needed. Keep the original artwork and dimensions alongside the brief. A printed graphic is not a model. For a fixed object check construction from multiple views and test its interaction with the surrounding scene. Do not invent a joint.
+
+1. Identify the audience and what they will discover. Test two ideas with the mark hidden. Choose the one whose payoff depends on this particular design. Identify the force, constraint, change and consequence. Include the receiving surface or secondary part if the action needs one.
+2. Work in consistent units with Y up and the front facing +Z. Model the profile, walls, negative space, clearance, axle and stops before polishing materials. Check the silhouette against supplied views. Use exact supplied artwork with ThemesFilm.mark or wrap. Use brand only for an approved plain wordmark.
+3. Attach rigid parts to rig.hinge or rig.slide. Both take name, parent, pivot, axis, start and end in the parent's coordinates. Use radians or scene units. The returned group starts at the pivot. Pose every joint with rig.set(name,u) from absolute progress. Declare rig.mate(name,meshA,pointA,meshB,pointB,tolerance,at) in each part's local coordinates. Use a real surface contact, at a specific fraction or "always". Track two distinct local points with rig.track(name,movingMesh,from,to).
+4. Open the copy. Save the rendered sheet and read window.inspection.report. Five columns show front, three-quarter, top, a cropped feature and rear. Rows show ready, mid travel and payoff. Compare each pose with the references. Follow a named feature through its arc. Look for clipping, hovering, impossible hinges, missing bores, reversed type, intersections and obscured results. Verify axis, contacts and clearances against the numbers. The report samples five fractions plus declared contacts and replays them backwards. It cannot test all collisions, visibility or truth of the chosen mates.
+5. Record view, state, observation, defect and repair. Have a separate reviewer inspect the pixels where available. Resolve every critical defect and render again. If visual access is missing or the mechanism remains implausible, report the gap before animating. Keep failed sheets.
+
+Copy the inspected build function unchanged into your scene. Use an async setup with the same geometry and transfer absolute travel to the film. For example, inside setup after lighting and before adding a directed camera move,
+
+```js
+const assembly = await ThemesFilm.assemble(ctx, build)
+if (assembly.report.issues.length) throw Error(assembly.report.issues.join(", "))
+const progress = ThemesFilm.curve([[0,0],[.7,.08],[1.1,.9],[1.5,1]])
+ctx.frame(t => assembly.pose(progress(t)))
+```
+
+Derive timing, perspective and lighting from the product. Reinspect changed geometry, rigging, branding or contacts. Screen the actual animation below even if the sheet passed.
+
+## Stage the film
+
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.6.0/film.js and your scene in that order. Use 1.6.0/themes.d.ts for signatures.
 
 Before presenting any cut, open the actual saved file, including after repairs. A syntax check misses runtime failures. If an offline host has supplied a .review directory, read its failure.json or READ-ME.txt first. Match the source hash and all script hashes. If the client cannot open videos, have the host attach all ordered pages to the critique turn. Say which evidence was missing. Replay and inspect the new cut before calling a defect fixed. Keep each failed take. When delivering a single document, inline your scene script and test that copy from another directory.
 

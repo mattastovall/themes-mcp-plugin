@@ -21,6 +21,8 @@ var ThemesFilm = (() => {
   // packages/three/creative/film.mjs
   var film_exports = {};
   __export(film_exports, {
+    assemble: () => assemble,
+    brand: () => brand,
     cadence: () => cadence,
     captureTake: () => captureTake,
     carry: () => carry,
@@ -36,9 +38,11 @@ var ThemesFilm = (() => {
     lens: () => lens,
     light: () => light,
     mark: () => mark,
+    mechanism: () => mechanism,
     mountReview: () => mountReview,
     movieHash: () => movieHash,
     project: () => project,
+    proofSheet: () => proofSheet,
     review: () => review,
     reviewBrief: () => reviewBrief,
     reviewCoverage: () => reviewCoverage,
@@ -749,12 +753,198 @@ var ThemesFilm = (() => {
     };
   }
 
+  // packages/three/creative/construction.mjs
+  var unit = (x) => Number.isFinite(x) && x >= 0 && x <= 1;
+  function vector(p, label = "point") {
+    if (!Array.isArray(p) || p.length !== 3 || !p.every(Number.isFinite)) throw Error(label + " requires [x,y,z] with three finite coordinates");
+    return new Themes3D.THREE.Vector3(...p);
+  }
+  function mechanism(root) {
+    const T = Themes3D.THREE;
+    const joints = /* @__PURE__ */ new Map(), mates = [], features = [];
+    let writing;
+    function joint(type, name, parent, origin, axis, start, end) {
+      const dir = vector(axis), pivot = vector(origin);
+      if (!name || joints.has(name) || !parent?.isObject3D || !dir.lengthSq() || !Number.isFinite(start) || !Number.isFinite(end) || start === end) throw Error("Invalid joint " + name);
+      const node = new T.Group();
+      node.name = name;
+      parent.add(node);
+      joints.set(name, { type, node, dir: dir.normalize(), pivot, start, end });
+      set(name, 0);
+      return node;
+    }
+    function set(name, value) {
+      if (!joints.has(name) || !unit(value)) throw Error("Invalid travel for " + name + ": " + value);
+      const j = joints.get(name), amount = j.start + (j.end - j.start) * value;
+      j.node.position.copy(j.pivot);
+      if (j.type === "slide") j.node.position.addScaledVector(j.dir, amount);
+      else j.node.quaternion.setFromAxisAngle(j.dir, amount);
+      writing?.set(name, value);
+    }
+    function mate(name, a, pa, b, pb, tolerance, at = "always") {
+      if (!name || !a?.isObject3D || !b?.isObject3D || a === b || !Number.isFinite(tolerance) || tolerance < 0 || at !== "always" && !unit(at)) throw Error("Invalid mate " + name);
+      mates.push({ name, a, b, pa: vector(pa, name + " first mate"), pb: vector(pb, name + " second mate"), tolerance, at });
+    }
+    function track(name, node, from, to) {
+      if (!name || !node?.isMesh) throw Error("rig.track needs a mesh for " + name);
+      if (arguments.length !== 4) throw Error("Expected rig.track(name, mesh, [x,y,z], [x,y,z]) for " + name);
+      if (vector(from, name + " start").distanceTo(vector(to, name + " end")) === 0) throw Error("Choose two distinct edge points on " + name);
+      node.name = name;
+      node.userData.reviewEdge = [from.slice(), to.slice()];
+      features.push(node);
+    }
+    function inspect2(pose) {
+      const issues = /* @__PURE__ */ new Set(), poses = [], bounds = new T.Box3(), travel = /* @__PURE__ */ new Map();
+      function sample(u) {
+        writing = /* @__PURE__ */ new Map();
+        try {
+          pose(u);
+        } finally {
+          for (const [name] of joints) {
+            if (!writing.has(name)) issues.add("Joint missing from pose " + name);
+            else {
+              if (!travel.has(name)) travel.set(name, /* @__PURE__ */ new Set());
+              travel.get(name).add(writing.get(name));
+            }
+          }
+          writing = null;
+        }
+        root.updateWorldMatrix(true, true);
+        const nodes = /* @__PURE__ */ new Set(), matrices = [];
+        root.traverse((node) => {
+          nodes.add(node);
+          const values = node.matrixWorld.elements;
+          if (!values.every(Number.isFinite)) throw Error("Invalid transform " + node.name);
+          matrices.push(...values);
+          if (node.isMesh) {
+            if (!node.geometry.boundingBox) node.geometry.computeBoundingBox();
+            const box2 = node.geometry.boundingBox;
+            if (!box2 || box2.isEmpty() || ![...box2.min, ...box2.max].every(Number.isFinite)) throw Error("Invalid geometry " + node.name);
+          }
+        });
+        for (const j of joints.values()) {
+          if (!nodes.has(j.node) || !j.node.children.length) issues.add("Detached or empty joint " + j.node.name);
+        }
+        for (const node of features) if (!nodes.has(node)) issues.add("Detached edge " + node.name);
+        const box = new T.Box3().setFromObject(root, true);
+        if (box.isEmpty()) throw Error("Empty assembly");
+        bounds.union(box);
+        const edges = features.map((node) => node.userData.reviewEdge.map((point) => node.localToWorld(vector(point)).toArray()));
+        const contacts = [];
+        for (const m of mates) {
+          if (!nodes.has(m.a) || !nodes.has(m.b)) issues.add("Detached mate " + m.name);
+          const gap = m.a.localToWorld(m.pa.clone()).distanceTo(m.b.localToWorld(m.pb.clone()));
+          const required = m.at === "always" || m.at === u;
+          if (!Number.isFinite(gap) || required && gap > m.tolerance + 1e-7) issues.add("Gap at " + m.name + " pose " + u);
+          contacts.push({ name: m.name, gap, required, tolerance: m.tolerance });
+        }
+        return { u, contacts, edges, floor: box.min.y, matrices };
+      }
+      if (!joints.size || !mates.length || !features.length) issues.add("Declare a joint, mate and moving edge");
+      const states = [.../* @__PURE__ */ new Set([0, 0.25, 0.5, 0.75, 1, ...mates.map((m) => m.at).filter(unit)])].sort((a, b) => a - b);
+      const snapshots = states.map(sample);
+      for (const [name, values] of travel) if (values.size < 2) issues.add("No travel " + name);
+      for (const [i, node] of features.entries()) {
+        if (!snapshots.some((s) => s.edges[i].some((p, j) => vector(p).distanceTo(vector(snapshots[0].edges[i][j])) > 1e-6)))
+          issues.add("Tracked edge did not move: " + node.name);
+      }
+      for (const expected of snapshots.slice().reverse()) {
+        const again = sample(expected.u);
+        if (expected.matrices.length !== again.matrices.length || expected.matrices.some((x, i) => Math.abs(x - again.matrices[i]) > 1e-6)) issues.add("Pose depends on history at " + expected.u);
+      }
+      const size = bounds.getSize(new T.Vector3()), center = bounds.getCenter(new T.Vector3());
+      for (const { matrices, ...state } of snapshots) {
+        poses.push(state);
+        if (state.floor < -Math.max(2e-3, size.y * 5e-3)) issues.add("Below floor at pose " + state.u);
+      }
+      return { poses, issues: [...issues], size: size.toArray(), center: center.toArray(), joints: [...joints.keys()], edges: features.map((o) => o.name) };
+    }
+    return { hinge: (...args) => joint("hinge", ...args), slide: (...args) => joint("slide", ...args), mate, set, track, inspect: inspect2 };
+  }
+  function brand(parent, label, width, color = 16777215) {
+    if (!label?.trim() || !Number.isFinite(width) || width <= 0) throw Error("Invalid mark");
+    const T = Themes3D.THREE, canvas = document.createElement("canvas");
+    canvas.width = 1024;
+    canvas.height = 256;
+    const g = canvas.getContext("2d");
+    g.fillStyle = "#" + new T.Color(color).getHexString();
+    g.font = "900 212px Arial,sans-serif";
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    g.fillText(label, 512, 134, 990);
+    const map = new T.CanvasTexture(canvas);
+    map.colorSpace = T.SRGBColorSpace;
+    const mesh = new T.Mesh(new T.PlaneGeometry(width, width / 4), new T.MeshStandardMaterial({ map, transparent: true, depthWrite: false }));
+    mesh.name = label;
+    parent.add(mesh);
+    return mesh;
+  }
+  function proofSheet(ctx, assembly) {
+    const { pose, report } = assembly;
+    const { renderer, scene } = ctx, T = Themes3D.THREE;
+    const camera = new T.PerspectiveCamera(28, 1, 0.01, 1e3);
+    const center = vector(report.center), distance = vector(report.size).length() * 2.25;
+    const views = [[0, 0.14, 1], [1, 0.47, 0.65], [0, 1, 0.06], [0.4, 0.28, 1], [-0.48, 0.48, -1]];
+    const edge = new T.Box3();
+    for (const p of report.poses) for (const point of p.edges[0] ?? []) edge.expandByPoint(vector(point));
+    const detail = edge.isEmpty() ? center : edge.getCenter(new T.Vector3());
+    const follows = edge.getSize(new T.Vector3()).length() > distance / 5;
+    const zoom = follows ? 3 : Math.max(1, Math.min(5, distance / (3 * edge.getSize(new T.Vector3()).length())));
+    const states = [0, 0.5, 1];
+    const sheet = document.createElement("canvas");
+    sheet.width = 2400;
+    sheet.height = 1536;
+    const g = sheet.getContext("2d"), original = renderer.getSize(new T.Vector2());
+    g.fillStyle = "#161616";
+    g.fillRect(0, 0, 2400, 1536);
+    g.font = "19px system-ui";
+    g.fillStyle = "#fff";
+    const originalPose = assembly.travel ?? 0;
+    try {
+      renderer.setSize(480, 480, false);
+      for (const [row, u] of states.entries()) {
+        pose(u);
+        for (const [col, v] of views.entries()) {
+          const ends = report.poses.find((p) => p.u === u).edges[0];
+          const target = col !== 3 ? center : follows ? vector(ends[0]).lerp(vector(ends[1]), 0.5) : detail;
+          camera.zoom = col === 3 ? zoom : 1;
+          camera.updateProjectionMatrix();
+          camera.position.copy(target).addScaledVector(vector(v).normalize(), distance);
+          camera.lookAt(target);
+          renderer.render(scene, camera);
+          g.drawImage(renderer.domElement, col * 480, row * 512, 480, 480);
+          g.fillText(["Ready", "Mid travel", "Payoff"][row] + "  /  " + ["Front", "Three-quarter", "Top", "Tracked feature", "Rear"][col], col * 480 + 14, row * 512 + 502);
+        }
+      }
+      return sheet.toDataURL("image/jpeg", 0.94);
+    } finally {
+      renderer.setSize(original.x, original.y, false);
+      pose(originalPose);
+      renderer.render(scene, ctx.camera);
+    }
+  }
+  async function assemble(ctx, build) {
+    const T = Themes3D.THREE, root = new T.Group(), rig = mechanism(root);
+    ctx.scene.add(root);
+    const product = await build({ T, F: ThemesFilm, root, rig, brand });
+    let travel = 0;
+    const pose = (u) => {
+      if (!unit(u)) throw Error("Pose outside 0..1");
+      product.pose(u);
+      travel = u;
+    };
+    const report = rig.inspect(pose);
+    return { root, pose, report, get travel() {
+      return travel;
+    } };
+  }
+
   // packages/three/creative/film.mjs
   function curve(keys) {
-    const vector = Array.isArray(keys[0]?.[1]);
-    const size = vector ? keys[0][1].length : 1;
+    const vector2 = Array.isArray(keys[0]?.[1]);
+    const size = vector2 ? keys[0][1].length : 1;
     const components = (value) => {
-      const v = vector ? value : [value];
+      const v = vector2 ? value : [value];
       if (!Array.isArray(v) || v.length !== size || !v.every(Number.isFinite))
         throw Error("Expected equal, finite key dimensions");
       return v.slice();
@@ -779,7 +969,7 @@ var ThemesFilm = (() => {
       const a = poses[i - 1], b = poses[i], h = b.t - a.t;
       const u = Math.min(1, Math.max(0, (t - a.t) / h)), v = 1 - u;
       const out = a.v.map((x, j) => x * v * v * (1 + 2 * u) + b.v[j] * u * u * (1 + 2 * v) + h * u * v * (v * a.d[j] - u * b.d[j]));
-      return vector ? out : out[0];
+      return vector2 ? out : out[0];
     };
   }
   function settle(t, hz = 3, decay = 10) {

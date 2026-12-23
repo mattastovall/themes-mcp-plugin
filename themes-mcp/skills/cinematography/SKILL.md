@@ -2,6 +2,7 @@
 name: cinematography
 description: Plan lenses, product photography, depth of field, focus pulls, camera travel, parallax, framing and shot motivation for Themes films.
 ---
+**Before animating a new mechanical product**, use the product-film construction link or starters/product-proof.html. Inspect the actual ready, mid-travel and payoff renders from five views. Verify silhouette, readable mark, joint, contact and visible result against references. Repair and re-render before timing. Reuse the inspected build. If unseen, report it unverified.
 
 # Choose the view that tells the story
 

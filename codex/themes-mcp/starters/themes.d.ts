@@ -68,6 +68,29 @@ declare namespace ThemesStage {
 }
 
 declare namespace ThemesFilm {
+  type Point = [number,number,number]
+  interface Rig {
+    hinge(name:string,parent:any,pivot:Point,axis:Point,start:number,end:number):any
+    slide(name:string,parent:any,origin:Point,axis:Point,start:number,end:number):any
+    set(name:string,u:number):void
+    mate(name:string,a:any,pointA:Point,b:any,pointB:Point,tolerance:number,at?:"always"|number):void
+    track(name:string,mesh:any,from:Point,to:Point):void
+    inspect(pose:(u:number)=>void):Inspection
+  }
+  interface Inspection {
+    issues:string[]
+    size:Point
+    center:Point
+    joints:string[]
+    edges:string[]
+    poses:{u:number,floor:number,edges:Point[][],contacts:{name:string,gap:number,tolerance:number,required:boolean}[]}[]
+  }
+  type Product = {pose:(u:number)=>void}
+  type Assembly = Product & {root:any, report:Inspection, readonly travel:number}
+  function mechanism(root:any):Rig
+  function brand(parent:any,label:string,width:number,color?:number|string):any
+  function assemble(ctx:ThemesContext,build:(args:{T:any,F:typeof ThemesFilm,root:any,rig:Rig,brand:typeof brand})=>Product|Promise<Product>):Promise<Assembly>
+  function proofSheet(ctx:ThemesContext,assembly:Assembly):string
   type Sample = (seconds:number)=>number
   type Path3 = (seconds:number)=>number[]
   function curve<T extends number | number[]>(keys:[number,T,T?][]):(seconds:number)=>T
