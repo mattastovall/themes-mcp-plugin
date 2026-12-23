@@ -2,6 +2,10 @@
 name: cinematic-choreography
 description: Direct movement, staging, pacing and transitions within and between shots in any art direction. Use for editing existing videos, song and lyric cuts, interactive beat boards, character swaps, storyboards, animatics, camera and subject blocking, visual storytelling, reference motion transfer, or edits that feel repetitive or disconnected from sound.
 ---
+
+For new 3D commercials use `themes_sdk` example `product-film` or the packaged starters/product-film.html and product-film.md. Preserve explicit renderers, saved cut workflows and requested reference recreations. The creative direction catalog includes `productDirection`. Match geometry from reference drawings off camera. Use supplied marks on the actual part. Compare two premises grounded in function or material and reject interchangeable brand swaps. Give each shot a new discovery, eye target, cause and payoff. Implement real lens and subject changes. Keep intentional restraint.
+
+Measure a carried edge with ThemesFilm.project and ThemesFilm.join across the last two and first two frames. Compare angle, direction, velocity and log scale rate. Inspect seven frames at joins, watch the complete film at speed with requested audio, and revisit the weakest beat. Separate playback, approved brand fidelity and creative verdict. Keep quality provisional without full motion evidence. For private offline work use local evidence only.
 For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 ## Before writing or planning a story
 Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.

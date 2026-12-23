@@ -1,0 +1,84 @@
+// Classic scripts. No runtime type packages required.
+type ThemesInput = string | Blob | ArrayBuffer | ArrayBufferView
+type ThemesControl = {name:string;value:number;min:number;max:number}
+type ThemesKey = {t:number;eye:number[];aim:number[];roll?:number;fov?:number;cut?:boolean}
+type ThemesMovie = {mp4?:boolean;bitrate?:number;audio?:AudioBuffer;signal?:AbortSignal;progress?:(done:number,total:number)=>void}
+type ThemesContext = {
+  scene:any; camera:any; renderer:any; controls:Record<string,number>; labels:Record<string,string>
+  path:ThemesKey[]; fps:number; duration:number; targets:Map<string,any>
+  frame(fn:(time:number,frame:number)=>void):void
+  studio(color?:string,intensity?:number):any
+  random():number
+  hasElement(name:string):boolean
+  element(name:string):Promise<any>
+  physics(gravity?:number[]):Promise<any>
+  track(name:string,object:any):void
+}
+type ThemesSetup = (context:ThemesContext)=>void|Promise<void>
+type ThemesOptions = {
+  width?:number;height?:number;fps?:number;frames?:number;seed?:number;start?:number
+  labels?:Record<string,string>;path?:ThemesKey[];assets?:Record<string,ThemesInput>
+  controls?:ThemesControl[];bindings?:{target:string;property:string;control?:string;keys?:{t:number;value:number}[];value?:number}[]
+  pivot?:number[];onFrame?:(frame:number)=>void
+}
+interface ThemesPlayer {
+  ctx:ThemesContext;canvas:HTMLCanvasElement;values:Record<string,number>;readonly frame:number;readonly playing:boolean
+  play(rate?:number):void;pause():void;seek(i:number):void;change(values:Record<string,number>):void;dispose():void
+  export(options?:ThemesMovie & {start?:number;end?:number}):Promise<Blob>
+}
+declare namespace Themes {
+  const version:'1.0.0', controls:any, layers:any, shorts:any
+  function canvas(w:number,h:number):HTMLCanvasElement
+  function bytes(input:ThemesInput):Promise<ArrayBuffer>
+  function image(input:ThemesInput):Promise<ImageBitmap>
+  function font(family:string,input:ThemesInput):Promise<FontFace>
+  function composite(ctx:CanvasRenderingContext2D,source:CanvasImageSource,options?:{x?:number;y?:number;width?:number;height?:number;rotate?:number;alpha?:number;blend?:GlobalCompositeOperation;filter?:string}):void
+  function type(ctx:CanvasRenderingContext2D,text:string,options?:{size?:number;family?:string;weight?:number;align?:CanvasTextAlign;color?:string;leading?:number;x?:number;y?:number;maxWidth?:number}):void
+  function timeline(clips:{start:number;end:number;draw:(t:number,u:number,...args:any[])=>void}[]):(t:number,...args:any[])=>void
+  function mix(tracks:{input:ThemesInput|AudioBuffer;start?:number;offset?:number;gain?:number}[],duration:number,rate?:number):Promise<AudioBuffer>
+  function download(data:Blob,name:string):void
+  function png(canvas:HTMLCanvasElement):Promise<Blob>
+  function movie(canvas:HTMLCanvasElement,options:ThemesMovie & {fps:number;frames:number;draw:(frame:number)=>void|Promise<void>}):Promise<Blob>
+  const exportFrame:Function, mountArtwork:Function
+}
+declare namespace Themes3D {
+  const THREE:any, recipes:Record<string,ThemesSetup>
+  function mount(canvas:HTMLCanvasElement,setup:ThemesSetup,options?:ThemesOptions):Promise<ThemesPlayer>
+  function defineScene(setup:ThemesSetup):ThemesSetup
+  function random(seed:number):()=>number
+  function rail(keys:ThemesKey[],options?:{constantSpeed?:boolean;orientation?:'aim'|'quaternion'}):(camera:any,t:number)=>void
+  function curve(keys:{t:number;value:number;slope?:number;tangent?:number}[],t:number):number
+  const context:Function, spline:Function, cloner:Function, field:Function, material:Function, particles:Function, detail:Function,
+    fly:Function, distribute:Function, mannequin:Function, humanoid:Function, horizon:Function, motionRecorder:Function
+}
+
+interface ThemesCanvasContext {
+  g:CanvasRenderingContext2D; width:number; height:number; fps:number; frames:number
+  controls:Record<string,number>; labels:Record<string,string>
+}
+type ThemesCanvasSetup=(ctx:ThemesCanvasContext)=>{draw:(seconds:number,frame:number)=>void;audio?:AudioBuffer}
+type StageSettings=ThemesOptions & {title:string;frames:number;fps:number;controls:ThemesControl[];shots?:{start:number;name:string}[]}
+type ThemesCanvasPlayer=Omit<ThemesPlayer,'ctx'> & {ctx:CanvasRenderingContext2D}
+type StageExample={settings:StageSettings & {engine:'canvas'};setup:ThemesCanvasSetup}|{settings:StageSettings & {engine:'three'};setup:ThemesSetup}
+declare const ThemesExample:StageExample
+declare namespace ThemesStage {
+  function onsets(audio:AudioBuffer,options?:{minGap?:number;threshold?:number}):number[]
+  function open(root:HTMLElement,example:StageExample):Promise<ThemesPlayer|ThemesCanvasPlayer>
+  function canvas(surface:HTMLCanvasElement,setup:ThemesCanvasSetup,settings:StageSettings):Promise<ThemesCanvasPlayer>
+}
+
+declare namespace ThemesFilm {
+  type Sample = (seconds:number)=>number
+  type Path3 = (seconds:number)=>number[]
+  function curve<T extends number | number[]>(keys:[number,T,T?][]):(seconds:number)=>T
+  function drop(seconds:number,height:number,gravity?:number,restitution?:number):number
+  function settle(seconds:number,hz?:number,decay?:number):number
+  function lens(camera:any,options:{eye:Path3,aim:Path3,roll?:Sample,fov?:Sample}):(seconds:number)=>void
+  function project(camera:any,part:any,from:number[],to:number[]):number[]
+  function join(samples:number[][],fps:number):{before:number[],after:number[],velocityJump:number[],gap:number[],directionCos:number|null}
+  function turned(profile:number[][],material:any,bevel?:number,segments?:number):any
+  function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number}):{sun:any,rim:any,ground:any}
+  function mark(parent:any,embeddedUrl:string,width:number,height:number,geometry?:any):Promise<any>
+  function surface(name:"metal"|"glass"|"lacquer"|"rubber",options?:Record<string,unknown>):any
+  function grains<T>(count:number,geometry:any,material:any,seed:(i:number)=>T,pose:(object:any,seed:T,time:number,i:number)=>void):{mesh:any,sample:(seconds:number)=>void}
+}

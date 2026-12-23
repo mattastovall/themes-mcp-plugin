@@ -2,6 +2,10 @@
 name: motion-review
 description: Review filmed camera movement, choreography, pacing, physical contact, type and continuity before showing a preview or revising an animation.
 ---
+
+For new 3D commercials use `themes_sdk` example `product-film` or the packaged starters/product-film.html and product-film.md. Preserve explicit renderers, saved cut workflows and requested reference recreations. The creative direction catalog includes `productDirection`. Match geometry from reference drawings off camera. Use supplied marks on the actual part. Compare two premises grounded in function or material and reject interchangeable brand swaps. Give each shot a new discovery, eye target, cause and payoff. Implement real lens and subject changes. Keep intentional restraint.
+
+Measure a carried edge with ThemesFilm.project and ThemesFilm.join across the last two and first two frames. Compare angle, direction, velocity and log scale rate. Inspect seven frames at joins, watch the complete film at speed with requested audio, and revisit the weakest beat. Separate playback, approved brand fidelity and creative verdict. Keep quality provisional without full motion evidence. For private offline work use local evidence only.
 # Review the move
 
 For saved cut refinements open themes_ask_motion_editor first unless declined. Keep the revision, focus ranges, approved ranges, exceptions and consecutive same-issue correction count in the working notes. Never infer approval from delivery. Compare at one frame rate and aligned time origin. Split approval ranges around explicit exceptions. Leave approved source untouched, including dependent camera and rig keys. A changed or unverified protected range needs inspection before delivery.
