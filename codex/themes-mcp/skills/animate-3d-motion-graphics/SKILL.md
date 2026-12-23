@@ -1,7 +1,9 @@
 ---
-name: creative-sdk
+name: animate-3d-motion-graphics
 description: Build playable custom animations, 3D product ads, interactive visualizations, motion graphics, kinetic type, UI demos, creative tools and music-driven montages. Use for editable scenes, live camera or material adjustments, offline playback and movie export. Keep existing Themes cuts in their editor.
 ---
+
+For a reference film, inspect its timing and subject first. For a requested playable 3D recreation, start the editable draft without launching a renderer. When the user also wants a native Blender project, use `themes_scene_reconstruct` and follow the [video reconstruction steps](../themes-mcp/SKILL.md).
 
 Call `themes_sdk` with a short query describing the visible effect. If hidden, discover the exact tool through `themes_discover` and call `themes_execute` with its current version. On short catalogs use `themes_access_catalog` and `themes_access_tool`. Honor a requested renderer or format. Keep the style picker for genuinely underspecified productions and use the motion editor for saved cut refinements.
 
