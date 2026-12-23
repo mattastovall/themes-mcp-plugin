@@ -362,6 +362,17 @@ keywords. Follow nextCursor as cursor with unchanged filters; deduplicate UUIDs.
 Let the server apply catalog visibility for the verified member. Use includeNsfw=false to exclude mature results. Report partial
 coverage when stopping early. Catalog descriptions are claims to verify on output.
 
+For interactive selection open `themes_browse_themes` once and wait. Use
+`tab: "loras"` for adapters or `tab: "styles"` for private video styles.
+Inspect the selected ID and confirm its revision or snapshot before use.
+For an explicitly requested LoRA, keep the creative task and attach the
+inspected Theme. The verified adapter chooses its route. Omit modelId unless
+named, quote just the family words when supplied and check preview.selection.
+A pin needs no written constraint or repeated model confirmation. For recipe
+reuse pass the owned generation handle as `modelSelection.recipeRef` (a
+generation reference object) and include its matching inspected Theme.
+Ask only if the named model or variant conflicts with the adapter.
+
 For saved Themes or LoRAs, search with `themes_search_themes`, then inspect the
 selected UUID with `themes_inspect_theme` for the actual model and inputs.
 Attach only when requested, using `themeSelection` with `themeId` and the
