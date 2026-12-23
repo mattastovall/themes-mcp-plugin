@@ -85,11 +85,23 @@ declare namespace ThemesFilm {
     edges:string[]
     poses:{u:number,floor:number,edges:Point[][],contacts:{name:string,gap:number,tolerance:number,required:boolean}[]}[]
   }
-  type Product = {pose:(u:number)=>void}
+  type Size = Point | [number,number,number,"disc"]
+  type BuildContext = {T:any,F:typeof ThemesFilm,root:any,rig:Rig,brand:typeof brand}
+  interface Workbench {
+    base(name:string,size:Size,material:any):string
+    face(name:string,parent:string,side:"front"|"top",x:number,y:number,size:Size,material:any,angle?:number,drive?:["slide"|"spin",number]|null):string
+    disc(diameter:number,depth:number):[number,number,number,"disc"]
+    label(parent:string,text:string,width:number,color?:number|string,x?:number,y?:number):any
+    lamp(parent:string,color:number|string,power?:number,at?:number):void
+    mesh(id:string):any
+    finish(feature:string):Product
+  }
+  function workbench(ctx:BuildContext):Workbench
+  type Product = {pose:(u:number)=>void,issues?:string[]}
   type Assembly = Product & {root:any, report:Inspection, readonly travel:number}
   function mechanism(root:any):Rig
   function brand(parent:any,label:string,width:number,color?:number|string):any
-  function assemble(ctx:ThemesContext,build:(args:{T:any,F:typeof ThemesFilm,root:any,rig:Rig,brand:typeof brand})=>Product|Promise<Product>):Promise<Assembly>
+  function assemble(ctx:ThemesContext,build:(args:BuildContext)=>Product|Promise<Product>):Promise<Assembly>
   function proofSheet(ctx:ThemesContext,assembly:Assembly):string
   type Sample = (seconds:number)=>number
   type Path3 = (seconds:number)=>number[]

@@ -4953,6 +4953,7 @@ var ThemesFilm = (() => {
     validateCritique: () => validateCritique,
     watch: () => watch,
     watchFile: () => watchFile,
+    workbench: () => workbench,
     wrap: () => wrap
   });
 
@@ -5833,9 +5834,155 @@ var ThemesFilm = (() => {
       travel = u;
     };
     const report = rig.inspect(pose);
+    if (product.issues) report.issues.push(...product.issues);
     return { root, pose, report, get travel() {
       return travel;
     } };
+  }
+
+  // packages/three/creative/workbench.mjs
+  function workbench({ T, F, root, rig, brand: brand2 }) {
+    const parts = /* @__PURE__ */ new Map(), motors = [], lights = [], issues = /* @__PURE__ */ new Set();
+    function get(id) {
+      const part = parts.get(id);
+      if (!part) throw Error("Build the parent first: " + id);
+      return part;
+    }
+    function block(w, h, d) {
+      const r = Math.min(w, h, d) * 0.13, a = w / 2 - r, b = h / 2 - r;
+      const path = new T.Shape();
+      path.moveTo(-a, -b);
+      path.lineTo(a, -b);
+      path.lineTo(a, b);
+      path.lineTo(-a, b);
+      path.closePath();
+      const shape = new T.ExtrudeGeometry(path, { depth: d - 2 * r, bevelSize: r, bevelThickness: r, bevelSegments: 6 });
+      shape.center();
+      return shape;
+    }
+    function create(name, parent, dimensions, material) {
+      const [w, h, d] = dimensions;
+      if (!name || parts.has(name) || !material?.isMaterial || ![w, h, d].every((x) => Number.isFinite(x) && x > 0)) throw Error("Check name, size and material of " + name);
+      let mesh;
+      if (dimensions.length === 4) {
+        const g = F.turned([[0, -d / 2], [w / 2, -d / 2], [w / 2, d / 2], [0, d / 2]], material, Math.min(d, w) * 0.09);
+        g.geometry.rotateX(Math.PI / 2);
+        mesh = g;
+      } else mesh = new T.Mesh(block(w, h, d), material);
+      mesh.castShadow = mesh.receiveShadow = true;
+      mesh.name = name;
+      parent.add(mesh);
+      const p = { name, mesh, w, h, d, disc: dimensions.length === 4 };
+      parts.set(name, p);
+      return p;
+    }
+    function base(name, size, material) {
+      if (parts.size) throw Error("One grounded base per assembly");
+      const p = create(name, root, size, material);
+      p.mesh.position.y = p.h / 2;
+      return name;
+    }
+    function face(name, parent, side, x, y, size, material, angle = 0, motor = null) {
+      const a = get(parent), top = side === "top";
+      if (!top && side !== "front") throw Error("Use front or top on " + name);
+      if (![x, y, angle].every(Number.isFinite)) throw Error("Invalid attachment " + name);
+      if (top && a.disc) throw Error("Use the flat front of " + parent + " or a box support");
+      const anchor = new T.Group();
+      a.mesh.add(anchor);
+      const depth = (top ? a.h : a.d) / 2;
+      if (top) {
+        anchor.rotation.x = -Math.PI / 2;
+        anchor.position.set(x, depth, -y);
+      } else anchor.position.set(x, y, depth);
+      const seat = anchor.position.toArray();
+      let holder = anchor;
+      if (motor) {
+        const [mode, travel] = motor;
+        const slide = mode === "slide";
+        if (!slide && mode !== "spin") throw Error("Invalid drive " + mode);
+        holder = slide ? rig.slide(name, anchor, [0, 0, 0], [1, 0, 0], 0, travel) : rig.hinge(name, anchor, [0, 0, 0], [0, 0, 1], 0, travel);
+        motors.push({ name, travel, slide });
+      }
+      const p = create(name, holder, size, material);
+      p.mesh.position.z = p.d / 2;
+      p.mesh.rotation.z = angle;
+      const sliding = motor?.[0] === "slide";
+      const supported = (u, v) => a.disc ? Math.hypot(u, v) < a.w / 2 : Math.abs(u) < a.w / 2 && Math.abs(v) < (top ? a.d : a.h) / 2;
+      if (!supported(x, y) || sliding && !supported(x + motor[1], y)) issues.add(name + " centre leaves support " + parent);
+      rig.mate(name + " seat", a.mesh, seat, p.mesh, [0, 0, -p.d / 2], 1e-4, sliding ? 0 : "always");
+      if (sliding) {
+        const end = [...seat];
+        end[0] += motor[1];
+        rig.mate(name + " stop", a.mesh, end, p.mesh, [0, 0, -p.d / 2], 1e-4, 1);
+      }
+      p.parent = a;
+      p.side = side;
+      p.anchor = anchor;
+      return name;
+    }
+    function label(parent, text, width, color, x = 0, y = 0) {
+      const p = get(parent);
+      if (p.disc ? Math.hypot(Math.abs(x) + width / 2, Math.abs(y) + width / 8) > p.w / 2 : Math.abs(x) + width / 2 > p.w / 2 || Math.abs(y) + width / 8 > p.h / 2) issues.add("Mark overhang on " + parent);
+      const m = brand2(p.mesh, text, width, color);
+      m.position.set(x, y, p.d / 2 + 1e-3);
+      return m;
+    }
+    function lamp(parent, color, power = 1, at = 0.5) {
+      const { mesh, d } = get(parent);
+      if (!Number.isFinite(power) || power <= 0 || !(at >= 0 && at < 1)) throw Error("Check light " + parent);
+      const mat = mesh.material = mesh.material.clone();
+      mat.emissive.set(color);
+      const source = new T.PointLight(color, 0, 4, 2);
+      source.position.z = d / 2 + 0.06;
+      mesh.add(source);
+      lights.push((u) => {
+        const amount = T.MathUtils.smoothstep(u, at, Math.min(1, at + 0.055));
+        mat.emissiveIntensity = power * amount;
+        source.intensity = 0.14 * power * amount;
+      });
+    }
+    function overlap(p, q) {
+      const shape = (o) => {
+        const a2 = o.mesh.rotation.z + (o.mesh.parent === o.anchor ? 0 : o.mesh.parent.rotation.z);
+        const c = Math.cos(a2), s = Math.sin(a2);
+        return {
+          axis: [[c, s], [-s, c]],
+          ext: [o.w / 2, o.h / 2],
+          r: o.disc ? o.w / 2 : 0,
+          x: o.anchor.position.x + (o.mesh.parent === o.anchor ? 0 : o.mesh.parent.position.x),
+          y: o.side === "top" ? -o.anchor.position.z : o.anchor.position.y
+        };
+      };
+      const a = shape(p), b = shape(q), dx = b.x - a.x, dy = b.y - a.y;
+      const dot = ([x, y], u, v) => x * u + y * v;
+      if (a.r && b.r) return Math.hypot(dx, dy) < a.r + b.r - 1e-4;
+      if (a.r || b.r) {
+        const z = a.r ? b : a;
+        return Math.hypot(...z.axis.map((v, i) => Math.max(0, Math.abs(dot(v, dx, dy)) - z.ext[i]))) < (a.r || b.r) - 1e-4;
+      }
+      const extent = (o, v) => o.axis.reduce((sum, w, i) => sum + o.ext[i] * Math.abs(dot(v, ...w)), 0);
+      return [...a.axis, ...b.axis].every((v) => Math.abs(dot(v, dx, dy)) < extent(a, v) + extent(b, v) - 1e-4);
+    }
+    function finish(feature) {
+      const p = get(feature);
+      rig.track(feature, p.mesh, [-p.w * 0.42, 0, p.d / 2], [p.w * 0.42, 0, p.d / 2]);
+      const pose = (u) => {
+        for (const m of motors) rig.set(m.name, u);
+        for (const set of lights) set(u);
+      };
+      const rows = [...parts.values()];
+      for (let i = 0; i <= 32; i++) {
+        pose(i / 32);
+        for (const [j, a] of rows.entries()) for (let k = 0; k < j; k++) {
+          const b = rows[k];
+          if (a.parent && a.parent === b.parent && a.side === b.side && overlap(a, b))
+            issues.add("Overlapping faces on " + a.parent.name + ": " + a.name + " and " + b.name);
+        }
+      }
+      pose(0);
+      return { pose, issues: [...issues] };
+    }
+    return { base, face, label, lamp, finish, mesh: (id) => get(id).mesh, disc: (diameter, depth) => [diameter, diameter, depth, "disc"] };
   }
 
   // packages/three/creative/film.mjs

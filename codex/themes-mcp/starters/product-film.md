@@ -2,7 +2,20 @@
 
 ## Prove the object before directing motion
 
-For an original mechanism start with **product-proof.html** in this folder. Save a local copy. It contains the runtime and a static lift study. Search for `async function build({T,F,root,rig,brand})`. Replace its body, save and refresh. No server, package manager, hosted rendering or account is needed. Keep the original artwork and dimensions alongside the brief. A printed graphic is not a model. For a fixed object check construction from multiple views and test its interaction with the surrounding scene. Do not invent a joint.
+For an original mechanism start with **product-proof.html** in this folder. Save a local copy. It contains the runtime and a static dial study. Search for `async function build({T,F,root,rig,brand})`. Replace its body, save and refresh. No server, package manager, hosted rendering or account is needed. Keep the original artwork and dimensions alongside the brief. A printed graphic is not a model. For a fixed object check construction from multiple views and test its interaction with the surrounding scene. Do not invent a joint.
+
+### Build from mounting faces
+
+Use the sample in product-proof.html for switches, rotary controls and face-mounted hardware. Keep your own silhouette. Make the physical cause and the receiver visible in the same study. A lamp has to illuminate something. A gauge needs a readable scale. For a freestanding mechanism or a shape these primitives cannot represent, use the raw joint API below.
+
+Create a workbench with `const B=F.workbench({T,F,root,rig,brand})`. All dimensions are in scene units, angles in radians and names unique. Supply Three.js materials. The builder needs no world-space coordinate arithmetic.
+
+- `B.base(name,[w,h,d],material)` rests on the floor. `B.disc(diameter,depth)` is a round alternative to the box size.
+- `B.face(name,parent,"front",x,y,size,material,angle,drive)` seats the back of this part on a named face. Local positions are offsets from the centre. On a box top use "top" and positive y toward the rear. Children inherit motion. The optional drive is ["spin",radians] around local Z or ["slide",distance] along local X. When objects should stack, mount one on the other.
+- `B.label(parent,text,width,color,x,y)` is for approved plain lettering. Use approved artwork for existing logos. `B.lamp(parent,color,power,at)` adds real emission and a point light at a travel fraction. `B.mesh(name)` returns the underlying mesh.
+- End with `return B.finish("moving feature")`. This creates deterministic poses. It samples intersections between sibling discs and boxes mounted on the same side at 33 positions including both ends. It checks the support centre and the mark footprint. Thin bevels are approximated by the enclosing profile. It cannot prove that surfaces on different levels clear one another, that a joint can support a load, or that the effect is visible.
+
+### Inspect every build
 
 1. Identify the audience and what they will discover. Test two ideas with the mark hidden. Choose the one whose payoff depends on this particular design. Identify the force, constraint, change and consequence. Include the receiving surface or secondary part if the action needs one.
 2. Work in consistent units with Y up and the front facing +Z. Model the profile, walls, negative space, clearance, axle and stops before polishing materials. Check the silhouette against supplied views. Use exact supplied artwork with ThemesFilm.mark or wrap. Use brand only for an approved plain wordmark.
@@ -23,7 +36,7 @@ Derive timing, perspective and lighting from the product. Reinspect changed geom
 
 ## Stage the film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.6.0/film.js and your scene in that order. Use 1.6.0/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.7.0/film.js and your scene in that order. Use 1.7.0/themes.d.ts for signatures.
 
 Before presenting any cut, open the actual saved file, including after repairs. A syntax check misses runtime failures. If an offline host has supplied a .review directory, read its failure.json or READ-ME.txt first. Match the source hash and all script hashes. If the client cannot open videos, have the host attach all ordered pages to the critique turn. Say which evidence was missing. Replay and inspect the new cut before calling a defect fixed. Keep each failed take. When delivering a single document, inline your scene script and test that copy from another directory.
 
