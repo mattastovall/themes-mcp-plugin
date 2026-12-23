@@ -1,14 +1,16 @@
-# Themes Creative starters 1.1.0
+# Themes Creative starters 1.2.1
 
 Open a [library entry](library.json) via its preview link or save its offline HTML file directly. The latter contains the player, assets and example source. Search near the end for `window.ThemesExample`. Edit the labels, control definitions or setup function and refresh. No external video, install, local server or account is needed. The public productions have generic labels. Only use authorized artwork and assets.
 
-For a smaller linked file load the 1.0.0 runtime and 1.1.0 starter as classic scripts. Copy the linked example source into the last script for custom work. Include three.js for 3D only. The player uses the page body for playback and controls. To compose multiple layers or players, use ThemesStage.canvas or Themes3D.mount on your own canvas.
+For an imported recording use `const cues = ThemesStage.onsets(audio)` once in setup with a decoded AudioBuffer. This returns candidate attack times in seconds at 10 ms resolution, with a default 80 ms minimum gap and 0.12 peak-relative rise threshold. Check against the actual notes and adjust by ear for legato, swing, dense mixes and speech. Drive drawing and playback from the same buffer. Use the exact supplied mark and its geometry when working to a brand reference.
+
+For a smaller linked file load the 1.0.0 runtime and 1.2.1 starter as classic scripts. Copy the linked example source into the last script for custom work. Include three.js for 3D only. The player uses the page body for playback and controls. To compose multiple layers or players, use ThemesStage.canvas or Themes3D.mount on your own canvas.
 
 ```html
 <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><body>
 <script src="https://www.themegen.ai/creative/1.0.0/core.js"></script>
-<script src="https://www.themegen.ai/creative/1.1.0/stage.js"></script>
-<script src="https://www.themegen.ai/creative/1.1.0/kinetic-typography.js"></script>
+<script src="https://www.themegen.ai/creative/1.2.1/stage.js"></script>
+<script src="https://www.themegen.ai/creative/1.2.1/kinetic-typography.js"></script>
 <script>
 ThemesExample.settings.labels.title='PLAY|IT|LOUD'
 ThemesStage.open(document.body,ThemesExample).then(p=>window.player=p)

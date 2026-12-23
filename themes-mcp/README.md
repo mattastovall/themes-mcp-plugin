@@ -190,6 +190,8 @@ directory to `skills.paths`. Leave OAuth discovery enabled.
 Run `opencode mcp list`. If authentication is needed, run
 `opencode mcp auth themes` and recheck the connection.
 
+For optional motion authoring guidance, copy the bundled `skills/animate-3d-motion-graphics` directory into the project's `.opencode/skills/` directory. See [OpenCode skills](https://opencode.ai/docs/skills/). This exposes a skill description alongside the normal MCP tools. It requires no prompt hook, global rule or additional server.
+
 ### OpenCode Desktop panel
 
 For OpenCode Desktop 2.6, copy the bundled `opencode-panel` directory to
@@ -266,6 +268,6 @@ The shared skill starts with the creative workflow and explicitly fetches review
 
 ### Local asset discovery in Codex
 
-The Codex marketplace ships ten self-contained browser starters under `starters/` in the installed plugin. They use the same files as the [versioned library](https://www.themegen.ai/creative/1.1.0/library.json). Open a copy directly from disk. Edit the labels and scene setup near the end and reload. A generic starter still needs the actual creative work.
+The Codex marketplace ships ten examples and two neutral, self-contained browser stages under `starters/` in the installed plugin. They use the same files as the [versioned library](https://www.themegen.ai/creative/1.2.1/library.json). Open a copy directly from disk. Edit the labels and scene setup near the end and reload. A generic starter still needs the actual creative work.
 
 On macOS and Linux, review the optional Themes **UserPromptSubmit** hook in Codex’s `/hooks` menu. When trusted, it reads the prompt locally using the system shell and awk. For relevant new animation and interactive briefs it returns a matching asset description, the local path and a copy example. It makes no network calls, writes no files and returns no user text. Disable the hook in the same menu. Explicit renderer choices, saved-cut requests and unrelated work are excluded by keyword matching. The match is a suggestion and can miss or misclassify a brief. Other hosts and installations without hook trust retain normal skill and MCP discovery.
