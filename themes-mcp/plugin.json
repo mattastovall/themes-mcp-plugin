@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "themes-mcp",
-  "version": "0.32.40",
+  "version": "0.32.41",
   "description": "Build custom animation, interactive visuals, motion graphics, 3D product films, typography, audio and browser tools with the zero-install Themes SDK. Tune projects with live controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
   "author": {
     "name": "Themes",

@@ -1,4 +1,5 @@
 import json
+from datetime import datetime, timezone
 import os
 import tempfile
 from pathlib import Path
@@ -8,6 +9,9 @@ from projects import HOME, location, resolve
 def launch(args, rows, quiet=False):
     for row in rows:
         root, _ = resolve(row["projectId"])
+        created = getattr(root.stat(), "st_birthtime", None)
+        if created:
+            row["createdAt"] = datetime.fromtimestamp(created, timezone.utc).isoformat()
         row["folderUrl"] = root.as_uri() + "/"
         for version in row["versions"]:
             for key in ("source", "preview"):
