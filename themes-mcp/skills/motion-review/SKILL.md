@@ -50,3 +50,28 @@ For Three.js in Themes and HyperFrames use engine-motion.mjs motionRecorder on e
 Reuse Speed, Record path and Original in the saved motion editor. For local takes request includeGraph, save each structured result, then run `python3 motion-board.py manifest.json review.html`. The manifest is an array of objects with title, video, take and report. Paths resolve relative to the manifest. The board references local videos and embeds measured graphs and projected paths. Keep it private. Check registration, use the same frame origin, scrub with the arrow keys on the slider and compare at speed. Missing paths indicate unavailable measurements. For short catalogs discover and call themes_review_motion via themes_discover and themes_execute.
 
 In the Themes web checkout, `bun scripts/story-cut/review-motion.ts take.json settings.json previous.json > report.json` runs the same validator offline with graphs. The final two files are optional. Settings contain the same top-level review fields excluding current and previous. When using the connected server send compact numeric samples through the connector, never private media URLs. Treat the paired tangent check as a lead for visual inspection. A cut, impact or tracking reset can also spike translation and rotation together. Compare the underlying curves on both sides before smoothing.
+
+## Verify the actual movie
+
+Compare the decoded movie to the editable scene at the opening, contact, closing and either side of each edit. Duration and dimensions can match a completely different movie. Use the player export or a verified transcode of it. If capture is unavailable, provide the editable file with its working export control and identify the unverified step. Never hand off a replacement diagram.
+
+For a browser with script access, pass the review callback each JPEG page in order. A managed local host may instead supply a .review directory with the full movie, frame pages, timing and a source digest. Use that evidence only when the digest matches the current file. Inspect pages through the host image viewer. Keep the timed film for native viewing where available. If the browser is blocked, avoid package installers and repeated launch attempts. Recheck the evidence after editing. State what you could see.
+
+For a carried feature, measure the scene you will deliver. While paused in the starter, use the actual part and two stable local endpoints. Expose those references from setup to your own review code. This example uses a single physical part through a hard cut. For a match between different subjects, supply the corresponding feature for each shot.
+
+```js
+function inspectCarry(player, part, a, b, k, fps) {
+  const saved = player.frame
+  try {
+    const samples = [k-2, k-1, k, k+1].map(i => {
+      player.seek(i)
+      return ThemesFilm.project(player.ctx.camera, part, a, b)
+    })
+    return ThemesFilm.join(samples, fps)
+  } finally {
+    player.seek(saved)
+  }
+}
+```
+
+Check the visible feature against the four measurements. A label may be occluded even when its projection is valid. A rapid pullback followed by almost zero change is a stop unless intentionally motivated. For a contrast cut, state what the new framing reveals and check the viewer can find it. Give timecoded notes on the concept, brand, depth, light, framing, ease, pace and transitions before and after the repair. A missed action calls for new staging before finer curves.
