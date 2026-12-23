@@ -1,8 +1,36 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.2/film.js and your scene in that order. Use 1.4.2/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.5.0/film.js and your scene in that order. Use 1.5.0/themes.d.ts for signatures.
 
 Before presenting any cut, open the actual saved file, including after repairs. A syntax check misses runtime failures. If an offline host has supplied a .review directory, read its failure.json or READ-ME.txt first. Match the source hash and all script hashes. If the client cannot open videos, have the host attach all ordered pages to the critique turn. Say which evidence was missing. Replay and inspect the new cut before calling a defect fixed. Keep each failed take. When delivering a single document, inline your scene script and test that copy from another directory.
+
+## Review and revise
+
+Open **Review film** and **Watch at 1×**. Mark a moment during the screening, add a note, then save the film, notes and decoded evidence. The evidence HTML contains the actual export in numbered image sheets and a larger detail view. Save each take separately. Load prior notes on the revision, select a note to jump to its frame and check it in context. The offline player sends nothing. It does not include a model. A local screening log cannot establish who watched it.
+
+For an authorized reviewer client, the browser SDK runs the whole loop.
+
+```js
+const result = await ThemesFilm.directFilm({
+  player, settings: ThemesExample.settings, brief, client, maxRevisions: 2,
+  async save(record, take) {
+    // Archive the Blob and notes before changing the editable source.
+    await archive(record.movieDigest, take.movie, record)
+  },
+  async revise({record, take, signal}) {
+    // Edit a copy. Return its new player and settings at the same timebase.
+    return creator.repair(record.report, take, signal)
+  }
+})
+```
+
+Supply your own brief, client, archive and creator. The SDK does not select a service. For each export the client's async open receives the exact movie Blob, movieDigest, frames, fps, index and AbortSignal. Return a session with a synchronous frame callback for live ImageData, an async critique callback and optional close. Keep frame processing fast. A client with native timed input should deliver the whole movie. Include sound when requested and available. The standard scene export is silent.
+
+The critique callback receives take, previous, prompt and signal. Return {report, receipt} using the types in themes.d.ts. Keep receipts separate from generated text. For an image client actually deliver take.images in order and take.detail before returning a receipt with mode images, movieDigest and pages. For movie delivery use a trusted transport receipt with movieDigest, reviewer, start 0, end equal to frames, rate 1, interrupted false and actual audio coverage. If the client cannot establish timed coverage leave it unverified. Recovered frames fill evidence gaps only. The browser never counts them as live presentations.
+
+Inspect the product before looking at the source. Test an interchangeable logo, trace the physical cause and payoff, read lettering and check lighting, pacing, framing, and easing. Report one observation in each third and every authored join by incoming frame. Give defects stable IDs, original frames, repair directions and observable retests. On every revision recheck each prior ID on its original frame. Keep unresolved issues in findings. If the same problem survives, change the underlying staging or geometry. Preserve earlier versions and protected work.
+
+A nonempty findings list at the limit returns needs-revision. Image evidence alone always leaves a clean review provisional. Ready-for-signoff still requires independent creative judgment. Neither the API nor a numeric grade approves a film. Use reviewLoop for other renderers. The lower-level screenMovie reads a local constant-rate movie up to 3,600 frames and supports a live onFrame receiver. An interrupted or hidden screening needs a fresh pass.
 
 ## Decide what the audience discovers
 

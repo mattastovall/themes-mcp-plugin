@@ -96,3 +96,44 @@ declare namespace ThemesFilm {
   function review(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,receive:(page:{start:number;end:number;changes:(number|null)[];image:string})=>unknown,options?:{signal?:AbortSignal;muted?:boolean}):Promise<FloorReport & {movie:Blob;playback:Playback;changes:(number|null)[]}>
   function inspect(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,options?:{start?:number;end?:number;signal?:AbortSignal}):AsyncGenerator<{start:number;end:number;changes:(number|null)[];image:string}>
 }
+
+declare namespace ThemesFilm {
+  type FilmPlayer = ThemesPlayer|ThemesCanvasPlayer
+  type FilmSettings = Timing & Pick<StageSettings,'shots'>
+  type LiveFrame = {frame:number;seconds:number;picture:ImageData}
+  type ScreenOptions = {signal?:AbortSignal;muted?:boolean;video?:HTMLVideoElement;onFrame?:(frame:LiveFrame)=>void}
+  type Sheet = {start:number;end:number;image:string}
+  type Screening = {movieDigest:string;detail:string;playback:Playback;recovered:number[]}
+  type Take = FilmSettings & Screening & FloorReport & {images:Sheet[];movie:Blob;changes:(number|null)[]}
+  type Note = {frame:number;evidence:string}
+  type Finding = {id:string;frame:number;problem:string;repair:string;retest:string}
+  type Critique = {
+    movieDigest:string;concept:string;motion:string;staging:string;materials:string;brand:string;pacing:string
+    observations:Note[]; joins:(Note & {feature:string})[]; findings:Finding[]; rechecks:(Note & {id:string;fixed:boolean})[]
+  }
+  type Receipt = {mode:'images';movieDigest:string;pages:number} |
+    {mode:'movie';movieDigest:string;reviewer:string;start:number;end:number;rate:number;audio:boolean;interrupted:boolean}
+  type Coverage = 'frames-only'|'timed-receipt'|'unverified'
+  type Status = 'needs-revision'|'revise'|'provisional'|'ready-for-signoff'
+  type ReviewRecord = Timing & {index:number;movieDigest:string;priorDigest:string|null;report:Critique;receipt:Receipt;coverage:Coverage;status:Status;playbackComplete:boolean}
+  type ReviewResult = {history:ReviewRecord[];status:Status}
+  type Scene = {player:FilmPlayer;settings:FilmSettings}
+  type Request = {index:number;take:Take;previous?:ReviewRecord;prompt:string;signal?:AbortSignal}
+  type Reviewer = (request:Request)=>Promise<{report:Critique;receipt:Receipt}>
+  type Options = {
+    brief:string;signal?:AbortSignal;maxRevisions?:number;sound?:boolean
+    save:(record:ReviewRecord,take:Take)=>void|Promise<void>
+    revise?:(args:{record:ReviewRecord;take:Take;signal?:AbortSignal})=>Promise<Scene|void>
+  }
+  type Session = {frame?:(value:LiveFrame)=>void;critique:Reviewer;close?:()=>void|Promise<void>}
+  type Client = {open:(request:Timing & {movie:Blob;movieDigest:string;index:number;signal?:AbortSignal})=>Promise<Session>}
+  function directFilm(options:Options & Scene & {client:Client}):Promise<ReviewResult>
+  function reviewLoop(options:Options & {capture:(args:{index:number;change?:Scene;signal?:AbortSignal})=>Promise<Take>;reviewer:Reviewer}):Promise<ReviewResult>
+  function mountReview(root:HTMLElement,player:FilmPlayer,settings:FilmSettings):void
+  function movieHash(movie:Blob):Promise<string>
+  function screenMovie(movie:Blob,settings:FilmSettings,receive:(page:Sheet)=>unknown,options?:ScreenOptions):Promise<Screening>
+  function captureTake(player:FilmPlayer,settings:FilmSettings,options?:ScreenOptions):Promise<Take>
+  function reviewBrief(take:Take,previous:ReviewRecord|undefined,brief:string):string
+  function reviewCoverage(take:Take,receipt:Receipt,sound?:boolean):Coverage
+  function validateCritique(take:Take,report:Critique,previous?:ReviewRecord):void
+}
