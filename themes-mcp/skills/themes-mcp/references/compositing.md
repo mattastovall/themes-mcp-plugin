@@ -52,3 +52,17 @@ Send `themes_preview_composite` with cutId, expectedRevision, a fresh requestKey
 Pass the reviewed job to `themes_apply_timeline_operations` with the same cutId and expectedRevision and exactly one operation. Set type to `editComposite`, proposalId to the reviewed jobId, digest to its digest and requestKey to a new stable edit key. For attached work include sessionId inside the operation. Repeat a key only to retry identical input. On conflict inspect and preview again.
 
 For attached edits a proposed receipt requests local review. Wait for acceptance and read back the new state. Local acceptance and saving the server revision are separate. For independent edits read back the committed revision, then return the Canvas link. To undo the latest independent edit use one editComposite with a fresh requestKey and undoRequestKey equal to the prior edit key. For local changes use editor Undo. Keep PNG previews separate from the final video export.
+
+## Analyze and reuse footage
+
+Use `themes_inspect_composite` for the revision, video asset, layer IDs, dimensions, masks and tracks. Call `themes_footage_analysis` with action submit, cutId, expectedRevision, requestKey, layerId and analysis. Keep compositionId and sessionId when applicable. The source unit is milliseconds. For example, to follow one point on a two-second shot, use
+
+```json
+{"kind":"track","assetId":"source","startMs":0,"endMs":2000,"referenceMs":500,"mode":"point","points":[{"x":210,"y":320}]}
+```
+
+Use decoded source pixels. Track modes point, transform, planar and surface take one, two, four ordered convex corners or at least three points respectively. For shots, omit mode and points. For matte, supply a first-frame box with x, y, width and height. For camera, supply focalLengthPixels and optional excludeRegions. For depth, use the saved cameraId and threshold as the near fraction. Track and matte windows allow 8 seconds, other passes 60 seconds. Split shots first. Keep raw tracks for repair.
+
+Poll the same tool with action status, cutId and jobId. Inspect summary, lost samples, camera quality and any stopped or uncovered spans. Use detail only for full commands or native samples. Request depthFrameIndex for one base64 relative depth plane. Discard stale results. To apply an accepted analysis with commands, use a single editComposite with proposalId equal to jobId, digest, fresh requestKey and expectedRevision on the enclosing call. A cut job with no boundaries makes no split. Read back the revision and track or mask IDs after each edit.
+
+Use themes_describe_timeline_operations with editComposite.footage.smooth, editComposite.footage.attach, editComposite.footage.stabilize, editComposite.footage.behind or editComposite.footage.camera. Preview follow-up commands before committing. For type behind a person, keep the raw foreground mask, attach the text to a separate smoothed track at a visible tick, then place the text behind the subject with footage.behind. Check near and far edges during motion. For 3D placement, use a world-space scene layer and a solved landmark. Review the actual composite at multiple frames. A camera solve alone does not establish occlusion.
