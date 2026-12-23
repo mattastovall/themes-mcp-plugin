@@ -39,6 +39,7 @@ Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` t
 | [interaction-motion](skills/interaction-motion/SKILL.md) | Build or audit responsive UI transitions, interruption, focus and reduced motion. |
 | [cinematic-choreography](skills/cinematic-choreography/SKILL.md) | Direct staging, movement and transitions. |
 | [audiovisual-emotion](skills/audiovisual-emotion/SKILL.md) | Shape emotion with sound, timing and imagery. |
+| [motion-review](skills/motion-review/SKILL.md) | Review evaluated poses, picture motion and protected ranges before presenting a film. Use `themes_review_motion`. |
 | [spatial-animation](skills/spatial-animation/SKILL.md) | Work backward from contact. Set a world scale, support planes, object pivots, collision bounds, joint limits and surface materials. Draw the force path before placing keys. Track the camera separately from the subject. Use `themes_validate_spatial_motion`. |
 | [cinematography](skills/cinematography/SKILL.md) | Name the discovery at the end of the shot. Test a locked view first. Set camera position for perspective, then focal length and sensor crop for framing. Track a stable hero feature and keep the product legible. Use `themes_review_cinematography`. |
 | [editorial-intelligence](skills/editorial-intelligence/SKILL.md) | Identify the emotional turn and the new information. Try a clean cut. Protect story and emotion first, then rhythm, eye trace, composition and physical continuity. Change one boundary at a time. Use `themes_compare_edits`. |

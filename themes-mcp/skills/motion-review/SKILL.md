@@ -1,0 +1,46 @@
+---
+name: motion-review
+description: Review filmed camera movement, choreography, pacing, physical contact, type and continuity before showing a preview or revising an animation.
+---
+# Review the move
+
+For saved cut refinements open themes_ask_motion_editor first unless declined. Keep the revision, focus ranges, approved ranges, exceptions and consecutive same-issue correction count in the working notes. Never infer approval from delivery. Compare at one frame rate and aligned time origin. Split approval ranges around explicit exceptions. Leave approved source untouched, including dependent camera and rig keys. A changed or unverified protected range needs inspection before delivery.
+
+## Before animating
+
+Choose general or premium-product-mograph. For the latter follow the subject's physical action. Name the visual discovery, anticipation, release, weight, follow-through and payoff of each beat. Plan camera lead or lag and secondary action. Keep the hero readable through rotations. Stage essential type in depth with a physical entrance, readable hold and motivated exit when the brief supports it. Alternate scale and viewpoint when the audience needs new information. Preserve intentional stillness.
+
+Declare each first incoming frame and intent. Carry projected velocity through continuous travel, match shapes for graphic cuts and movement phase for action cuts. Check occlusion for wipes, momentum and material continuity for transformations, attention and narrative cause for contrast, recovery for impacts. Mark deliberate holds and reversals separately.
+
+## Evidence
+
+Call themes_review_motion before first preview and after each repair. Small video-only example with intentionally incomplete coverage follows.
+
+```json
+{"current":{"source":"video","fps":24,"frames":[{"picture":{}},{"picture":{"area":0.2,"change":0.06,"flow":[0.02,0,0]}}]},"profile":"premium-product-mograph"}
+```
+
+Use the scripts in ../cinematic-choreography/scripts. Keep scene files and previews local. Run commands from that directory, replacing the names with actual objects and revision paths.
+
+```sh
+blender --background --factory-startup --disable-autoexec scene.blend --python-exit-code 1 --python export-motion.py -- poses.json --track Hero --track Background --contact Hero Case --curves handles.json
+uv run measure-motion.py preview.mp4 take.json --poses poses.json
+```
+
+Check drivers and dependencies before trusting evaluated poses. Scope expensive mesh checks with --contact-range START END. For rigid meshes only, --rigid samples crossing edges against cached geometry. Misses, containment, intentional contact and occlusion need visual checks. A projected bounding box cannot establish visibility. Supply logo roll only with its local +X axis aligned to the lettering. Inspect authored handles separately. Rendered video alone uses the second command without --poses. Use CFR previews with matching origin, duration and rate. Flow estimates dominant picture travel, not identity.
+
+For native Themes or HyperFrames sample the evaluated camera and world transforms on every frame, including parents and constraints. Supply position xyz, unit rotation wxyz, lens in mm, tracks with id, box [left,top,width,height] in frame fractions, roll in degrees. Use measured subject tracks from themes_track_subject for footage. Keep a persistent id per feature. Supply focus ranges with role subject, logo or type, optional anchor {x,y} and maxRoll. For joins supply cuts with at, intent, outgoing and incoming track ids. Use three frames on each side. Ranges are zero-based, end exclusive. Mark unknown measurements missing. Never bridge lost tracking. Use at most 3600 frames per take, split long work at natural boundaries with handles. Pass take.json as current, with optional previous and approvedRanges. Request includeGraph only for local visualization.
+
+## Watch and repair
+
+Watch muted at 1× before reading author rationale. Record independent observations as at and label. Check where the eye lands, what changes, the middle of each move, visual motivation, legibility, contact, breakup and return. Inspect flagged neighborhoods frame by frame and at speed with sound when applicable. Supply playback only for actual coverage. Treat suggested findings as questions. Never equate numeric pass with artistic sign-off. Missing evidence remains unverified.
+
+On first correction diagnose curves, target, subject and picture separately. On the second reblock action, shot scale, pacing and eye trace. On subsequent repeats study relevant references and compare a materially different short take. Pass repeatCount per issue. Preserve energy and avoid easing to rest at every pose. Try themes_repair_3d_motion on supported tracks or repair source keys in a local copy. Compare the same interval with handles, then the complete preview. Recheck protected ranges and explicitly identify incomplete checks. Offer focused controls on repeated subjective feedback. Return only the requested preview when review is complete.
+
+For Three.js in Themes and HyperFrames use engine-motion.mjs motionRecorder on each evaluated frame. Pass its engine-motion/v1 file to measure-motion.py as --poses, --source themes or hyperframes, and --bounds bounds.json mapping selected ids to local [minXYZ,maxXYZ] corners. Non-rigid geometry needs fresh bounds or decoded tracking. The engine path requires ffprobe. For HTML transforms sample getBoundingClientRect at each deterministic timeline step relative to the output viewport. Calibrate upright in degrees for assets with a rotated local axis. contactReview defaults to unverified. Use sampled for partial mesh checks, verified only on independent confirmation, or not-applicable without contact.
+
+## Compare locally
+
+Reuse Speed, Record path and Original in the saved motion editor. For local takes request includeGraph, save each structured result, then run `python3 motion-board.py manifest.json review.html`. The manifest is an array of objects with title, video, take and report. Paths resolve relative to the manifest. The board references local videos and embeds measured graphs and projected paths. Keep it private. Check registration, use the same frame origin, scrub with the arrow keys on the slider and compare at speed. Missing paths indicate unavailable measurements. For short catalogs discover and call themes_review_motion via themes_discover and themes_execute.
+
+In the Themes web checkout, `bun scripts/story-cut/review-motion.ts take.json settings.json previous.json > report.json` runs the same validator offline with graphs. The final two files are optional. Settings contain the same top-level review fields excluding current and previous. When using the connected server send compact numeric samples through the connector, never private media URLs. Treat the paired tangent check as a lead for visual inspection. A cut, impact or tracking reset can also spike translation and rotation together. Compare the underlying curves on both sides before smoothing.

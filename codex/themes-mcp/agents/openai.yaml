@@ -1,4 +1,4 @@
 interface:
   display_name: "Themes"
   short_description: "Direct, edit and review videos in Themes"
-  default_prompt: "Use themes_production_guide for the current step. For a new video with an open look, call themes_present_motion_styles with {} and wait for my choice before generation. Keep the timeline editable in Themes and show the editor with the export."
+  default_prompt: "Use themes_production_guide for the current step. For a new video with an open look, call themes_present_motion_styles with {} and wait for my choice before generation. Before showing film motion and after changes, run themes_review_motion and check playback. Keep the timeline editable in Themes and show the editor with the export."

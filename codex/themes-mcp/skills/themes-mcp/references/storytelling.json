@@ -16,6 +16,10 @@
     "plan": "For a filmed movement mark preparation, release, contact, recovery and reading time in frames. Set weight with spacing. Choose a curve for the intended arrival. Try a 320 ms title entrance with cubic Bézier (0.18,0.78,0.24,1). Keep speed through a continuous cut.",
     "repair": "Check sampled tracks with themes_validate_motion for gravity, signed camera velocity, acceleration, volume and settling. Repair failed intervals and recheck frame by frame and at 1×. Read animation-principles via themes_skills with action read and source bundled for film examples."
   },
+  "motion-review": {
+    "review": "Before the first moving preview and after revisions run themes_review_motion. For dynamic product work choose premium-product-mograph. Check evaluated poses, projected features, joins, physical contact, visual discovery and decoded playback. Preserve approvals. If the same concern returns, reblock action and framing, then study references and compare a different take. Read motion-review via themes_skills for sampling and range comparison.",
+    "tool": "themes_review_motion"
+  },
   "spatial-animation": {
     "plan": "Work backward from contact. Set a world scale, support planes, object pivots, collision bounds, joint limits and surface materials. Draw the force path before placing keys. Track the camera separately from the subject.",
     "review": "Use themes_validate_spatial_motion on consecutive world landmarks. Split at impacts. Check planted drift, joint and angular limits, path kinks, jerk and candidate intersections. For flight and deformation also run themes_validate_motion. Inspect meshes at the flagged frames.",
