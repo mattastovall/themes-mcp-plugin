@@ -40,6 +40,7 @@ var ThemesFilm = (() => {
     surface: () => surface,
     turned: () => turned,
     watch: () => watch,
+    watchFile: () => watchFile,
     wrap: () => wrap
   });
 
@@ -208,24 +209,29 @@ var ThemesFilm = (() => {
       if (resume) player.play();
     }
   }
-  async function review(player, settings, receive, { signal, muted = true } = {}) {
+  async function watchFile(movie, settings, { signal, muted = true } = {}) {
     validate(settings);
-    if (typeof receive !== "function") throw Error("Supply an inspection page receiver");
     signal?.throwIfAborted();
-    const movie = await player.export({ signal });
+    if (!(movie instanceof Blob)) throw Error("Select a movie file or pass an exported Blob");
     const video = document.createElement("video");
     video.muted = muted;
     video.playsInline = true;
     video.src = URL.createObjectURL(movie);
     video.style.cssText = "position:fixed;inset:0;width:100%;height:100%;background:black;z-index:2147483647";
     document.body.append(video);
-    let playback;
     try {
-      playback = await watch(video, settings, { signal });
+      return await watch(video, settings, { signal });
     } finally {
       video.remove();
       URL.revokeObjectURL(video.src);
     }
+  }
+  async function review(player, settings, receive, { signal, muted = true } = {}) {
+    validate(settings);
+    if (typeof receive !== "function") throw Error("Supply an inspection page receiver");
+    signal?.throwIfAborted();
+    const movie = await player.export({ signal });
+    const playback = await watchFile(movie, settings, { signal, muted });
     const changes = [];
     for await (const page of inspect(player, settings, { signal })) {
       changes.push(...page.changes);
@@ -330,12 +336,14 @@ var ThemesFilm = (() => {
     t -= 2 * rise * (1 - k) / (1 - restitution);
     return Math.max(0, g * t * (rise * k - t / 2));
   }
-  function lens(camera, { eye, aim, roll = () => 0, fov = () => camera.fov }) {
+  function lens(camera, { eye, aim, roll = 0, fov = () => camera.fov }) {
+    const sampler = (value) => typeof value === "function" ? value : () => value;
+    const position = sampler(eye), target = sampler(aim), tilt = sampler(roll), angle = sampler(fov);
     return (t) => {
-      camera.position.fromArray(eye(t));
-      camera.lookAt(...aim(t));
-      camera.rotateZ(roll(t));
-      camera.fov = fov(t);
+      camera.position.fromArray(position(t));
+      camera.lookAt(...target(t));
+      camera.rotateZ(tilt(t));
+      camera.fov = angle(t);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
     };
@@ -367,10 +375,11 @@ var ThemesFilm = (() => {
     metal: { metalness: 1, roughness: 0.28 },
     glass: { transmission: 1, roughness: 0.08, ior: 1.5, thickness: 0.12, attenuationDistance: 1 },
     lacquer: { clearcoat: 0.9, clearcoatRoughness: 0.18, roughness: 0.42 },
+    ceramic: { metalness: 0, roughness: 0.32, clearcoat: 0.45, clearcoatRoughness: 0.19 },
     rubber: { roughness: 0.78 }
   };
   function surface(name, overrides = {}) {
-    if (!Object.hasOwn(finishes, name)) throw Error("Use glass, metal, lacquer or rubber");
+    if (!Object.hasOwn(finishes, name)) throw Error("Use glass, metal, lacquer, ceramic or rubber");
     return new Themes3D.THREE.MeshPhysicalMaterial({ ...finishes[name], ...overrides });
   }
   function turned(profile, material, bevel = 0.015, segments = 192) {

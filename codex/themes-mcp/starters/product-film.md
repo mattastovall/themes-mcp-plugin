@@ -1,6 +1,8 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.1/film.js and your scene in that order. Use 1.4.1/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.2/film.js and your scene in that order. Use 1.4.2/themes.d.ts for signatures.
+
+Before presenting any cut, open the actual saved file, including after repairs. A syntax check misses runtime failures. If an offline host has supplied a .review directory, read its failure.json or READ-ME.txt first. Match the source hash and all script hashes. If the client cannot open videos, have the host attach all ordered pages to the critique turn. Say which evidence was missing. Replay and inspect the new cut before calling a defect fixed. Keep each failed take. When delivering a single document, inline your scene script and test that copy from another directory.
 
 ## Decide what the audience discovers
 
@@ -13,9 +15,9 @@ Copy product-film.offline.html (product-film.html in the plugin's starters direc
 
 Use const F=ThemesFilm, T=Themes3D.THREE in async setup(ctx). All helpers run locally. The native objects remain editable.
 
-- F.curve([[0,0],[.2,-.08],[.55,1,2],[.9,1.2]]) returns a sampler. Keys carry seconds, scalar or vector value and optional slope per second. Interior slopes are shared, ends rest by default, outside poses clamp. Put a carried cut on an interior key. Drive position and aim with F.lens(ctx.camera,{eye,aim,roll,fov}). Each property is a sampler. Use radians for roll and degrees for field of view. Keep eye away from aim and avoid crossing the up axis. Offset the camera only when it clarifies or follows action.
+- F.curve([[0,0],[.2,-.08],[.55,1,2],[.9,1.2]]) returns a sampler. Keys carry seconds, scalar or vector value and optional slope per second. Interior slopes are shared, ends rest by default, outside poses clamp. Put a carried cut on an interior key. Drive position and aim with F.lens(ctx.camera,{eye,aim,roll,fov}). Use a sampler or a fixed value for each property. For example F.lens(ctx.camera,{eye:[0,1,4],aim:[0,0,0],fov:32})(0) stages a static closeup. Use radians for roll and degrees for field of view. Keep eye away from aim and avoid crossing the up axis. Offset the camera only when it clarifies or follows action.
 - Use F.drop(t-start,height,gravity,restitution) for clearance above contact. Add the object half-height and support height. Use F.settle(t-start,hz,decay) for a compliant response from 0 to 1 with overshoot. Delay loose parts, anchor the pivot and clamp rigid stops. Do not bounce every element.
-- F.light(ctx,{floor:0,span:6,key:[3,5,2]}) adds reflections, a shadow receiver and a key. Enable castShadow and receiveShadow on appropriate meshes. Keep the shadow frustum tight. Use F.surface("metal"|"glass"|"rubber"|"lacquer", options) for native physical materials. Glass needs visible things behind it, credible wall thickness, thickness and attenuationDistance in scene units, and edge reflections. Check overlap and occlusion from the actual camera. Use opaque proxies only during iteration.
+- F.light(ctx,{floor:0,span:6,key:[3,5,2]}) adds reflections, a shadow receiver and a key. Enable castShadow and receiveShadow on appropriate meshes. Keep the shadow frustum tight. Use F.surface("metal"|"glass"|"rubber"|"lacquer"|"ceramic", options) for native physical materials. Glass needs visible things behind it, credible wall thickness, thickness and attenuationDistance in scene units, and edge reflections. Check overlap and occlusion from the actual camera. Use opaque proxies only during iteration.
 - F.turned([[0,0],[1,0],[1,1],[.9,1],[.9,.1],[0,.1]],material,.02,192) makes a hollow vessel with rounded transitions. Order radius and height from bottom to outer wall, lip and inner wall. Inspect seams and highlights in motion. For other shapes build the actual geometry. await F.mark(parent,dataURL,width,height,optionalGeometry) returns a mesh to position on the part. Embed artwork bytes. Use matching cylindrical geometry for wraps.
 - F.grains(count,geometry,material,i=>ctx.random(),(obj,seed,t,i)=>{obj.position.y=F.drop(t-seed,1)}) returns {mesh,sample}. Add mesh and call sample(t) inside frame, including frame zero. Particle motion now starts on your first sample, after setup has initialized all curves. Use seeds once. Distribute origins on the actual releasing surface and vary delay, size, speed and drag together. Inspect contacts and volume.
 
@@ -77,3 +79,7 @@ const move = F.carry(camera, shoot, readEdge, {
 ```
 
 Do not fit an invisible edge, a fundamentally different shape or a large camera error this way. Reblock first. For animated cuts inspect the same feature at k−2 through k+1 and replay with handles.
+
+## Replay a saved export or reference
+
+Use a local file picker and pass the selected File to `await ThemesFilm.watchFile(input.files[0], {fps, frames})`. Supply actual timing for a constant-rate movie. The film plays at 1× in an overlay with sound off by default. For sound review call from a user gesture with `{muted:false}` as the third argument. A file opened directly as a video URL can block pixel reads. Check pictureError, missing intervals, dropped frames and onTime. A playback log never establishes that the reviewer saw or heard the film.

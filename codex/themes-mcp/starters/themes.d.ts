@@ -73,7 +73,7 @@ declare namespace ThemesFilm {
   function curve<T extends number | number[]>(keys:[number,T,T?][]):(seconds:number)=>T
   function drop(seconds:number,height:number,gravity?:number,restitution?:number):number
   function settle(seconds:number,hz?:number,decay?:number):number
-  function lens(camera:any,options:{eye:Path3,aim:Path3,roll?:Sample,fov?:Sample}):(seconds:number)=>void
+  function lens(camera:any,options:{eye:Path3|number[],aim:Path3|number[],roll?:Sample|number,fov?:Sample|number}):(seconds:number)=>void
   function project(camera:any,part:any,from:number[],to:number[]):number[]
   function carry(camera:any,shoot:(seconds:number)=>void,readEdge:(seconds:number)=>number[],options:{at:number;fps:number;pose:number[];velocity:number[];blend?:number}):(seconds:number)=>void
   function join(samples:number[][],fps:number):{before:number[],after:number[],velocityJump:number[],gap:number[],directionCos:number|null}
@@ -83,12 +83,13 @@ declare namespace ThemesFilm {
   function clearance(camera:any,product:any,margin?:number):number
   function cyclorama(span:number):any
   function wrap(parent:any,url:string,radius:number,width:number,height:number,angle?:number):Promise<any>
-  function surface(name:"metal"|"glass"|"lacquer"|"rubber",options?:Record<string,unknown>):any
+  function surface(name:"metal"|"glass"|"lacquer"|"rubber"|"ceramic",options?:Record<string,unknown>):any
   function grains<T>(count:number,geometry:any,material:any,seed:(i:number)=>T,pose:(object:any,seed:T,time:number,i:number)=>void):{mesh:any,sample:(seconds:number)=>void}
   type Timing = Pick<StageSettings,'fps'|'frames'>
   type Cadence = {ended:boolean;elapsed:number;duration:number;presented:number;missing:number[][];longestGap:number;onTime:boolean;samples:number[][];creativeReview:'unverified'}
   function cadence(settings:Timing,samples:number[][],elapsed:number,ended:boolean):Cadence
   type Playback = Cadence & {muted:boolean;dropped?:number;pictureError:string|null;picture:{frame:number;delta:{change:number;center:number[]|null}|null}[]}
+  function watchFile(movie:Blob,settings:Timing,options?:{signal?:AbortSignal;muted?:boolean}):Promise<Playback>
   function watch(video:HTMLVideoElement,settings:Timing,options?:{signal?:AbortSignal;pixels?:boolean}):Promise<Playback>
   type FloorReport={floorY:number|null;floor:{frame:number;below:number;crossing:number;meshes:number}[]}
   function floorCheck(player:ThemesPlayer|ThemesCanvasPlayer,settings:Pick<StageSettings,'frames'|'shots'>):FloorReport
