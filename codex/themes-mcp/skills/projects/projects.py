@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Local project manifests and device index. No network or transcript storage."""
+"""Local project manifests and device index. The Stop hook stays local. Personal checkpoints can publish review media."""
 import argparse
 import json
 import os
@@ -58,7 +58,7 @@ def location(root, relative):
     return file
 
 
-def scan(root):
+def scan(root, deliverable=None):
     groups = {}
     for directory, dirs, files in os.walk(root):
         base = Path(directory)
@@ -74,7 +74,7 @@ def scan(root):
                 continue
             if not m and (re.match(r"working/(archive|test\d+|generated)/", rel)):
                 continue
-            if not m and ext in PREVIEW and base!=root and base.name not in ("working","artifacts") and not re.search(r"preview|review|final|render",rel,re.I):
+            if not m and ext in PREVIEW and base!=root and base.name.lower() not in ("working","artifacts","final","finals","exports","deliverables","reviews") and not re.search(r"preview|review|final|render",rel,re.I):
                 continue
             key = (str(base.relative_to(root)),int(m[1]) if m else 0)
             info = file.stat()
@@ -88,6 +88,10 @@ def scan(root):
             choices = [f for f in files if f[1] in kinds]
             if not choices:
                 return None
+            if kinds == PREVIEW and deliverable:
+                for candidate in choices:
+                    if candidate[0] == deliverable:
+                        return candidate
             return max(choices,key=lambda f:(f[1] in {".blend",".aep",".c4d",".mp4",".webm"}, f[2]))
         src, preview = best(SOURCE),best(PREVIEW)
         selected=[x for x in (src,preview) if x]
@@ -130,7 +134,7 @@ def resolve(pid):
     return root,record
 
 
-def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, evidence=None):
+def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, evidence=None, deliverable=None):
     root = root.expanduser().resolve(strict=True)
     if not root.is_dir() or root in (Path.home(),Path("/")):
         raise ValueError("Choose a specific project folder")
@@ -149,7 +153,7 @@ def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, ev
         registry=index()
         if pid in registry and Path(registry[pid])!=root and Path(registry[pid]).exists():
             raise ValueError("Duplicate project identity. Use branch to create a variation.")
-        revisions=scan(root)
+        revisions=scan(root,deliverable)
         if not revisions:
             raise ValueError("No creative source or preview in folder")
         if evidence and not any(r["preview"] in evidence or r["source"] in evidence for r in revisions):
@@ -264,7 +268,7 @@ def refresh():
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument("action",choices=["register","checkpoint","list","open","resume","sync","branch","hook","board","inventory","connect","snapshot","clone"])
+    parser.add_argument("action",choices=["register","checkpoint","list","open","resume","sync","branch","hook","board","inventory","connect","snapshot","clone","delivery-status"])
     parser.add_argument("target",nargs="?")
     parser.add_argument("--title")
     parser.add_argument("--tags",nargs="*")
@@ -276,7 +280,14 @@ def main():
     parser.add_argument("--query",default="")
     parser.add_argument("--edit",action="store_true")
     parser.add_argument("--revision",type=int)
+    parser.add_argument("--deliverable",help="Exact relative review media path for this version")
+    parser.add_argument("--local-only",action="store_true",help="Skip private review publishing")
+    parser.add_argument("--wait",action="store_true")
     args=parser.parse_args()
+    if args.action=="delivery-status":
+        from delivery import status
+        print(json.dumps(status(args.target,args.wait)))
+        return
     if args.action in ("inventory","connect","snapshot","clone"):
         from companion import serve,inventory
         from replica import Replica
@@ -310,11 +321,13 @@ def main():
         evidence=None
         if args.conversation:
             who,evidence=delivered(args.conversation,root)
-        result=summary(checkpoint(root,who,args.title,args.note,args.tags,evidence=evidence))
+        saved=checkpoint(root,who,args.title,args.note,args.tags,evidence=evidence,deliverable=args.deliverable)
+        result=summary(saved)
     else:
         root,p=resolve(args.target)
         if args.action=="sync":
-            result=summary(checkpoint(root))
+            saved=checkpoint(root,deliverable=args.deliverable)
+            result=summary(saved)
         elif args.action=="branch":
             if not args.output or args.output.exists() or args.output.resolve().is_relative_to(root):
                 raise ValueError("Specify a new sibling directory")
@@ -333,6 +346,21 @@ def main():
                 subprocess.run([Path.home()/".local/bin/agent-open","codex://threads/"+who["id"]],check=True)
     if args.action in ("checkpoint","register","branch","sync"):
         refresh()
+    if args.action in ("register","checkpoint","sync") and (args.local_only or os.environ.get("THEMES_PROJECTS_LOCAL_ONLY")=="1"):
+        from delivery import status_path
+        write(status_path(saved["projectId"]),dict(status="local"))
+    if (args.action in ("register","checkpoint","sync") and not args.local_only
+            and not args.conversation and os.environ.get("THEMES_PROJECTS_LOCAL_ONLY")!="1"):
+        from delivery import start
+        try:
+            item=start(root,saved,args.deliverable)
+            if item:
+                result["delivery"]=item
+        except (ValueError, OSError, subprocess.SubprocessError) as error:
+            from delivery import status_path
+            write(status_path(saved["projectId"]),dict(status="failed"))
+            message=str(error) if isinstance(error,ValueError) else "Check FFmpeg, ffprobe and the review export."
+            print("Review pending. "+message+" Retry with sync.",file=sys.stderr)
     print(json.dumps(result,ensure_ascii=False))
 
 
