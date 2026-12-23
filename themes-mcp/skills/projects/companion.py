@@ -140,13 +140,29 @@ def serve(pid,allow_edit=False):
                 self.send_header("Access-Control-Allow-Headers","Authorization, Content-Type")
                 self.send_header("Access-Control-Allow-Private-Network","true")
             self.end_headers()
+        def do_GET(self):
+            # The local page is public only on loopback. It contains no project
+            # data or credentials and must pair using the same bearer as Themes.
+            if self.headers.get("Host")!=host or self.path!="/workspace/"+pid:
+                return self.reply({"error":"Unknown workspace."},404)
+            nonce=secrets.token_urlsafe(24)
+            html=Path(__file__).with_name("workspace.html").read_text().replace("__NONCE__",nonce).encode()
+            self.send_response(200)
+            self.send_header("Content-Type","text/html; charset=utf-8")
+            self.send_header("Cache-Control","no-store")
+            self.send_header("Referrer-Policy","no-referrer")
+            self.send_header("X-Content-Type-Options","nosniff")
+            self.send_header("Content-Security-Policy",f"default-src 'none'; connect-src 'self'; script-src 'nonce-{nonce}'; style-src 'nonce-{nonce}'; img-src blob:; media-src blob:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+            self.send_header("Content-Length",str(len(html)))
+            self.end_headers()
+            self.wfile.write(html)
         def do_OPTIONS(self):self.headers_for(204)
         def reply(self,data,status=200):
             body=json.dumps(data).encode()
             self.headers_for(status,size=len(body))
             self.wfile.write(body)
         def do_POST(self):
-            if (self.headers.get("Host")!=host or self.headers.get("Origin") not in origins
+            if (self.headers.get("Host")!=host or self.headers.get("Origin") not in origins | {"http://"+host}
                 or not secrets.compare_digest(self.headers.get("Authorization",""),"Bearer "+token)
                 or self.path!="/"+pid):
                 return self.reply({"error":"Connection denied."},403)
@@ -205,6 +221,7 @@ def serve(pid,allow_edit=False):
     server.daemon_threads=False
     server.timeout=1
     print("Themes pairing code (private, 30 minutes):",str(server.server_port)+"."+token,flush=True)
+    print("In-app browser: http://"+host+"/workspace/"+pid, flush=True)
     until=time.monotonic()+1800
     try:
         while time.monotonic()<until:server.handle_request()

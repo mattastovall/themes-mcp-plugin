@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Themes · Local workspace</title>
+<style nonce="__NONCE__">
+*{box-sizing:border-box}body{margin:0;background:#1b1b1b;color:#fafafa;font:14px/1.5 Inter,-apple-system,sans-serif}
+header,form,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header{padding:12px 20px;border-bottom:1px solid #333}header strong{flex:1}
+a{color:#ddd}button,input,select,textarea{font:inherit;color:inherit;background:#292929;padding:10px 12px;border-radius:9px;border:1px solid #444;min-height:44px;max-width:100%}
+button,select{cursor:pointer}button[type=submit]{background:#ff7e1d;color:#151515;font-weight:600;border:none}
+button:disabled{opacity:.55}input,textarea{flex:1;min-width:140px}
+#pair{margin:14vh auto 0;padding:24px;max-width:460px}h1{font-size:22px;width:100%;margin:0}p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+[hidden]{display:none!important}main{display:grid;grid-template-columns:minmax(180px,22%) 1fr minmax(280px,27%);height:calc(100dvh - 72px)}
+section,aside{min-width:0;display:flex;flex-direction:column;gap:14px;padding:16px}
+section{background:#111}#view{display:grid;place-items:center;overflow:auto;flex:1}
+video,img{max-width:100%;max-height:100%;min-height:0;object-fit:contain}
+#files,#log{overflow:auto;flex:1}#files button{text-align:left;width:100%;font-size:12px;border:0;background:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:rtl}
+#files button:hover,#files button[aria-current=true]{background:#333}#log p{margin-bottom:12px}
+#notice{color:#fcb670;text-align:center}small{color:#bbb}pre{white-space:pre-wrap;overflow-wrap:anywhere;width:100%}
+@media(max-width:820px){main{display:flex;flex-direction:column;height:auto}aside:first-child{order:3;height:45vh}section{height:50vh}#log{max-height:40vh}input,textarea,select{font-size:16px}}
+</style>
+<header><a id="back">← Themes</a><strong>Local workspace</strong><span id="status">Disconnected</span><button id="leave" hidden>Disconnect</button></header>
+<p id="notice" role="status"></p>
+<form id="pair"><h1>Connect to this Mac</h1><p>Paste the pairing code from Terminal. Files stay on this Mac. Keep Terminal open while you work.</p>
+<input id="code" type="password" placeholder="Pairing code" aria-label="Pairing code" autocomplete="off" required>
+<button type="submit">Connect</button></form>
+<main hidden id="workspace">
+<aside><strong id="count">Assets</strong><input type="search" placeholder="Find a file" aria-label="Find a file" id="search"><div id="files"></div></aside>
+<section><nav><select id="versions" aria-label="Version"></select><small id="file"></small></nav><div id="view"></div></section>
+<aside><strong id="agent">Agent</strong><a hidden id="original">Open original chat ↗</a><div id="log" aria-live="polite"></div>
+<form id="ask"><textarea id="message" aria-label="Message agent" rows="3" required maxlength="12000"></textarea><small>Read only</small><button type="submit">Send</button></form></aside>
+</main>
+<script nonce="__NONCE__">
+const $ = id => document.getElementById(id);
+const project = location.pathname.split('/').pop();
+$('back').href = 'https://www.themegen.ai/projects/' + project;
+let key, device, url, current;
+async function request(action, args = {}) {
+  const r = await fetch('/' + project, {
+    method:'POST', credentials:'omit', redirect:'error',
+    headers:{Authorization:'Bearer ' + key,'Content-Type':'application/json'},
+    body:JSON.stringify({action,...args})
+  });
+  if(!r.ok) throw Error((await r.json()).error);
+  return action === 'file' ? r.blob() : r.json();
+}
+function error(e) { $('notice').textContent = e instanceof TypeError ? 'Reconnect using the command in Themes.' : e.message; }
+function reset() {
+  key = device = current = null;
+  if(url) URL.revokeObjectURL(url);
+  for (const id of ['view','log','files','versions']) $(id).replaceChildren();
+  $('original').removeAttribute('href');
+  $('message').value = $('code').value = '';
+  $('workspace').hidden = $('leave').hidden = true;
+  $('pair').hidden = false;
+  $('status').textContent = 'Disconnected';
+}
+$('leave').onclick = () => { reset(); location.replace($('back').href); };
+addEventListener('pagehide',reset);
+async function show(path) {
+  current = path;
+  const asset = device.files.find(f => f.path === path);
+  if(url) URL.revokeObjectURL(url);
+  const view = $('view');
+  $('file').textContent = path?.split('/').pop() || '';
+  for(const b of $('files').children) b.setAttribute('aria-current',String(b.title === path));
+  const kind = /\.(mp4|webm|mov)$/i.test(path) ? 'video' : /\.(jpg|jpeg|png|webp|gif)$/i.test(path) ? 'img' : /\.(py|js|ts|css|html|txt|json|md)$/i.test(path) ? 'pre' : '';
+  if(!asset || !kind || asset.size > (kind==='pre'?1000000:512*1024*1024)) {
+    view.textContent = asset ? 'Local file · ' + (asset.size/1e6).toFixed(1) + ' MB' : 'Select a file';
+    return;
+  }
+  view.textContent = 'Loading…';
+  try {
+    const blob = await request('file',{path});
+    if(current !== path) return;
+    const media = document.createElement(kind);
+    if(kind==='pre') media.textContent = await blob.text();
+    else {
+      url = URL.createObjectURL(blob);
+      media.src = url;
+      if(kind==='video') media.controls = media.playsInline = media.muted = true;
+    }
+    if(current === path) view.replaceChildren(media);
+  } catch(e) { if(current===path) error(e); }
+}
+function list(){
+  const query = $('search').value.toLowerCase();
+  $('files').replaceChildren();
+  for(const {path} of device.files) {
+    if(!path.toLowerCase().includes(query)) continue;
+    const b = document.createElement('button');
+    b.textContent = b.title = path;
+    b.onclick = () => show(path);
+    $('files').append(b);
+  }
+}
+$('search').oninput = list;
+$('versions').onchange = () => show($('versions').value);
+$('pair').onsubmit = async e => {
+  e.preventDefault();
+  const [port,token] = $('code').value.trim().split('.');
+  if(port !== location.port || !/^[\w-]{43}$/.test(token||'')) return error(Error('Use the code for this project.'));
+  key = token;
+  $('code').value = $('notice').textContent = '';
+  try {
+    device = await request('connect');
+    if(device.projectId !== project) throw Error('Project mismatch');
+    $('pair').hidden = true;
+    $('workspace').hidden = $('leave').hidden = false;
+    $('status').textContent = 'Mac connected';
+    $('count').textContent = device.files.length + ' files';
+    const name = {codex:'Codex',cursor:'Cursor',claude:'Claude'}[device.client];
+    $('agent').textContent = device.threadId ? name + ' · Original' : 'No linked conversation';
+    $('original').hidden = !device.threadId || device.client !== 'codex';
+    if(!$('original').hidden) $('original').href = 'codex://threads/' + device.threadId;
+    $('ask').hidden = !device.threadId;
+    $('message').placeholder = 'Message ' + name;
+    list();
+    for(const v of device.versions) if(v.preview) $('versions').add(new Option(v.label,v.preview));
+    show($('versions').value);
+  } catch(e) { key = null;error(e); }
+};
+$('ask').onsubmit = async e => {
+  e.preventDefault();
+  const send = $('ask').querySelector('button'), question = $('message').value.trim();
+  if(send.disabled || !question) return;
+  send.disabled = true; send.textContent = 'Sending…'; $('notice').textContent = '';
+  try {
+    const {answer} = await request('ask',{question,edit:false});
+    for(const text of [question,answer]) {
+      const line = document.createElement('p');
+      line.textContent = text;
+      $('log').append(line);
+    }
+    $('log').scrollTop = $('log').scrollHeight;
+    $('message').value = '';
+  } catch(e) { error(e); } finally {send.disabled=false;send.textContent='Send';}
+};
+</script>
+</html>
