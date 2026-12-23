@@ -2,7 +2,7 @@
 name: cinematography
 description: Plan lenses, product photography, depth of field, focus pulls, camera travel, parallax, framing and shot motivation for Themes films.
 ---
-**Before animating a new mechanical product**, use the product-film construction link or starters/product-proof.html. Inspect the actual ready, mid-travel and payoff renders from five views. Verify silhouette, readable mark, joint, contact and visible result against references. Repair and re-render before timing. For face-mounted parts use ThemesFilm.workbench to derive seats and test travel. Check the product from the side and verify the effect reaches the intended surface. Reuse the inspected build. If unseen, report it unverified.
+**Before animating a new mechanical product**, use the product-film construction link or starters/product-proof.html. Inspect the actual ready, mid-travel and payoff renders from five views. Verify silhouette, readable mark, joint, contact and visible result against references. Repair and re-render before timing. For face-mounted parts use ThemesFilm.workbench to derive seats and test travel. Use stack for upright boxes. A top face mount rotates the child to face upward. Check the product from the side and verify the effect reaches the intended surface. Reuse the inspected build. If unseen, report it unverified.
 
 # Choose the view that tells the story
 

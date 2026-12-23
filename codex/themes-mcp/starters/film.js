@@ -983,7 +983,11 @@ var ThemesFilm = (() => {
       p.mesh.position.y = p.h / 2;
       return name;
     }
-    function face(name, parent, side, x, y, size, material, angle = 0, motor = null) {
+    function stack(name, parent, x, rear, size, material) {
+      if (size.length !== 3) throw Error("Stack upright boxes only. Use face for a disc.");
+      return face(name, parent, "top", x, rear, size, material, 0, null, true);
+    }
+    function face(name, parent, side, x, y, size, material, angle = 0, motor = null, upright = false) {
       const a = get(parent), top = side === "top";
       if (!top && side !== "front") throw Error("Use front or top on " + name);
       if (![x, y, angle].every(Number.isFinite)) throw Error("Invalid attachment " + name);
@@ -1005,12 +1009,14 @@ var ThemesFilm = (() => {
         motors.push({ name, travel, slide });
       }
       const p = create(name, holder, size, material);
-      p.mesh.position.z = p.d / 2;
+      p.upright = upright;
+      if (upright) p.mesh.rotation.x = Math.PI / 2;
+      p.mesh.position.z = (upright ? p.h : p.d) / 2;
       p.mesh.rotation.z = angle;
       const sliding = motor?.[0] === "slide";
       const supported = (u, v) => a.disc ? Math.hypot(u, v) < a.w / 2 : Math.abs(u) < a.w / 2 && Math.abs(v) < (top ? a.d : a.h) / 2;
       if (!supported(x, y) || sliding && !supported(x + motor[1], y)) issues.add(name + " centre leaves support " + parent);
-      rig.mate(name + " seat", a.mesh, seat, p.mesh, [0, 0, -p.d / 2], 1e-4, sliding ? 0 : "always");
+      rig.mate(name + " seat", a.mesh, seat, p.mesh, upright ? [0, -p.h / 2, 0] : [0, 0, -p.d / 2], 1e-4, sliding ? 0 : "always");
       if (sliding) {
         const end = [...seat];
         end[0] += motor[1];
@@ -1048,7 +1054,7 @@ var ThemesFilm = (() => {
         const c = Math.cos(a2), s = Math.sin(a2);
         return {
           axis: [[c, s], [-s, c]],
-          ext: [o.w / 2, o.h / 2],
+          ext: [o.w / 2, (o.upright ? o.d : o.h) / 2],
           r: o.disc ? o.w / 2 : 0,
           x: o.anchor.position.x + (o.mesh.parent === o.anchor ? 0 : o.mesh.parent.position.x),
           y: o.side === "top" ? -o.anchor.position.z : o.anchor.position.y
@@ -1083,7 +1089,7 @@ var ThemesFilm = (() => {
       pose(0);
       return { pose, issues: [...issues] };
     }
-    return { base, face, label, lamp, finish, mesh: (id) => get(id).mesh, disc: (diameter, depth) => [diameter, diameter, depth, "disc"] };
+    return { base, stack, face, label, lamp, finish, mesh: (id) => get(id).mesh, disc: (diameter, depth) => [diameter, diameter, depth, "disc"] };
   }
 
   // packages/three/creative/film.mjs

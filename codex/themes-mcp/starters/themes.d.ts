@@ -89,6 +89,7 @@ declare namespace ThemesFilm {
   type BuildContext = {T:any,F:typeof ThemesFilm,root:any,rig:Rig,brand:typeof brand}
   interface Workbench {
     base(name:string,size:Size,material:any):string
+    stack(name:string,parent:string,x:number,rear:number,size:Point,material:any):string
     face(name:string,parent:string,side:"front"|"top",x:number,y:number,size:Size,material:any,angle?:number,drive?:["slide"|"spin",number]|null):string
     disc(diameter:number,depth:number):[number,number,number,"disc"]
     label(parent:string,text:string,width:number,color?:number|string,x?:number,y?:number):any
