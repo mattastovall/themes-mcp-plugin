@@ -94,9 +94,33 @@ def codex(root,thread,question=None,edit=False):
             except subprocess.TimeoutExpired:proc.kill();proc.wait()
 
 
+def other_client(root,client,thread,question):
+    if not thread or not ID.fullmatch(thread):
+        raise ValueError("No matching local session.")
+    prompt="Read-only project question for "+root.name+". No changes or external actions.\n"+question
+    if client=="claude":
+        args=["claude","--resume",thread,"--print","--tools","","--strict-mcp-config","--disable-slash-commands","--permission-mode","dontAsk"]
+    elif client=="cursor":
+        args=["cursor-agent","--resume",thread,"--print","--mode","ask","--sandbox","enabled","--workspace",str(root)]
+    else:
+        raise ValueError("Unsupported client.")
+    try:
+        response=subprocess.run(args,cwd=root,input=prompt,text=True,capture_output=True,timeout=150)
+    except subprocess.TimeoutExpired:
+        raise ValueError("Timed out. Check the original chat before retrying.")
+    if response.returncode or not response.stdout.strip():
+        raise ValueError("Open the original client to verify the session and sign-in.")
+    return {"answer":response.stdout.strip()}
+
+
 def serve(pid,allow_edit=False):
     root,p=resolve(pid)
     thread=origin_session(pid,root)
+    client=read(HOME/"bindings"/(pid+".json"),{}).get("client","codex")
+    if client not in ("codex","claude","cursor"):
+        raise ValueError("Unsupported client")
+    if client!="codex" and allow_edit:
+        raise ValueError("Edits require a Codex connection.")
     token=secrets.token_urlsafe(32)
     busy=threading.Lock()
     origins={"https://www.themegen.ai","https://themegen.ai"}
@@ -132,7 +156,7 @@ def serve(pid,allow_edit=False):
                 req=json.loads(self.rfile.read(size))
                 action=req["action"]
                 if action=="connect":
-                    return self.reply(dict(projectId=pid,files=inventory(root),threadId=thread,edit=allow_edit,versions=resolve(pid)[1]["versions"]))
+                    return self.reply(dict(projectId=pid,files=inventory(root),threadId=thread,client=client,edit=allow_edit,versions=resolve(pid)[1]["versions"]))
                 if action in ("file","save"):
                     path=req["path"]
                     if not valid(path):raise ValueError("Excluded path.")
@@ -153,7 +177,7 @@ def serve(pid,allow_edit=False):
                         if edit:
                             store=Replica()
                             store.sync(pid,root,store.head(pid)["revision"])
-                        result=codex(root,thread,question,edit)
+                        result=codex(root,thread,question,edit) if client=="codex" else other_client(root,client,thread,question)
                         if edit:
                             store.sync(pid,root,store.head(pid)["revision"])
                         return self.reply(result)

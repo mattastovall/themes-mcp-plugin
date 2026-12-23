@@ -14,7 +14,7 @@ from pathlib import Path
 from contextlib import contextmanager
 
 HOME = Path(os.environ.get("THEMES_PROJECTS_HOME", Path.home()/".local/share/themes-projects"))
-SOURCE = {".blend", ".aep", ".c4d", ".psd", ".prproj", ".html", ".fig", ".fcpxml", ".svg", ".tsx"}
+SOURCE = {".blend", ".aep", ".c4d", ".psd", ".prproj", ".html", ".fig", ".fcpxml", ".svg", ".tsx", ".py", ".ts", ".js"}
 PREVIEW = {".mp4", ".webm", ".mov", ".png", ".jpg", ".jpeg", ".webp"}
 ID = re.compile(r"[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}")
 VERSION = re.compile(r"(?:^|[_ .-])(?:v|viewport)(\d+)(?:$|[_ .-])", re.I)
@@ -158,8 +158,8 @@ def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, ev
         if who and who not in sessions:
             sessions.append(who)
         binding=HOME/"bindings"/(pid+".json")
-        if who and who["client"]=="codex" and sessions[0]==who and (evidence or not binding.exists()):
-            write(binding,dict(root=str(root),id=who["id"]))
+        if who and sessions[0]==who and (evidence or not binding.exists()):
+            write(binding,dict(root=str(root),id=who["id"],client=who["client"]))
         notes=list(old.get("notes",[]))
         if note and (not notes or notes[-1]["text"]!=note):
             notes.append(dict(text=note,version=revisions[0]["label"],session=who))
@@ -239,7 +239,7 @@ def hook(event):
         parents=[p for p in file.parents if p.is_relative_to(cwd)]
         root=next((p for p in parents if (p/".themes/project.json").is_file() or (p/"working/context-project.json").is_file()),None)
         if not root:
-            if (file.suffix.lower() in (".tsx",".html",".svg") or (cwd/".git").exists()) and not any(p.name in ("working","final","artifacts","review") for p in parents):
+            if (file.suffix.lower() in (".tsx",".html",".svg",".js",".ts",".py") or (cwd/".git").exists()) and not any(p.name in ("working","final","artifacts","review") for p in parents):
                 continue
             root=next((p.parent for p in parents if p.name in ("working","final","artifacts") and p!=cwd),file.parent)
         if root==cwd and (cwd/".git").exists() and not (root/".themes").exists():
@@ -323,7 +323,7 @@ def main():
             if src==root:
                 raise ValueError("Branch requires a self-contained version directory")
             shutil.copytree(src,args.output,ignore=lambda d,n:[x for x in n if x in SKIP or (Path(d)/x).is_symlink()])
-            result=summary(checkpoint(args.output,session(args.client,args.session or os.environ.get("CODEX_THREAD_ID")),args.title or p["title"]+" variation",parent=p["projectId"]))
+            result=summary(checkpoint(args.output,session(args.client,args.session or (os.environ.get("CODEX_THREAD_ID") if args.client=="codex" else None)),args.title or p["title"]+" variation",parent=p["projectId"]))
         else:
             result={**p,"folder":str(root),"original":next(iter(p["sessions"]),None)}
             if args.action=="resume":
