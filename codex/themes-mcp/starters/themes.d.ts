@@ -84,4 +84,11 @@ declare namespace ThemesFilm {
   function wrap(parent:any,url:string,radius:number,width:number,height:number,angle?:number):Promise<any>
   function surface(name:"metal"|"glass"|"lacquer"|"rubber",options?:Record<string,unknown>):any
   function grains<T>(count:number,geometry:any,material:any,seed:(i:number)=>T,pose:(object:any,seed:T,time:number,i:number)=>void):{mesh:any,sample:(seconds:number)=>void}
+  type Timing = Pick<StageSettings,'fps'|'frames'>
+  type Cadence = {ended:boolean;elapsed:number;duration:number;presented:number;missing:number[][];longestGap:number;onTime:boolean;samples:number[][];creativeReview:'unverified'}
+  function cadence(settings:Timing,samples:number[][],elapsed:number,ended:boolean):Cadence
+  type Playback = Cadence & {muted:boolean;dropped?:number;pictureError:string|null;picture:{frame:number;delta:{change:number;center:number[]|null}|null}[]}
+  function watch(video:HTMLVideoElement,settings:Timing,options?:{signal?:AbortSignal;pixels?:boolean}):Promise<Playback>
+  function review(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,receive:(page:{start:number;end:number;changes:(number|null)[];image:string})=>unknown,options?:{signal?:AbortSignal;muted?:boolean}):Promise<{movie:Blob;playback:Playback;changes:(number|null)[]}>
+  function inspect(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,options?:{start?:number;end?:number;signal?:AbortSignal}):AsyncGenerator<{start:number;end:number;changes:(number|null)[];image:string}>
 }

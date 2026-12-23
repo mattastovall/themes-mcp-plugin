@@ -4920,21 +4920,218 @@ var ThemesFilm = (() => {
   // packages/three/creative/film.mjs
   var film_exports = {};
   __export(film_exports, {
+    cadence: () => cadence,
     clearance: () => clearance,
     curve: () => curve,
     cyclorama: () => cyclorama,
     drop: () => drop,
     grains: () => grains,
+    inspect: () => inspect,
     join: () => join,
     lens: () => lens,
     light: () => light,
     mark: () => mark,
     project: () => project,
+    review: () => review,
     settle: () => settle,
     surface: () => surface,
     turned: () => turned,
+    watch: () => watch,
     wrap: () => wrap
   });
+
+  // packages/three/creative/review.mjs
+  function validate({ frames, fps }) {
+    if (!Number.isInteger(frames) || frames < 2 || !Number.isFinite(fps) || fps <= 0)
+      throw Error("Supply frame count and positive fps for a constant-rate film");
+  }
+  function cadence(settings, samples, elapsed, ended) {
+    validate(settings);
+    const { frames, fps } = settings;
+    const missing = [];
+    let next = 0, longestGap = 0, last = 0;
+    for (const [frame, time] of samples) {
+      if (!Number.isInteger(frame) || frame < next || frame >= frames || !Number.isFinite(time) || time < last) throw Error("Invalid playback order");
+      if (frame > next) missing.push([next, frame]);
+      next = frame + 1;
+      longestGap = Math.max(longestGap, time - last);
+      last = time;
+    }
+    if (next < frames) missing.push([next, frames]);
+    const duration = frames / fps;
+    return {
+      ended,
+      elapsed,
+      duration,
+      presented: samples.length,
+      missing,
+      longestGap,
+      onTime: !!ended && Math.abs(elapsed - duration) <= Math.max(2 / fps, duration * 0.02),
+      samples,
+      creativeReview: "unverified"
+    };
+  }
+  function pictureChange(before, after, width) {
+    if (!Number.isInteger(width) || width < 1 || !after.length || after.length !== before.length || after.length % (4 * width)) throw Error("Invalid RGBA frames");
+    const height = after.length / (4 * width);
+    let sum = 0, x = 0, y = 0;
+    for (let i = 0; i < after.length; i += 4) {
+      const delta = Math.abs(after[i] - before[i]) + Math.abs(after[i + 1] - before[i + 1]) + Math.abs(after[i + 2] - before[i + 2]);
+      sum += delta;
+      x += (i / 4 % width + 0.5) * delta;
+      y += (Math.floor(i / 4 / width) + 0.5) * delta;
+    }
+    return { change: sum / (width * height * 765), center: sum ? [x / (sum * width), y / (sum * height)] : null };
+  }
+  function pictureReader() {
+    const canvas = document.createElement("canvas");
+    let previous, last;
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
+    return (video, i) => {
+      if (!previous) {
+        const scale = 96 / Math.max(video.videoWidth, video.videoHeight);
+        canvas.width = Math.max(1, Math.round(video.videoWidth * scale));
+        canvas.height = Math.max(1, Math.round(video.videoHeight * scale));
+      }
+      ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+      const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      const diff = last === i - 1 ? pictureChange(previous, pixels, canvas.width) : null;
+      previous = pixels;
+      last = i;
+      return diff;
+    };
+  }
+  async function watch(video, settings, { signal, pixels = true } = {}) {
+    validate(settings);
+    if (!video.paused || video.currentTime !== 0 || !video.requestVideoFrameCallback || video.loop || video.playbackRate !== 1 || video.error)
+      throw Error("Load a non-looping video at zero, paused at 1x with frame callbacks");
+    signal?.throwIfAborted();
+    const samples = [], picture = [];
+    let measure = pixels ? pictureReader() : null;
+    let pictureError = null;
+    const start = performance.now();
+    const elapsed = () => (performance.now() - start) / 1e3;
+    return new Promise((resolve, reject) => {
+      let id, done = false;
+      const events = ["ended", "error", "seeking", "ratechange", "abort", "emptied"];
+      function finish(event) {
+        if (done) return;
+        done = true;
+        clearTimeout(timeout);
+        video.cancelVideoFrameCallback(id);
+        for (const type of events) video.removeEventListener(type, finish);
+        signal?.removeEventListener("abort", finish);
+        if (event?.type !== "ended") {
+          video.pause();
+          reject(event instanceof Error ? event : Error("Interrupted playback: " + event?.type));
+          return;
+        }
+        try {
+          resolve({
+            ...cadence(settings, samples, elapsed(), true),
+            picture,
+            pictureError,
+            dropped: video.getVideoPlaybackQuality?.().droppedVideoFrames,
+            muted: video.muted || video.volume === 0
+          });
+        } catch (e) {
+          reject(e);
+        }
+      }
+      function read(now, meta) {
+        const i = Math.round(meta.mediaTime * settings.fps);
+        if (i !== samples.at(-1)?.[0]) {
+          samples.push([i, elapsed()]);
+          if (measure) {
+            try {
+              picture.push({ frame: i, delta: measure(video, i) });
+            } catch (error) {
+              pictureError = error.message;
+              measure = null;
+            }
+          }
+        }
+        id = video.requestVideoFrameCallback(read);
+      }
+      const timeout = setTimeout(() => finish(Error("Playback timed out")), 1e4 + 1500 * settings.frames / settings.fps);
+      for (const type of events) video.addEventListener(type, finish);
+      signal?.addEventListener("abort", finish);
+      id = video.requestVideoFrameCallback(read);
+      video.play().catch(finish);
+    });
+  }
+  async function* inspect(player, settings, { start = 0, end = settings.frames, signal } = {}) {
+    validate(settings);
+    if (![start, end].every(Number.isInteger) || start < 0 || end > settings.frames || start >= end)
+      throw Error("Invalid inspection range");
+    const { canvas } = player;
+    const frame = player.frame, resume = player.playing;
+    const w = Math.max(1, Math.round(160 * canvas.width / Math.max(canvas.width, canvas.height)));
+    const h = Math.max(1, Math.round(160 * canvas.height / Math.max(canvas.width, canvas.height)));
+    const cols = Math.ceil(Math.sqrt(48 * (h + 18) / Math.max(w, 70)));
+    const cell = Math.max(w, 70);
+    let previous;
+    player.pause();
+    try {
+      for (let first = start; first < end; first += 48) {
+        const stop = Math.min(first + 48, end);
+        const sheet = document.createElement("canvas");
+        sheet.width = cell * cols;
+        sheet.height = (h + 18) * Math.ceil((stop - first) / cols);
+        const g = sheet.getContext("2d", { willReadFrequently: true });
+        g.fillStyle = "#111";
+        g.fillRect(0, 0, sheet.width, sheet.height);
+        g.fillStyle = "#fff";
+        g.font = "11px monospace";
+        const changes = [];
+        for (let i = first; i < stop; i++) {
+          signal?.throwIfAborted();
+          player.seek(i);
+          if (player.frame !== i) throw Error("Player busy");
+          const x = (i - first) % cols * cell, y = Math.floor((i - first) / cols) * (h + 18);
+          g.drawImage(canvas, x, y, w, h);
+          const bytes = g.getImageData(x, y, w, h).data;
+          let delta = 0;
+          if (previous) for (let j = 0; j < bytes.length; j += 4)
+            delta += Math.abs(bytes[j] - previous[j]) + Math.abs(bytes[j + 1] - previous[j + 1]) + Math.abs(bytes[j + 2] - previous[j + 2]);
+          changes.push(previous ? delta / (w * h * 765) : null);
+          previous = bytes;
+          g.fillText(i + " " + (i / settings.fps).toFixed(2), x + 1, y + h + 13, cell - 2);
+        }
+        yield { start: first, end: stop, changes, image: sheet.toDataURL("image/jpeg", 0.93) };
+      }
+    } finally {
+      player.seek(frame);
+      if (resume) player.play();
+    }
+  }
+  async function review(player, settings, receive, { signal, muted = true } = {}) {
+    validate(settings);
+    if (typeof receive !== "function") throw Error("Supply an inspection page receiver");
+    signal?.throwIfAborted();
+    const movie = await player.export({ signal });
+    const video = document.createElement("video");
+    video.muted = muted;
+    video.playsInline = true;
+    video.src = URL.createObjectURL(movie);
+    video.style.cssText = "position:fixed;inset:0;width:100%;height:100%;background:black;z-index:2147483647";
+    document.body.append(video);
+    let playback;
+    try {
+      playback = await watch(video, settings, { signal });
+    } finally {
+      video.remove();
+      URL.revokeObjectURL(video.src);
+    }
+    const changes = [];
+    for await (const page of inspect(player, settings, { signal })) {
+      changes.push(...page.changes);
+      await receive(page);
+    }
+    return { movie, playback, changes };
+  }
+
+  // packages/three/creative/film.mjs
   function curve(keys) {
     const vector = Array.isArray(keys[0]?.[1]);
     const size = vector ? keys[0][1].length : 1;

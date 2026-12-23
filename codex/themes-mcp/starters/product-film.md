@@ -1,6 +1,6 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.3.2/film.js and your scene in that order. Use 1.3.2/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.0/film.js and your scene in that order. Use 1.4.0/themes.d.ts for signatures.
 
 ## Decide what the audience discovers
 
@@ -30,3 +30,30 @@ F.light now uses a seamless sweep behind the subject on the negative Z side. Use
 Tag the same meaningful edge in both shots. At frames k-2,k-1,k,k+1 (k is first incoming), call F.project(camera,part,localStart,localEnd) after posing each shot. F.join(samples,fps) returns before and after velocities, velocityJump, extrapolated gap and directionCos. Components are center x right and y down in frame heights, natural log projected length, and unwrapped angle in radians. On a continuous cut look for small gap and velocity jump, matching sign and speed of apparent shrinkage, directionCos near 1 when translating, and no stop or roll reset. A slowly rotating edge can foreshorten. Verify the actual silhouette across ±3 frames and at speed. For deliberate contrasts judge the eye handoff instead.
 
 Open file:// offline. Play from frame zero to the end. Scrub away and back. Move each control while paused at a relevant pose. Export and decode the movie. Compare first, action, contact and closing frames to the brief. If the multi-shot strip looks like one pose or the mark disappears, repair and repeat. Keep the first submission. Describe what changed and cite times. Playback, brand fidelity and creative review are independent. Leave full-motion judgment open if only sampled frames are available.
+
+## Direct, see, correct
+
+Choose a visible consequence. If a blade closes, what separates? What does that separation make possible? Cover the logo and describe the film from its pictures. Build the contact, its consequence and the last image as three test poses before animating the rest. Check that a viewer can identify the change without your explanation. Compare a macro view that reveals the mechanism with a wider view that reveals its effect. Cut only when the change in viewpoint earns new information. Do not let a title, diagram or decorative particles explain an event left out of the scene.
+
+Archive the first editable file. From its browser page run the following in a user gesture or browser automation. No server or dependencies. A receiver can be a browser bridge that saves one JPEG at a time to local files or passes it to a visual model. Here a single page is available to inspect directly using the browser.
+
+```js
+const pages = []
+const { movie, playback, changes } = await ThemesFilm.review(
+  player, ThemesExample.settings, page => pages.push(page)
+)
+const first = new Image()
+first.src = pages[0].image
+document.body.append(first)
+Themes.download(movie, "first.webm")
+```
+
+Use a fresh paused copy. Leave it in the foreground. Keep controls untouched during capture. The exported movie plays at 1×. Muted is the default. For sound, supply {muted:false} as the fourth argument when audio is available and permitted. Check the exported track and listen separately. The API never unmutes the system. Use ThemesFilm.watch(video,{frames,fps}) for an existing constant-rate video at zero, paused at normal speed with looping off. Give it a real visible video element with a supported codec. Interrupted playback rejects. Report elapsed seconds, onTime, callback gaps and dropped frames separately. A frame may already have been painted before callbacks begin. A missing interval [a,b) covers a through b-1. Never assume a gap was seen.
+
+After playback, inspect renders every source frame in order with frame number and seconds. Each page holds up to 48 frames. Read left to right, top to bottom. For long movies stream pages instead of retaining them. The changes array is mean absolute RGB difference at thumbnail resolution. A spike can be an intended cut. Use it to find a neighborhood, never to grade the work. Inspect the full-size actual export at contact, highlights, fast moves and the mark. To repeat a range use for await (const page of ThemesFilm.inspect(player, ThemesExample.settings, {start:42,end:54})) with your receiver. Early exit restores the playhead.
+
+Prefer direct review of the complete movie at normal speed with its intended sound. If the host only accepts images, read all pages and state that timed motion perception is unverified. A browser playing the movie is a timing check. Preserve any missed ranges and audio limitations.
+
+Before reading the scene code, write down what you think just happened in each shot. Record the time, where the eye landed, what evidence was missing and the proposed correction. If the cause was invisible, change blocking, lens or lighting before adjusting ease. If the effect appears before contact, move the release and offset the response. If the change only works in slow motion, redistribute time from a weaker beat. Compare frame neighborhoods and rewatch the whole revision. Keep or roll back each change based on what actually became clearer. Record regressions and any unresolved problems separately.
+
+Playback also reads the decoded picture locally on each callback. playback.picture entries carry the frame and a delta with normalized change and center [x,y] from the top left. Null delta marks a first frame or gap. Null center means no detected change. The center tracks changing pixels, including effects and backgrounds. It cannot identify the product or a viewer’s actual gaze. Check pictureError for blocked pixels. Set pixels to false on watch to time delivery only.
