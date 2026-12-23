@@ -192,6 +192,8 @@ Run `opencode mcp list`. If authentication is needed, run
 
 For optional motion authoring guidance, copy the bundled `skills/animate-3d-motion-graphics` directory into the project's `.opencode/skills/` directory. See [OpenCode skills](https://opencode.ai/docs/skills/). This exposes a skill description alongside the normal MCP tools. It requires no prompt hook, global rule or additional server.
 
+For a new offline project, [download Themes Motion](https://www.themegen.ai/creative/1.2.1/themes-motion.zip) and extract into a fresh directory. Open the **Themes Motion** folder as the project. Its optional [project guidance](https://opencode.ai/docs/instructions/) lists the 12 local players and their editable sources. Review the included AGENTS.md before use. Keep existing instruction files and host settings intact. Any browser can open a standalone player directly. The archive includes no executable hooks, credentials or host configuration. Build it from public assets with `node scripts/package-creative-project.mjs`.
+
 ### OpenCode Desktop panel
 
 For OpenCode Desktop 2.6, copy the bundled `opencode-panel` directory to
