@@ -1,5 +1,5 @@
 // Shared by the offline HTML export and Themes. Project strings are always text.
-export function mountProjects(host, rows, local = false, initial = "") {
+export function mountProjects(host, rows, local = false, initial = "", base = "/projects") {
   const root = host.shadowRoot || host.attachShadow({ mode: "open" });
   root.innerHTML = `<style>
  :host{display:block;background:#1b1b1b;color:#fafafa;min-height:100%;font:14px/1.5 Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;color-scheme:dark}
@@ -307,7 +307,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
     search.hidden = !!selected;
     root.querySelector(".tools").hidden = !!selected;
     sortSelect.value = String(sort * direction);
-    if (selected) link(grid, "‹ All projects", local ? "#" : "/projects");
+    if (selected) link(grid, "‹ All projects", local ? "#" : base);
     const compact = !selected;
     const container = compact ? tableBody() : grid;
     if (rows === null) return;
@@ -388,7 +388,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
         toolbar.replaceChildren();
         let actions = toolbar;
         if (compact) {
-          const href = local ? "#" + id + "/" + encodeURIComponent(v.label) : "/projects/" + id + "?version=" + encodeURIComponent(v.label);
+          const href = local ? "#" + id + "/" + encodeURIComponent(v.label) : base + "/" + id + "?version=" + encodeURIComponent(v.label);
           heading.replaceChildren();
           link(heading, p.title, href);
           desc.textContent = p.versions.length + (p.versions.length===1?" version":" versions") + " · " +
@@ -481,7 +481,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
             "primary",
           );
         if (!selected && !compact)
-          link(actions, local ? "History" : "Open workspace", local ? "#" + id : "/projects/" + id);
+          link(actions, local ? "History" : "Open workspace", local ? "#" + id : base + "/" + id);
         if (selected && local && p.folderUrl) link(actions, "Folder", p.folderUrl);
         if (selected && local && v.sourceUrl) link(actions, "Source", v.sourceUrl);
         if (dir && v.source)
