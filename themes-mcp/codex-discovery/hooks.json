@@ -1,0 +1,16 @@
+{
+  "description": "Local editable motion asset catalog. Read-only, no network or prompt storage.",
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh \"${PLUGIN_ROOT}/hooks/lookup.sh\"",
+            "timeout": 2
+          }
+        ]
+      }
+    ]
+  }
+}

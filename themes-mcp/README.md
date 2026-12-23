@@ -262,3 +262,9 @@ restoration never authorizes or submits a revision. Grid v23 retains earlier ali
 ## Prompting ergonomics
 
 The shared skill starts with the creative workflow and explicitly fetches reviewed model prompting guidance. Supporting files hold After Effects, editorial, and thread-state details. Model inspection includes bounded, route-specific approved summaries and full-guide fetch arguments after the server update is deployed. The plugin skill remains compatible with older servers because it calls the existing guidance tool directly.
+
+### Local asset discovery in Codex
+
+The Codex marketplace ships ten self-contained browser starters under `starters/` in the installed plugin. They use the same files as the [versioned library](https://www.themegen.ai/creative/1.1.0/library.json). Open a copy directly from disk. Edit the labels and scene setup near the end and reload. A generic starter still needs the actual creative work.
+
+On macOS and Linux, review the optional Themes **UserPromptSubmit** hook in Codex’s `/hooks` menu. When trusted, it reads the prompt locally using the system shell and awk. For relevant new animation and interactive briefs it returns a matching asset description, the local path and a copy example. It makes no network calls, writes no files and returns no user text. Disable the hook in the same menu. Explicit renderer choices, saved-cut requests and unrelated work are excluded by keyword matching. The match is a suggestion and can miss or misclassify a brief. Other hosts and installations without hook trust retain normal skill and MCP discovery.
