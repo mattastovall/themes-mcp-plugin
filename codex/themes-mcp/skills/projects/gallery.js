@@ -20,6 +20,31 @@ export function mountProjects(host, rows, local = false, initial = "") {
  .detail h2{font-size:28px}details{width:100%}summary{cursor:pointer;color:#ccc}details p{margin-top:10px}
  @media(max-width:650px){main{padding:22px 16px}header{margin-bottom:16px}article,.detail article{grid-template-columns:1fr}section,.detail section{padding:18px}video,img{height:42vh}input{width:100%}}
  </style><main><header><h1>Projects</h1><input type="search" aria-label="Search projects" placeholder="Search projects or versions   ⌘ K"></header><p role="status"></p><div id="grid"></div></main>`;
+  const compact = !local && !initial;
+  if (compact) {
+    const style = document.createElement("style");
+    style.textContent = `
+      main{padding:24px;max-width:1120px}h1{font-size:24px;letter-spacing:-.6px}
+      header{margin-bottom:16px}#grid{display:block}
+      article{grid-template-columns:48px minmax(0,1fr);align-items:center;gap:16px;background:none;border:none;border-bottom:1px solid #383838;border-radius:0;overflow:visible;padding:12px 0}
+      article:first-child{border-top:1px solid #383838}
+      figure{min-height:0;height:76px;border-radius:6px;overflow:hidden}
+      figure a,figure img{display:block;width:100%;height:100%;object-fit:cover;padding:0;border:none}
+      figure video{width:48px;height:76px}figure small{font-size:10px}
+      section{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:12px;padding:0}
+      h2{font-size:16px;letter-spacing:-.2px;margin:0 0 4px}
+      h2 a{padding:0;border:0;background:none}h2 a:hover{background:none;text-decoration:underline}
+      section p{font-size:12px}select,summary,.actions>a{font:13px Inter,system-ui;color:inherit;background:#252525;border:1px solid #404040;border-radius:8px;padding:0 12px;height:36px;cursor:pointer}
+      select{max-width:110px;font-variant-numeric:tabular-nums}
+      .actions{margin:0;flex-wrap:nowrap}.actions>a,summary{display:grid;place-items:center}
+      details{position:relative;width:auto}summary{list-style:none;font-weight:bold}summary::-webkit-details-marker{display:none}
+      nav{position:absolute;right:0;top:calc(100% + 4px);z-index:2;display:grid;gap:2px;background:#262626;border:1px solid #444;padding:4px;border-radius:10px;box-shadow:0 6px 20px #0006;min-width:184px}
+      nav>*{text-align:left;border:0;font-size:13px;background:none}
+      :focus-visible{outline:2px solid #ff8a32;outline-offset:2px}
+      @media(max-width:650px){main{padding:16px}article{gap:10px}section{gap:6px}summary,select,nav>*{height:44px;padding:0 9px}.actions>a{display:none}h2{font-size:14px}figure{height:70px}input{height:44px}}
+    `;
+    root.append(style);
+  }
   const grid = root.querySelector("#grid"),
     search = root.querySelector("input"),
     status = root.querySelector("p");
@@ -98,7 +123,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
         body = el(card, "section");
       const dir = directories.get(id);
       const title = el(body, "div");
-      el(
+      if (!compact) el(
         title,
         "small",
         [
@@ -109,22 +134,52 @@ export function mountProjects(host, rows, local = false, initial = "") {
           .filter(Boolean)
           .join("  ·  "),
       );
-      el(title, "h2", p.title);
+      const heading = el(title, "h2", p.title);
       const desc = el(title, "p"),
         versions = el(body, "div", "", "versions"),
-        actions = el(body, "div", "", "actions");
+        toolbar = el(body, "div", "", "actions");
+      const picker = compact ? el(versions, "select") : null;
+      if (picker) {
+        picker.setAttribute("aria-label","Version for " + p.title);
+        for (const v of p.versions) el(picker,"option",v.label);
+        picker.onchange = () => show(p.versions[picker.selectedIndex]);
+      }
       let active;
       async function show(v) {
         active = v;
         figure.replaceChildren();
-        for (const [i, b] of Array.from(versions.children).entries())
+        if (!compact) for (const [i, b] of Array.from(versions.children).entries())
           b.setAttribute("aria-pressed", String(p.versions[i] === v));
         desc.textContent = v.description
           ? selected
             ? v.description
             : v.description.split(". ")[0] + "."
           : new Date(v.modified).toLocaleDateString();
-        actions.replaceChildren();
+        toolbar.replaceChildren();
+        let actions = toolbar;
+        if (compact) {
+          const href = "/projects/" + id + "?version=" + encodeURIComponent(v.label);
+          heading.replaceChildren();
+          link(heading, p.title, href);
+          desc.textContent = p.versions.length + (p.versions.length===1?" version":" versions") + " · " + new Date(v.modified).toLocaleDateString();
+          link(toolbar,"Open workspace",href);
+          const more = el(toolbar,"details");
+          more.name = "project-actions";
+          const toggle = el(more,"summary","•••");
+          toggle.setAttribute("aria-label","More actions for " + p.title);
+          actions = el(more,"nav");
+          actions.onclick = () => { more.open = false; };
+          more.onkeydown = (e) => { if(e.key==="Escape"){more.open=false;toggle.focus();} };
+          more.onfocusout = (e) => { if(e.relatedTarget && !more.contains(e.relatedTarget)) more.open=false; };
+          if (v.review) {
+            const cover = el(figure,"a");
+            cover.href = href;
+            const img = el(cover,"img");
+            img.alt = "Preview " + p.title + " " + v.label;
+            img.loading = "lazy";
+            img.src = v.review.poster;
+          }
+        }
         const sessions = p.sessions || [];
         for (const [i, s] of sessions.entries()) {
           if (!uuid.test(s.id)) continue;
@@ -165,7 +220,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
             },
             "primary",
           );
-        if (!selected)
+        if (!selected && !compact)
           link(actions, local ? "History" : "Open workspace", local ? "#" + id : "/projects/" + id);
         if (local && p.folderUrl) link(actions, "Folder", p.folderUrl);
         if (local && v.sourceUrl) link(actions, "Source", v.sourceUrl);
@@ -194,6 +249,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
           );
           status.textContent = "Handoff copied. Paste into any agent chat.";
         });
+        if (compact && v.review) return;
         if (!v.preview) {
           el(figure, "small", v.format?.toUpperCase() || "Source only");
           return;
@@ -217,7 +273,7 @@ export function mountProjects(host, rows, local = false, initial = "") {
           figure.textContent = "Preview unavailable";
         }
       }
-      for (const v of p.versions) button(versions, v.label, () => show(v));
+      if (!compact) for (const v of p.versions) button(versions, v.label, () => show(v));
       if (selected)
         for (const note of p.notes || [])
           el(body, "p", note.version + " · " + note.text);
