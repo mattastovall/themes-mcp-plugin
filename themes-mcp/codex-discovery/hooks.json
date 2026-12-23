@@ -1,5 +1,5 @@
 {
-  "description": "Local editable motion asset catalog. Read-only, no network or prompt storage.",
+  "description": "Local motion lookup and creative project registration. No network or transcript storage.",
   "hooks": {
     "UserPromptSubmit": [
       {
@@ -8,6 +8,17 @@
             "type": "command",
             "command": "/bin/sh \"${PLUGIN_ROOT}/hooks/lookup.sh\"",
             "timeout": 2
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${PLUGIN_ROOT}/skills/projects/projects.py\" hook",
+            "timeout": 8
           }
         ]
       }
