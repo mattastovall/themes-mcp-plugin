@@ -2,7 +2,7 @@
 name: animation-principles
 description: Design or diagnose animation in Themes films, motion graphics, kinetic type, characters and 3D product shots. Choose timing, spacing, easing, weight, stagger and follow-through. Use for floaty, stiff, busy or mechanical movement.
 ---
-
+For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 # Direct one movement
 
 Name what should catch the eye, the event it must hit and what should continue afterward. Preserve approved frames, style, sound cues and physical constraints. For a shot sequence use [visual pacing](../visual-pacing/SKILL.md) and [cinematic choreography](../cinematic-choreography/SKILL.md). Keep the subject, camera and supporting layers on one frame clock.

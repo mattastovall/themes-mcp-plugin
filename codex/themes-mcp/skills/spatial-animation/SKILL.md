@@ -2,7 +2,7 @@
 name: spatial-animation
 description: Direct 3D character and product animation, rigs, contacts, arcs, secondary motion, material response and collisions in Themes.
 ---
-
+For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 # Block forces before curves
 
 Work backward from contact. Set a world scale, support planes, object pivots, collision bounds, joint limits and surface materials. Draw the force path before placing keys. Track the camera separately from the subject.

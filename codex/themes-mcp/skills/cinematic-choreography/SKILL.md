@@ -2,7 +2,7 @@
 name: cinematic-choreography
 description: Direct movement, staging, pacing and transitions within and between shots in any art direction. Use for editing existing videos, song and lyric cuts, interactive beat boards, character swaps, storyboards, animatics, camera and subject blocking, visual storytelling, reference motion transfer, or edits that feel repetitive or disconnected from sound.
 ---
-
+For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 ## Before writing or planning a story
 Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
 - Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.

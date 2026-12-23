@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "themes-mcp",
-  "version": "0.32.9",
-  "description": "Tune any project with inline controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
+  "version": "0.32.12",
+  "description": "Build custom animation, interactive visuals, motion graphics, 3D product films, typography, audio and browser tools with the zero-install Themes SDK. Tune projects with live controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
   "author": {
     "name": "Themes",
     "url": "https://www.themegen.ai"
@@ -13,14 +13,18 @@
     "image-generation",
     "video-generation",
     "mcp",
-    "creative-workflows"
+    "creative-workflows",
+    "animation",
+    "threejs",
+    "motion-graphics",
+    "interactive-visuals"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Themes",
-        "shortDescription": "Create and edit videos",
-        "longDescription": "Create images and videos, edit timelines, compare cuts and review exports. Inspect footage, review bulk replacements and save edits in your Themes workspace.",
+        "shortDescription": "Animate and edit visuals",
+        "longDescription": "Create editable offline animation, interactive graphics, 3D and audio with themes_sdk. Generate images and videos, edit saved timelines, compare cuts and review exports. Inspect footage, review bulk replacements and save edits in your Themes workspace.",
         "developerName": "Themes",
         "category": "Creativity",
         "capabilities": [
@@ -31,7 +35,7 @@
         "websiteURL": "https://www.themegen.ai",
         "defaultPrompt": [
           "Show me motion styles for my video, then build the chosen direction in the Themes editor",
-          "Inspect these references and create a coherent image batch",
+          "Build an interactive product animation with live lighting controls",
           "Import this edit into a new After Effects composition"
         ],
         "brandColor": "#FF7E1D",

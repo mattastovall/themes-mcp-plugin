@@ -2,7 +2,7 @@
 name: audiovisual-emotion
 description: Design emotional arcs, suspense, relief, reveals, music, silence, dialogue clarity, Foley and picture sync for Themes scripts, storyboards and edits. Use when a moment feels flat, exhausting, cheesy or disconnected.
 ---
-
+For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 # Score the change in feeling
 
 For writing, use the emotional turn to shape what is said or withheld. For silent work, use visual contrast alone. For audiovisual planning, write four decisions before generating or editing. Keep them in the working plan unless the user wants direction notes.

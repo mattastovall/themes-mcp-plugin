@@ -1,8 +1,8 @@
 {
   "name": "themes-mcp",
   "displayName": "Themes",
-  "version": "0.32.9",
-  "description": "Tune any project with inline controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
+  "version": "0.32.12",
+  "description": "Build custom animation, interactive visuals, motion graphics, 3D product films, typography, audio and browser tools with the zero-install Themes SDK. Tune projects with live controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
   "author": {
     "name": "Themes",
     "url": "https://www.themegen.ai"
@@ -14,7 +14,11 @@
     "image-generation",
     "video-generation",
     "mcp",
-    "creative-workflows"
+    "creative-workflows",
+    "animation",
+    "threejs",
+    "motion-graphics",
+    "interactive-visuals"
   ],
   "category": "integrations",
   "tags": [
