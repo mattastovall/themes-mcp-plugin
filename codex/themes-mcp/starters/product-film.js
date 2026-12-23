@@ -9,7 +9,7 @@ window.ThemesExample=(()=>{
   function setup(ctx){
     const T=Themes3D.THREE,F=ThemesFilm
     const {scene,camera,renderer,controls,frame}=ctx
-    F.light(ctx)
+    F.light(ctx,{color:0x454448,fill:.55})
     scene.background=new T.Color(0xe8e2da)
     const brass=F.surface("metal",{color:0xe6ab5f})
     const enamel=F.surface("lacquer",{color:0x104749})
@@ -20,6 +20,8 @@ window.ThemesExample=(()=>{
     cap.add(index)
     foot.castShadow=foot.receiveShadow=cap.castShadow=true
     scene.add(foot,cap)
+    // Check whole-product framing at hero poses with F.clearance(camera,cap).
+    // For a curved approved label use await F.wrap(cap,dataURL,.932,width,height).
     const turn=F.curve([[0,0],[1.7,0],[2.05,-.12],[2.34,.52,4],[2.65,Math.PI/2]])
     const eye=F.curve([[0,[3,4,5]],[2.3,[.6,2.4,4]],[4,[1,3.6,4.8]],[6,[3,3,5]]])
     const aim=F.curve([[0,[0,1.2,0]],[2.3,[0,.7,0]],[6,[0,.5,0]]])

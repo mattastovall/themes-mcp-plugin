@@ -77,8 +77,11 @@ declare namespace ThemesFilm {
   function project(camera:any,part:any,from:number[],to:number[]):number[]
   function join(samples:number[][],fps:number):{before:number[],after:number[],velocityJump:number[],gap:number[],directionCos:number|null}
   function turned(profile:number[][],material:any,bevel?:number,segments?:number):any
-  function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number}):{sun:any,rim:any,ground:any}
+  function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number,fill?:number,sweep?:boolean}):{sun:any,rim:any,ground:any}
   function mark(parent:any,embeddedUrl:string,width:number,height:number,geometry?:any):Promise<any>
+  function clearance(camera:any,product:any,margin?:number):number
+  function cyclorama(span:number):any
+  function wrap(parent:any,url:string,radius:number,width:number,height:number,angle?:number):Promise<any>
   function surface(name:"metal"|"glass"|"lacquer"|"rubber",options?:Record<string,unknown>):any
   function grains<T>(count:number,geometry:any,material:any,seed:(i:number)=>T,pose:(object:any,seed:T,time:number,i:number)=>void):{mesh:any,sample:(seconds:number)=>void}
 }

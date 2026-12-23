@@ -4920,7 +4920,9 @@ var ThemesFilm = (() => {
   // packages/three/creative/film.mjs
   var film_exports = {};
   __export(film_exports, {
+    clearance: () => clearance,
     curve: () => curve,
+    cyclorama: () => cyclorama,
     drop: () => drop,
     grains: () => grains,
     join: () => join,
@@ -4930,7 +4932,8 @@ var ThemesFilm = (() => {
     project: () => project,
     settle: () => settle,
     surface: () => surface,
-    turned: () => turned
+    turned: () => turned,
+    wrap: () => wrap
   });
   function curve(keys) {
     const vector = Array.isArray(keys[0]?.[1]);
@@ -5007,8 +5010,8 @@ var ThemesFilm = (() => {
   function join([a, b, c, d], fps) {
     if (!(fps > 0) || ![a, b, c, d].every((v) => v?.length === 4 && v.every(Number.isFinite)))
       throw Error("Supply four visible edge samples and a frame rate");
-    const wrap = (x, i) => i === 3 ? Math.atan2(Math.sin(x), Math.cos(x)) : x;
-    const diff = (p, q) => p.map((v, i) => wrap(v - q[i], i));
+    const wrap2 = (x, i) => i === 3 ? Math.atan2(Math.sin(x), Math.cos(x)) : x;
+    const diff = (p, q) => p.map((v, i) => wrap2(v - q[i], i));
     const before = diff(b, a).map((x) => x * fps), after = diff(d, c).map((x) => x * fps);
     const gap = diff(c, b.map((v, i) => v + before[i] / fps));
     const velocityJump = after.map((x, i) => x - before[i]);
@@ -5039,14 +5042,15 @@ var ThemesFilm = (() => {
     path.push(points.at(-1));
     return new T.Mesh(new T.LatheGeometry(path, segments), material);
   }
-  function light(ctx, { floor = 0, color = 15262426, span = 6, key = [3, 5, 2], exposure = 1 } = {}) {
+  function light(ctx, { floor = 0, color = 8750727, span = 6, key = [3, 5, 2], exposure = 1, sweep = true, fill = 0.52 } = {}) {
     const T = Themes3D.THREE;
     const { renderer, scene } = ctx;
     renderer.toneMapping = T.ACESFilmicToneMapping;
     renderer.toneMappingExposure = exposure;
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = T.PCFShadowMap;
-    const rim = ctx.studio(16777215, 0.65);
+    const rim = ctx.studio(16777215, fill);
+    scene.environmentIntensity = fill;
     const sun = new T.DirectionalLight(16774375, 2);
     sun.position.fromArray(key);
     sun.castShadow = true;
@@ -5054,8 +5058,8 @@ var ThemesFilm = (() => {
     Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, far: span * 4 + sun.position.length() });
     sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = 2e-3 * span;
-    const ground = new T.Mesh(new T.PlaneGeometry(span * 12, span * 12), new T.MeshStandardMaterial({ color }));
-    ground.rotation.x = -Math.PI / 2;
+    const geometry = sweep ? cyclorama(span) : new T.PlaneGeometry(span * 12, span * 12).rotateX(-Math.PI / 2);
+    const ground = new T.Mesh(geometry, new T.MeshStandardMaterial({ color, roughness: 0.87 }));
     ground.position.y = floor;
     ground.receiveShadow = true;
     scene.add(sun, ground);
@@ -5093,6 +5097,53 @@ var ThemesFilm = (() => {
     sample(0);
     return { mesh, sample };
   }
+  function cyclorama(span) {
+    const T = Themes3D.THREE;
+    const positions = [], indices = [];
+    const row = (y, z) => {
+      const i = positions.length / 3;
+      positions.push(-span * 6, y, z, span * 6, y, z);
+      if (i) indices.push(i - 2, i - 1, i, i, i - 1, i + 1);
+    };
+    row(0, span * 6);
+    for (let step = 0; step <= 48; step++) {
+      const theta = Math.PI * step / 96;
+      row(span * 0.45 * (1 - Math.cos(theta)), -span * (0.65 + 0.45 * Math.sin(theta)));
+    }
+    row(span * 6, -span * 1.1);
+    const g = new T.BufferGeometry();
+    g.setAttribute("position", new T.Float32BufferAttribute(positions, 3));
+    g.setIndex(indices);
+    g.computeVertexNormals();
+    return g;
+  }
+  function clearance(camera, root, margin = 0.08) {
+    if (!camera.isPerspectiveCamera || !(margin >= 0 && margin < 0.5)) throw Error("Expected perspective camera and margin in [0,.5)");
+    const T = Themes3D.THREE;
+    camera.updateWorldMatrix(true, false);
+    root.updateWorldMatrix(true, true);
+    const local = new T.Matrix4();
+    const box = new T.Box3();
+    const y = Math.tan(camera.getEffectiveFOV() * Math.PI / 360) * (1 - 2 * margin), x = y * camera.aspect;
+    root.traverseVisible((o) => {
+      if (!o.isMesh) return;
+      const shape = o.isInstancedMesh ? o : o.geometry;
+      if (!shape.boundingBox || o.isInstancedMesh) shape.computeBoundingBox();
+      local.multiplyMatrices(camera.matrixWorldInverse, o.matrixWorld);
+      box.union(shape.boundingBox.clone().applyMatrix4(local));
+    });
+    if (box.isEmpty()) throw Error("Include visible product geometry");
+    const tx = Math.max(Math.abs(box.max.x), Math.abs(box.min.x)) / x;
+    const ty = Math.max(Math.abs(box.max.y), Math.abs(box.min.y)) / y;
+    return Math.max(0, box.max.z + Math.max(tx, ty, camera.near));
+  }
+  async function wrap(parent, url, radius, width, height, angle = 0) {
+    if (!(radius > 0 && width > 0 && height > 0 && width <= 2 * Math.PI * radius)) throw Error("Invalid label dimensions");
+    const arc = width / radius;
+    const T = Themes3D.THREE;
+    const geo = new T.CylinderGeometry(radius, radius, height, Math.ceil(192 * arc / (2 * Math.PI)) + 8, 1, true, angle - arc / 2, arc);
+    return mark(parent, url, width, height, geo);
+  }
   return __toCommonJS(film_exports);
 })();
 </script>
@@ -5107,7 +5158,7 @@ window.ThemesExample=(()=>{
   function setup(ctx){
     const T=Themes3D.THREE,F=ThemesFilm
     const {scene,camera,renderer,controls,frame}=ctx
-    F.light(ctx)
+    F.light(ctx,{color:0x454448,fill:.55})
     scene.background=new T.Color(0xe8e2da)
     const brass=F.surface("metal",{color:0xe6ab5f})
     const enamel=F.surface("lacquer",{color:0x104749})
@@ -5118,6 +5169,8 @@ window.ThemesExample=(()=>{
     cap.add(index)
     foot.castShadow=foot.receiveShadow=cap.castShadow=true
     scene.add(foot,cap)
+    // Check whole-product framing at hero poses with F.clearance(camera,cap).
+    // For a curved approved label use await F.wrap(cap,dataURL,.932,width,height).
     const turn=F.curve([[0,0],[1.7,0],[2.05,-.12],[2.34,.52,4],[2.65,Math.PI/2]])
     const eye=F.curve([[0,[3,4,5]],[2.3,[.6,2.4,4]],[4,[1,3.6,4.8]],[6,[3,3,5]]])
     const aim=F.curve([[0,[0,1.2,0]],[2.3,[0,.7,0]],[6,[0,.5,0]]])

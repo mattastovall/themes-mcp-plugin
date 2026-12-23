@@ -1,6 +1,6 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.3.0/film.js and your scene in that order. Use 1.3.0/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.3.1/film.js and your scene in that order. Use 1.3.1/themes.d.ts for signatures.
 
 ## Decide what the audience discovers
 
@@ -18,6 +18,12 @@ Use const F=ThemesFilm, T=Themes3D.THREE in async setup(ctx). All helpers run lo
 - F.light(ctx,{floor:0,span:6,key:[3,5,2]}) adds reflections, a shadow receiver and a key. Enable castShadow and receiveShadow on appropriate meshes. Keep the shadow frustum tight. Use F.surface("metal"|"glass"|"rubber"|"lacquer", options) for native physical materials. Glass needs visible things behind it, credible wall thickness, thickness and attenuationDistance in scene units, and edge reflections. Check overlap and occlusion from the actual camera. Use opaque proxies only during iteration.
 - F.turned([[0,0],[1,0],[1,1],[.9,1],[.9,.1],[0,.1]],material,.02,192) makes a hollow vessel with rounded transitions. Order radius and height from bottom to outer wall, lip and inner wall. Inspect seams and highlights in motion. For other shapes build the actual geometry. await F.mark(parent,dataURL,width,height,optionalGeometry) returns a mesh to position on the part. Embed artwork bytes. Use matching cylindrical geometry for wraps.
 - F.grains(count,geometry,material,i=>ctx.random(),(obj,seed,t,i)=>{obj.position.y=F.drop(t-seed,1)}) returns {mesh,sample}. Add mesh and call sample(t) inside frame. Use seeds once. Distribute origins on the actual releasing surface and vary delay, size, speed and drag together. Inspect contacts and volume.
+
+## Frame and light the product
+
+Before animating, put the visible parts into one group. At several wide poses after shoot(t) measure F.clearance(camera,product,.08). It returns a conservative extra distance along local +Z to fit a centered perspective camera with 8% margins. Apply the largest necessary distance with camera.translateZ(distance) after posing the camera throughout the shot. Never fit independently on every frame. Preserve designed macro crops. Check exposure on dark and pale parts and watch for mark clipping, reversed text or disappearing highlights. Draw the light falling on nearby objects when that effect is part of the story. Avoid defaulting to the same neutral pedestal for every brand.
+
+F.light now uses a seamless sweep behind the subject on the negative Z side. Use sweep:false for a full orbit, or orient the receiver for the actual angle. Set fill for the environment intensity, key for shadow direction, and color for the sweep. Extend any added wall past the full frame. Use await F.wrap(parent,dataURL,radius,width,height,angle) on upright cylinders. Set radius just outside the wall and angle in radians from +Z. Respect image aspect including transparent space. Place and orient the logo so viewers can actually read it. Always await textures before the opening frame.
 
 ## Verify the edit
 
