@@ -1,6 +1,6 @@
 # Direct an original product film
 
-Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.0/film.js and your scene in that order. Use 1.4.0/themes.d.ts for signatures.
+Copy product-film.offline.html (product-film.html in the plugin's starters directory) and replace window.ThemesExample. The example demonstrates a cap engaging a spindle. Design a different mechanism, action and shot structure for your brief. Inspect product-film.js separately. The classic scripts are 1.0.0/core.js, 1.0.0/three.js, 1.2.1/stage.js, 1.4.1/film.js and your scene in that order. Use 1.4.1/themes.d.ts for signatures.
 
 ## Decide what the audience discovers
 
@@ -57,3 +57,23 @@ Prefer direct review of the complete movie at normal speed with its intended sou
 Before reading the scene code, write down what you think just happened in each shot. Record the time, where the eye landed, what evidence was missing and the proposed correction. If the cause was invisible, change blocking, lens or lighting before adjusting ease. If the effect appears before contact, move the release and offset the response. If the change only works in slow motion, redistribute time from a weaker beat. Compare frame neighborhoods and rewatch the whole revision. Keep or roll back each change based on what actually became clearer. Record regressions and any unresolved problems separately.
 
 Playback also reads the decoded picture locally on each callback. playback.picture entries carry the frame and a delta with normalized change and center [x,y] from the top left. Null delta marks a first frame or gap. Null center means no detected change. The center tracks changing pixels, including effects and backgrounds. It cannot identify the product or a viewer’s actual gaze. Check pictureError for blocked pixels. Set pixels to false on watch to time delivery only.
+
+## Block on the actual set
+
+The first frame callback argument is already in seconds. F.surface returns a material, so change glass.opacity directly. Use logo dimensions in scene units. For instance art measuring 380 × 64 pixels on a part one unit wide could use width 0.8 and height 0.8 * 64 / 380. Position and orient the actual ink against the surface. Inspect it from the delivery camera.
+
+F.light puts the floor at Y = 0 unless you set floor. A centered mesh around Y = 0 will be partly buried. Set a single floor for the entire move. For an airborne subject leave room for its lowest feature and shadow. F.floorCheck(player, ThemesExample.settings) returns floorY and floor findings at shot starts and twelve poses. Each entry counts visible meshes below or crossing the plane. Inspect the flagged frames. Set pieces, deliberate intersections and hidden geometry can give misleading counts. Instanced particles need separate checks. Custom floors may be unknown. F.review includes the same report. If a local host provides a .review folder, verify its source digests and actually view every page for this take.
+
+## Correct a carried edge
+
+After staging the cause and subject, use F.carry for a small optical correction through a matched action. Keep a centered perspective camera and an absolute lens function. Supply a stable edge and a desired on-screen center, log length and angle at the cut in F.project units. Choose the four rates from the intended travel before it slows, in units per second. The helper owns camera zoom and view offset. It preserves the base shot outside the blend, imposes the requested trajectory within two frames and eases between them. Recheck the result at full size for breathing or background slip. Skip unrelated contrast cuts.
+
+```js
+const readEdge = () => F.project(camera, part, localA, localB)
+const move = F.carry(camera, shoot, readEdge, {
+  at: cutFrame / fps, fps, pose: desiredPose, velocity: carriedRates, blend: .3
+})
+// In frame(t), pose the subject first and call move(t) instead of shoot(t).
+```
+
+Do not fit an invisible edge, a fundamentally different shape or a large camera error this way. Reblock first. For animated cuts inspect the same feature at k−2 through k+1 and replay with handles.

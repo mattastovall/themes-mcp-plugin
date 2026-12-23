@@ -75,6 +75,7 @@ declare namespace ThemesFilm {
   function settle(seconds:number,hz?:number,decay?:number):number
   function lens(camera:any,options:{eye:Path3,aim:Path3,roll?:Sample,fov?:Sample}):(seconds:number)=>void
   function project(camera:any,part:any,from:number[],to:number[]):number[]
+  function carry(camera:any,shoot:(seconds:number)=>void,readEdge:(seconds:number)=>number[],options:{at:number;fps:number;pose:number[];velocity:number[];blend?:number}):(seconds:number)=>void
   function join(samples:number[][],fps:number):{before:number[],after:number[],velocityJump:number[],gap:number[],directionCos:number|null}
   function turned(profile:number[][],material:any,bevel?:number,segments?:number):any
   function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number,fill?:number,sweep?:boolean}):{sun:any,rim:any,ground:any}
@@ -89,6 +90,8 @@ declare namespace ThemesFilm {
   function cadence(settings:Timing,samples:number[][],elapsed:number,ended:boolean):Cadence
   type Playback = Cadence & {muted:boolean;dropped?:number;pictureError:string|null;picture:{frame:number;delta:{change:number;center:number[]|null}|null}[]}
   function watch(video:HTMLVideoElement,settings:Timing,options?:{signal?:AbortSignal;pixels?:boolean}):Promise<Playback>
-  function review(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,receive:(page:{start:number;end:number;changes:(number|null)[];image:string})=>unknown,options?:{signal?:AbortSignal;muted?:boolean}):Promise<{movie:Blob;playback:Playback;changes:(number|null)[]}>
+  type FloorReport={floorY:number|null;floor:{frame:number;below:number;crossing:number;meshes:number}[]}
+  function floorCheck(player:ThemesPlayer|ThemesCanvasPlayer,settings:Pick<StageSettings,'frames'|'shots'>):FloorReport
+  function review(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,receive:(page:{start:number;end:number;changes:(number|null)[];image:string})=>unknown,options?:{signal?:AbortSignal;muted?:boolean}):Promise<FloorReport & {movie:Blob;playback:Playback;changes:(number|null)[]}>
   function inspect(player:ThemesPlayer|ThemesCanvasPlayer,settings:Timing,options?:{start?:number;end?:number;signal?:AbortSignal}):AsyncGenerator<{start:number;end:number;changes:(number|null)[];image:string}>
 }
