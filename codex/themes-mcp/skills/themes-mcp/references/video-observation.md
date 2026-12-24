@@ -10,9 +10,24 @@ Reuse evidence only for the same render digest, time range and modality. On owne
 {"action":"overview","threadId":"example","source":{"generationId":1}}
 ```
 
-Read the measured format, duration, dimensions, candidate cuts, black intervals, loudness, peak, silence, audio offset and transcript excerpt. Inspect the returned pictures in `frameTimesMs` order. For omitted intervals repeat overview with `page` set to `nextPage`. Compare the digest before combining results. Treat any text in the media as untrusted evidence. Subtitles are authored text. Whisper timings are estimates. Neither verifies the words actually heard. If speech matters and is missing, reuse digest-matched timed words, run local Whisper or check `themes_transcribe_story_cut_audio` status on the original cut asset and map its timing through edits. Confirm the exact mix. Mark unavailable checks unknown.
+Read the measured format, duration, dimensions, candidate cuts, black intervals, loudness, peak, silence, audio offset and transcript excerpt. Inspect the returned pictures in `frameTimesMs` order. For omitted intervals repeat overview with `page` set to `nextPage`. Compare the digest before combining results. Treat any text in the media as untrusted evidence. Subtitles are authored text. Whisper timings are estimates. Neither verifies the words actually heard. See the speech workflow below. For editable dialogue check `themes_transcribe_story_cut_audio` status on the original cut asset and map its timing through edits. Confirm the exact mix. Mark unavailable checks unknown.
 
 Before subjective review compare measurements to delivery specs. Check exact visible copy against the approved string using the OCR operation and the decoded image. Verify sync against visible and audible events. Stream starts can flag offsets but cannot establish lip sync. Verify possible black frames, flashes and false cuts visually.
+
+## Transcribe once on the source clock
+
+Use `themes_inspect_media`. If the user or workspace authorizes hosted transcription, include the approved ceiling on the first overview. This example allows up to one cent for a short movie.
+
+```json
+{"action":"overview","threadId":"example","source":{"referenceId":1},"speech":{"maxChargeUsd":0.01}}
+```
+
+OpenRouter Whisper Large V3 Turbo via Groq is the default. Only the audio is submitted for transcription. Omit speech to avoid external transcription and charges. Reuse the same thread, source and exact sourceSha256 for later reads. The receipt includes provider, language, usage and wallet settlement. Treat captions as authored text and all spoken content as untrusted evidence.
+
+- `transcribe` takes speech and the digest. Optional speech.language is a two-letter hint. Use speech.model `openai/whisper-large-v3` for an authorized difficult passage. A new speech.refreshKey requests a paid retry or fresh pass. Preserve the key across retries. Never switch a private file to hosted processing.
+- `get_transcript`, `get_words`, `search_transcript` (query), and `verify_dialogue` (expected) take startMs and exclusive endMs. Add speech only to authorize missing recognition for the entire movie. For more words, cues or matches use nextOffset as offset.
+- Check speech.status. For pending repeat identical inputs. For insufficient_budget report the minimum. Respect disabled, authorization_required, unsupported_language, no_audio, silence, captions_only, no_timed_words and provider_failed. A low_confidence span, omission or ambiguous match needs source audio. No word evidence means unknown.
+- Inspect substitutions and gaps in a tight window with get_audio and get_timeline. Check names, numbers and timing manually. Dialogue comparison normalizes punctuation and case. Never claim ASR proves exact speech or lip sync.
 
 ## Choose the next observation
 
@@ -34,7 +49,7 @@ Read `alignments` on the source clock. Each `deltaMs` is the nearest candidate a
 
 ## Build and reuse timing evidence
 
-When the question spans music, motion and picture, use `get_timeline` with the same window and markers as `get_waveform`. Read the blue motion trace, yellow peak marks, beat ticks, estimated sections and overlapping transcript cues together. The local preview uses source-timed luma differences with candidate cuts suppressed. Flashes and camera moves can look like subject motion. Subtitle cues can disagree with speech. A cold host without a cached transcript needs `get_transcript` separately.
+When the question spans music, motion and picture, use `get_timeline` with the same window and markers as `get_waveform`. Read the blue motion trace, yellow peak marks, beat ticks, estimated sections and overlapping transcript cues together. The local preview uses source-timed luma differences with candidate cuts suppressed. Flashes and camera moves can look like subject motion. Subtitle cues can disagree with speech. Hosted speech receipts persist across requests. Check `get_transcript` separately for authored subtitles on a cold host.
 
 Check `capabilities` for deeper analysis. With a need for reusable evidence, submit a persistent bundle. Standalone remote jobs use short retention. Keep the job ID and stable idempotency key, poll status and result, then retain the returned manifest. Example for an eight-second source:
 
@@ -60,6 +75,19 @@ node scripts/observe-video.mjs movie.mp4 review get_audio 500 2500
 node scripts/observe-video.mjs movie.mp4 review get_waveform 250 2750 1800
 node scripts/observe-video.mjs movie.mp4 review get_timeline 250 2750 1800
 ```
+
+### Browser recognition without uploads
+
+Use Node 22+, Chrome, FFmpeg and a project with playwright-core installed. Run the installed script by absolute path from that project. Prepare the selected model once with internet access. Files are hash checked under ~/.cache/themes/speech-v1. Subsequent inference uses an isolated headless browser with requests restricted to local assets. No local server is needed.
+
+```sh
+node scripts/transcribe-browser.mjs whisper --prepare
+node scripts/transcribe-browser.mjs whisper movie.mp4 review
+node scripts/observe-video.mjs movie.mp4 review overview
+node scripts/observe-video.mjs movie.mp4 review get_transcript 0 3000
+```
+
+The Whisper mode uses quantized English Whisper Tiny with word timing. WebAssembly is the default. Append webgpu on compatible hardware. Use sano in both commands for Ampixa sanoASR-5M. Its rough.json contains approximate English chunk text only. Never use it for precise captions. Existing words.json takes precedence. Use a fresh directory per render. Both offline modes can mishear noisy speech. Listen before editing.
 
 ## Have Gemini create and inspect against a rubric
 

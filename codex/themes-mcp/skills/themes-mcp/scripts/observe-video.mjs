@@ -63,7 +63,13 @@ try {
   await save("map.json", JSON.stringify(map, null, 2));
 }
 try {
-  const timed = await load("words.json");
+  const timed = await load("words.json").catch(error=>{
+    if(error.code==="ENOENT")return load("rough.json");
+    throw error;
+  });
+  if(timed.alignment==="chunk" && timed.assetSha256===sourceSha256){
+    map.transcript={source:"sanoasr_rough_chunks",cues:withinMovie(timed.cues,map.durationMs)};
+  }else{
   if (timed.assetSha256 !== sourceSha256 || timed.alignment !== "word")
     throw Error("Whisper transcript must match the exact movie");
   map.transcript = {
@@ -77,6 +83,7 @@ try {
       map.durationMs,
     ),
   };
+  }
 } catch (error) {
   if (error.code !== "ENOENT") throw error;
 }

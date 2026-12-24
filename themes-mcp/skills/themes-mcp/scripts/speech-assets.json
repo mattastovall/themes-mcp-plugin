@@ -1,0 +1,66 @@
+{
+  "sano/engine.js": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/engine.js",
+    "sha256": "8621faa9725070eaaec1858c278b8a36a5a925aa60ba0a87d1bca717119cef8b"
+  },
+  "sano/wasm/ratna.mjs": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/wasm/ratna.mjs",
+    "sha256": "e56e85923f998337baa159bb487f6d42182ceafcbd058f850076628572d3c736"
+  },
+  "sano/wasm/ratna-simd.mjs": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/wasm/ratna-simd.mjs",
+    "sha256": "78a509a4f458428fce2e793e67adaee2f52fd77eed5983a209b28b0063a9624d"
+  },
+  "sano/wasm/ratna.wasm": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/wasm/ratna.wasm",
+    "sha256": "c61630a724b51e8114c43452a8a44ba234b2981a6d34c354501754f8a1fe09fe"
+  },
+  "sano/wasm/ratna-simd.wasm": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/wasm/ratna-simd.wasm",
+    "sha256": "335fa2a0f6cd3189de84a8ec2bef4f218453942edbfc83051070922faf424fba"
+  },
+  "sano/models/sanoasr-5m.i8.rtw": {
+    "url": "https://huggingface.co/spaces/ampixa/sanoasr-demo/resolve/a3460c1790a9e2bf6d267bf5170d9d516645a528/models/sanoasr-5m.i8.rtw",
+    "sha256": "5fa1245d216a7d227f354bad3c28cbd67b2bd2da15ec4560c15052957f14e971"
+  },
+  "dist/transformers.min.js": {
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/transformers.min.js",
+    "sha256": "aa5002b70e789798da263f5f99c62bd3e8fcd0c119258a493c40c180648365fa"
+  },
+  "dist/ort-wasm-simd-threaded.jsep.mjs": {
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.mjs",
+    "sha256": "08fb86ec433c78bfb032c5d84a68b8e8e5a8d81268fa39e24314179a5767a5b9"
+  },
+  "dist/ort-wasm-simd-threaded.jsep.wasm": {
+    "url": "https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.8.1/dist/ort-wasm-simd-threaded.jsep.wasm",
+    "sha256": "c46655e8a94afc45338d4cb2b840475f88e5012d524509916e505079c00bfa39"
+  },
+  "whisper/tokenizer.json": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/tokenizer.json",
+    "sha256": "5eb60cec1e77aeeb6869a2bb5a8e01a84c3fe5d072d75369343021fe6f5310d0"
+  },
+  "whisper/tokenizer_config.json": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/tokenizer_config.json",
+    "sha256": "93879c3dccdd4b976f709acd85b44778873f30c275e67026f30ca1e4c975230c"
+  },
+  "whisper/generation_config.json": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/generation_config.json",
+    "sha256": "7b2e8451ed5f118e75fdd991409d72119d21d2fef1eba9723f68fb9c57fe5dc9"
+  },
+  "whisper/config.json": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/config.json",
+    "sha256": "251ea843b5901a99efa58c0b99b8052c6019aa3e7d2baf46693a1128ff606233"
+  },
+  "whisper/preprocessor_config.json": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/preprocessor_config.json",
+    "sha256": "a6a76d28c93edb273669eb9e0b0636a2bddbb1272c3261e47b7ca6dfdbac1b8d"
+  },
+  "whisper/onnx/encoder_model_quantized.onnx": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/onnx/encoder_model_quantized.onnx",
+    "sha256": "697eaa5668bb13343965f423d6002273479b8508f592bd26970735516ed5039e"
+  },
+  "whisper/onnx/decoder_model_merged_quantized.onnx": {
+    "url": "https://huggingface.co/onnx-community/whisper-tiny.en_timestamped/resolve/aeaa13760958b03fac5062f457d317d3319c3168/onnx/decoder_model_merged_quantized.onnx",
+    "sha256": "f2df67fbe1cf39c9b050d05029b55e217a9467f3453ae5110e2bcc0f5ba73652"
+  }
+}

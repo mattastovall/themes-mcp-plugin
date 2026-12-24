@@ -249,14 +249,15 @@ export async function videoMap(file, ffmpeg = "ffmpeg", ffprobe = "ffprobe") {
   };
 }
 
-export function transcriptWindow(transcript, startMs, endMs, limit = 80) {
+export function transcriptWindow(transcript, startMs, endMs, limit = 80, offset = 0) {
   const cues = transcript.cues.filter(
     (c) => c.startMs < endMs && c.endMs > startMs,
   );
   return {
     source: transcript.source,
     total: cues.length,
-    cues: cues.slice(0, limit).map((c) => ({
+    ...(offset + limit < cues.length ? { nextOffset: offset + limit } : {}),
+    cues: cues.slice(offset, offset + limit).map((c) => ({
       ...c,
       text: c.text.slice(0, 500),
       ...(c.text.length > 500 ? { truncated: true } : {}),
