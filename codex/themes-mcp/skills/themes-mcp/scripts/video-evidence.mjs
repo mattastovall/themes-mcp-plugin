@@ -182,6 +182,10 @@ export async function probeVideo(file, ffprobe = "ffprobe") {
   );
   const a = streams.find((s) => s.codec_type === "audio");
   const durationMs = ms(format.duration ?? v?.duration);
+  // An AAC tail can outlast the last picture. Preserve the container clock
+  // for audio and captions, and seek sparse stills on the video stream.
+  const videoEnd = ms(Number(v?.duration) +
+    (Number(v?.start_time ?? 0) - Number(format.start_time ?? 0)));
   const [n, d] = String(v?.avg_frame_rate).split("/").map(Number);
   const fps = n / d;
   if (
@@ -198,6 +202,7 @@ export async function probeVideo(file, ffprobe = "ffprobe") {
     width: v.width,
     height: v.height,
     durationMs,
+    videoEndMs: videoEnd > 0 ? Math.min(videoEnd, durationMs) : durationMs,
     fps,
     avStartDeltaMs:
       a && isFinite(a.start_time) && isFinite(v.start_time)
@@ -344,6 +349,8 @@ export async function frames(
         "0",
         "-frames:v",
         String(consecutive ? 13 : count),
+        "-pix_fmt",
+        "yuvj420p",
         "-q:v",
         "4",
         join(dir, "%d.jpg"),
@@ -367,7 +374,7 @@ export async function frames(
 
 export async function sparseFrames(file, map, ffmpeg = "ffmpeg") {
   const result = [];
-  for (const t of overviewTimes(map.cutsMs, map.durationMs, map.fps)) {
+  for (const t of overviewTimes(map.cutsMs, map.videoEndMs ?? map.durationMs, map.fps)) {
     const [frame] = await frames(
       file,
       t,
