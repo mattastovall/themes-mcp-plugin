@@ -7,7 +7,12 @@ description: Inspect, transcribe, critique or compare videos and rendered edits 
 
 Use this workflow for review alone, before showing a render and after each revision. Keep review separate from permission to edit, transfer media or spend. Skip generation and style selection for inspection.
 
-Before the final answer, show owned video results once with `themes_present_video_review`. Keep intermediate pulls out of the user interface. Use the presentation section below even when paid analysis is unavailable.
+Follow this order for picture and sound comparisons.
+
+1. Keep the user's exact requirements in purpose.brief. Preserve timing and which shot each sound belongs to. Do not turn an ambiguous adjective into a new pass condition.
+2. Inspect each overview and its actual images. Before paid review, check get_frames at source fps, get_audio and get_timeline around relevant joins. If one fails, try the others. If the host drops audio, disclose it and distinguish Gemini listening from measured attacks.
+3. Include detail around each key join in the review request itself. Earlier frame pulls do not transfer. Reject criteria or repairs that add requirements. For ambiguous intent, report the alternatives conditionally.
+4. Show owned results once with `themes_present_video_review`, even without paid analysis. Report limitations and actual charges.
 
 ## Find the tools
 
@@ -40,8 +45,6 @@ Choose each window to resolve a specific uncertainty. Use source milliseconds, i
 - Read the timeline board and structured analysis together. Match the motion trace, candidate cuts, waveform attacks, beat estimates, transcript and adjacent pictures. A negative deltaMs means the attack leads. Use get_waveform for a simpler view. Listen with get_audio in the same interval and play the join at 1×. A beat or peak alone cannot identify a word, impact or emotion. Keep these pulls within 12 seconds.
 - For a suspect transition use get_frames with fps and resolution. Start sparse, then inspect consecutive source frames around the join. Up to 12 images per pull at 320, 640 or 1280 pixels. Compare direction and instantaneous speed on both sides of a carried move. Check apparent scale change for pullbacks. Request dense coverage only for a specific reason.
 - For two aligned renders use compare with the candidate window, fps and reference containing source, sourceSha256 and startMs. Inspect actual skew and both pictures. For deeper measurements inspect capabilities, submit supported operations or a reusable bundle, then poll status and retrieve result and artifact. Keep successful children and identify gaps. Match analysisJobId to that exact source before attaching a bundle to a review.
-
-For sound and picture questions, **first** pull get_audio and get_frames around the event, open the returned images and listen to the actual audio. Expand to the whole clip when short. Use get_timeline for timing context. A failed waveform, review or chart does not imply the original media is unavailable. Try the independent pulls with the original digest and a valid narrow range even if an earlier call failed. Never describe unseen frames or unheard sound. Keep checking directly if the paid reviewer fails. Report failed checks and actual charges separately.
 
 ## Check speech and exact wording
 
