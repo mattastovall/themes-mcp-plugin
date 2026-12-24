@@ -58,9 +58,9 @@ On the same window use get_transcript for cues, get_words for precise estimates,
 
 ## Judge one film or compare several
 
-Only with permission to send the brief and clips to Gemini via OpenRouter and an approved cap, use `themes_review_video`. For an inspection of the rubric first, use create_rubric with top-level purpose, threadId, idempotencyKey and maxChargeUsd. Check every criterion, modality, evidenceRequired and distinct fail, partial and meets anchors. Revise the brief and regenerate within budget if the rubric misses the goal. Freeze the returned rubric and rubricSha256. Never silently edit a frozen rubric.
+With transfer approval for Gemini via OpenRouter and a spend cap, default to one `themes_review_video` review with evaluation.purpose. Include whole short clips. A window excludes everything outside it. Never infer a tail or prescribe edits outside inspected ranges. Put detail inside the relevant videos entry. For short audio reviews requiring temporal evidence, the server may add frames at a single detected cut. Check actual coverage.
 
-To generate and apply one rubric in a single request, use review with evaluation.purpose. The model sees each candidate independently. Compare corresponding beats on their own clocks.
+Only to preview first, use create_rubric with purpose, threadId, idempotencyKey and maxChargeUsd ($0.01–$0.50). Check criteria, evidence and distinct anchors. Then set evaluation to the returned reuseEvaluation verbatim with a new key. Sending purpose again buys another rubric.
 
 ```json
 {"action":"review","threadId":"example","idempotencyKey":"review-example-01","maxChargeUsd":0.30,"critic":"audio_visual","evaluation":{"purpose":{"brief":"The office dialogue gives way to a flower in color and distinct separated tones. Cite the cut and the sound change separately.","audience":"Film editing students","highStakes":false}},"videos":[{"source":{"referenceId":1},"sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","detail":{"startMs":6000,"endMs":6400,"fps":25}},{"source":{"referenceId":2},"sourceSha256":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"}]}
