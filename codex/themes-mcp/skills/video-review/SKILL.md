@@ -14,6 +14,8 @@ Follow this order for picture and sound comparisons.
 3. Include detail around each key join in the review request itself. Earlier frame pulls do not transfer. Reject criteria or repairs that add requirements. For ambiguous intent, report the alternatives conditionally.
 4. Show owned results once with `themes_present_video_review`, even without paid analysis. Report limitations and actual charges.
 
+In Codex functions.exec use a separate audio call. With get_audio result r, run `for (const block of r.content) if (block.type==="audio") audio(block)`. Text output alone cannot convey sound. If a helper model omits audio, try the main session directly. Count only new charges.
+
 ## Find the tools
 
 Use `themes_inspect_media` for evidence and `themes_review_video` for paid Gemini evaluation. If the host omits a tool, action or field, call `themes_discover` with `{"tool":"themes_review_video"}` or the exact missing tool. Read the returned input schema. Call `themes_execute` with the returned `version`, exact `tool` and the complete example payload as `arguments`. On short lists use `themes_access_catalog` and `themes_access_tool` the same way. Rediscover on version drift. Never drop an unsupported field or change an idempotency key to bypass a pending request.
@@ -84,7 +86,7 @@ For formal repair review use phase verify_repair with the new whole video, its p
 
 ## Present the result
 
-Call `themes_present_video_review` once with threadId and videos. For each video supply the same source and sourceSha256 used above, a concise label and optional focusMs. For a completed Gemini result include reviewRequestId from results[i].requestId. Use the per-video receipt from the correct thread and revision. For direct review include your own complete critique input under critique instead. If neither is available omit both to display ungraded measurements. Never invent a passing result. The inline player links its waveform to an expandable panel with findings, source timestamps, transcript and technical checks. No provider call or edit is involved. If the host lacks the tool use live discovery first. Where an app cannot render, include concise timed findings in text. Never expose playback URLs or upload a local file for display.
+Call `themes_present_video_review` once with threadId and videos. For each video supply the same source and sourceSha256 used above, a concise label and optional focusMs. For a completed Gemini result include reviewRequestId from results[i].requestId. Use the per-video receipt from the correct thread and revision. For direct review include your own complete critique input under critique instead. If neither is available omit both to display ungraded measurements. Never invent a passing result. Default inline. For a direct side panel set displayMode to fullscreen. Host placement can vary. If the host lacks the tool use live discovery first. Where an app cannot render, include concise timed findings in text. Never expose playback URLs or upload a local file for display.
 
 ## Offline inspection
 

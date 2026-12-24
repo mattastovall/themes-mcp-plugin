@@ -390,6 +390,25 @@ export async function sparseFrames(file, map, ffmpeg = "ffmpeg") {
   return result;
 }
 
+// FFmpeg on stdout writes open-ended RIFF lengths. A bounded review
+// attachment can declare exact lengths, including on strict WAV readers.
+export function reviewWav(pcm) {
+  const header = Buffer.alloc(44);
+  header.write("RIFF", 0);
+  header.writeUInt32LE(36 + pcm.length, 4);
+  header.write("WAVEfmt ", 8);
+  header.writeUInt32LE(16, 16);
+  header.writeUInt16LE(1, 20);
+  header.writeUInt16LE(2, 22);
+  header.writeUInt32LE(24000, 24);
+  header.writeUInt32LE(24000 * 4, 28);
+  header.writeUInt16LE(4, 32);
+  header.writeUInt16LE(16, 34);
+  header.write("data", 36);
+  header.writeUInt32LE(pcm.length, 40);
+  return Buffer.concat([header, pcm]);
+}
+
 export async function audioWindow(
   file,
   startMs,
@@ -424,12 +443,12 @@ export async function audioWindow(
       "-ar",
       "24000",
       "-f",
-      format,
+      "s16le",
       "-",
     ],
     { ...limits, encoding: "buffer" },
   );
-  return stdout;
+  return format === "wav" ? reviewWav(stdout) : stdout;
 }
 
 // Optional, operator-provisioned whisper.cpp. No model downloads or external calls.
