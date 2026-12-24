@@ -29,6 +29,8 @@ OpenRouter Whisper Large V3 Turbo via Groq is the default. Only the audio is sub
 - Check speech.status. For pending repeat identical inputs. For insufficient_budget report the minimum. Respect disabled, authorization_required, unsupported_language, no_audio, silence, captions_only, no_timed_words and provider_failed. A low_confidence span, omission or ambiguous match needs source audio. Whisper can invent speech over tones or music. Single-word recordings and words mostly over measured silence are marked uncertain. Verify by ear even when the transcript looks plausible. No word evidence means unknown.
 - Inspect substitutions and gaps in a tight window with get_audio and get_timeline. Check names, numbers and timing manually. Dialogue comparison normalizes punctuation and case. Never claim ASR proves exact speech or lip sync.
 
+For a host with missing tools or an outdated input schema, follow the [video-review skill](../../video-review/SKILL.md) for discovery and execution with the current version.
+
 ## Choose the next observation
 
 Ask which uncertainty could change the decision. Use the same target plus the returned `sourceSha256` and `startMs`, `endMs` (exclusive).

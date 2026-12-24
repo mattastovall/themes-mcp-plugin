@@ -1,8 +1,12 @@
 # Themes MCP plugin
 
+## Review a video or compare edits
+
+Select the [video-review skill](skills/video-review/SKILL.md) or the MCP prompt `video-review`. Direct clients can call `themes_skills` with `{"action":"read","source":"bundled","name":"video-review"}` without installing a second connection. The guide includes the local commands, adaptive sampling, speech, waveform and dialogue checks, paid Gemini rubric review, evidence requirements and repair verification. Opening it submits no media and incurs no model charge.
+
 ## Verify a client without generating media
 
-1. Check for one production Themes connection and nine bundled skills where
+1. Check for one production Themes connection and the bundled video-review skill where
    plugin skills are supported. For direct MCP clients, add the skills directory
    separately if the host supports it. Authorize the account in each client.
 2. Ask the agent to list one owned thread with `themes_library` using

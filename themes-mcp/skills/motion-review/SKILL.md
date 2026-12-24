@@ -27,7 +27,7 @@ Declare each first incoming frame and intent. Carry projected velocity through c
 
 ## Evidence
 
-For every video follow [video observation](../themes-mcp/references/video-observation.md) and `themes_production_guide` topic `observation`. Start with technical checks and a sparse shot map. Decide which windows need dense frame or sound evidence. For sync inspect get_waveform with markersMs at contact or reveal and listen across the same cut. Keep required full-speed playback. For authorized Gemini review use `themes_review_video` with the same rubric across takes. Recheck model findings on the actual output. Use the timed rubric and report gaps before sign-off.
+For every video start with [video-review](../video-review/SKILL.md) for the rendered evidence, rubric and playback checks. Follow [video observation](../themes-mcp/references/video-observation.md) and `themes_production_guide` topic `observation`. Start with technical checks and a sparse shot map. Decide which windows need dense frame or sound evidence. For sync inspect get_waveform with markersMs at contact or reveal and listen across the same cut. Keep required full-speed playback. For authorized Gemini review use `themes_review_video` with the same rubric across takes. Recheck model findings on the actual output. Use the timed rubric and report gaps before sign-off.
 
 Call themes_review_motion before first preview and after each repair. Small video-only example with intentionally incomplete coverage follows.
 
