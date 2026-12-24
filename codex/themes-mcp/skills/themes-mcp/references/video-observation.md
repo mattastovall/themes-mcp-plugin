@@ -31,6 +31,10 @@ OpenRouter Whisper Large V3 Turbo via Groq is the default. Only the audio is sub
 
 For a host with missing tools or an outdated input schema, follow the [video-review skill](../../video-review/SKILL.md) for discovery and execution with the current version.
 
+## Show the inspection
+
+For audiovisual questions inspect get_frames and listen to get_audio directly, even if optional charts or Gemini fail. Present the completed evidence once using themes_present_video_review with threadId and videos. Include source, sourceSha256 and the individual reviewRequestId or your direct critique input on each entry. The player opens a side panel with seekable findings, transcript and measurements. See [video-review](../../video-review/SKILL.md) for fallback and privacy rules.
+
 ## Choose the next observation
 
 Ask which uncertainty could change the decision. Use the same target plus the returned `sourceSha256` and `startMs`, `endMs` (exclusive).

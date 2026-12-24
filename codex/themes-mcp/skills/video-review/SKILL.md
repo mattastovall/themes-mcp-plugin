@@ -7,6 +7,8 @@ description: Inspect, transcribe, critique or compare videos and rendered edits 
 
 Use this workflow for review alone, before showing a render and after each revision. Keep review separate from permission to edit, transfer media or spend. Skip generation and style selection for inspection.
 
+Before the final answer, show owned video results once with `themes_present_video_review`. Keep intermediate pulls out of the user interface. Use the presentation section below even when paid analysis is unavailable.
+
 ## Find the tools
 
 Use `themes_inspect_media` for evidence and `themes_review_video` for paid Gemini evaluation. If the host omits a tool, action or field, call `themes_discover` with `{"tool":"themes_review_video"}` or the exact missing tool. Read the returned input schema. Call `themes_execute` with the returned `version`, exact `tool` and the complete example payload as `arguments`. On short lists use `themes_access_catalog` and `themes_access_tool` the same way. Rediscover on version drift. Never drop an unsupported field or change an idempotency key to bypass a pending request.
@@ -38,6 +40,8 @@ Choose each window to resolve a specific uncertainty. Use source milliseconds, i
 - Read the timeline board and structured analysis together. Match the motion trace, candidate cuts, waveform attacks, beat estimates, transcript and adjacent pictures. A negative deltaMs means the attack leads. Use get_waveform for a simpler view. Listen with get_audio in the same interval and play the join at 1×. A beat or peak alone cannot identify a word, impact or emotion. Keep these pulls within 12 seconds.
 - For a suspect transition use get_frames with fps and resolution. Start sparse, then inspect consecutive source frames around the join. Up to 12 images per pull at 320, 640 or 1280 pixels. Compare direction and instantaneous speed on both sides of a carried move. Check apparent scale change for pullbacks. Request dense coverage only for a specific reason.
 - For two aligned renders use compare with the candidate window, fps and reference containing source, sourceSha256 and startMs. Inspect actual skew and both pictures. For deeper measurements inspect capabilities, submit supported operations or a reusable bundle, then poll status and retrieve result and artifact. Keep successful children and identify gaps. Match analysisJobId to that exact source before attaching a bundle to a review.
+
+For sound and picture questions, **first** pull get_audio and get_frames around the event, open the returned images and listen to the actual audio. Expand to the whole clip when short. Use get_timeline for timing context. A failed waveform, review or chart does not imply the original media is unavailable. Try the independent pulls with the original digest and a valid narrow range even if an earlier call failed. Never describe unseen frames or unheard sound. Keep checking directly if the paid reviewer fails. Report failed checks and actual charges separately.
 
 ## Check speech and exact wording
 
@@ -74,6 +78,10 @@ Use `themes_inspect_media` action critique to validate your own evidence record.
 Report accept, repair or human_review, severity, failed criteria, timestamps, uncertainty and the smallest warranted change. For scoring alone stop there. When editing is authorized, revise only failed ranges, render again and repeat the technical checks and focused inspection on the new digest. Stop at the attempt or cost ceiling.
 
 For formal repair review use phase verify_repair with the new whole video, its priorRequestId from the failed result, original reference and frozen rubric. For phase final use the passing whole-video requestId as priorRequestId on the same revision and include the truthful passing critique input as playback on that video. The independent judge receives no prior verdict. Only a passing final can establish deliveryReady. Preserve human approval requirements.
+
+## Present the result
+
+Call `themes_present_video_review` once with threadId and videos. For each video supply the same source and sourceSha256 used above, a concise label and optional focusMs. For a completed Gemini result include reviewRequestId from results[i].requestId. Use the per-video receipt from the correct thread and revision. For direct review include your own complete critique input under critique instead. If neither is available omit both to display ungraded measurements. Never invent a passing result. The inline player links its waveform to an expandable panel with findings, source timestamps, transcript and technical checks. No provider call or edit is involved. If the host lacks the tool use live discovery first. Where an app cannot render, include concise timed findings in text. Never expose playback URLs or upload a local file for display.
 
 ## Offline inspection
 
