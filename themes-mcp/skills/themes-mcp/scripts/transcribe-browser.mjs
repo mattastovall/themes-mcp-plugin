@@ -13,10 +13,10 @@ if (
   !["whisper", "sano"].includes(mode) ||
   !movie ||
   (!directory && movie !== "--prepare") ||
-  !["wasm", "webgpu"].includes(device)
+  device !== "wasm"
 )
   throw Error(
-    "Usage: node transcribe-browser.mjs whisper|sano --prepare OR whisper|sano movie.mp4 directory [wasm|webgpu]",
+    "Usage: node transcribe-browser.mjs whisper|sano --prepare OR whisper|sano movie.mp4 directory",
   );
 const assets = JSON.parse(
   await readFile(new URL("speech-assets.json", import.meta.url), "utf8"),
@@ -125,11 +125,11 @@ try {
   const page = await context.newPage();
   await page.goto(origin);
   await page.evaluate(
-    async ({ mode, device }) => {
+    async ({ mode }) => {
       const { createRecognizer } = await import("/browser-speech.mjs");
-      globalThis.recognize = await createRecognizer(mode, device);
+      globalThis.recognize = await createRecognizer(mode);
     },
-    { mode, device },
+    { mode },
   );
   const units = [];
   for (let at = 0; at < duration; at += 26) {

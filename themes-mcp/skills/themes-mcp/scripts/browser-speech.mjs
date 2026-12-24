@@ -1,5 +1,5 @@
 // Browser module. Serve only files from speech-assets.json at the same origin.
-export async function createRecognizer(mode, device = "wasm") {
+export async function createRecognizer(mode) {
   if (mode === "sano") {
     const { RatnaEngine, CHUNK } = await import("/sano/engine.js");
     const model = await fetch("/sano/models/sanoasr-5m.i8.rtw");
@@ -20,7 +20,7 @@ export async function createRecognizer(mode, device = "wasm") {
   env.backends.onnx.wasm.wasmPaths = location.origin + "/dist/";
   env.backends.onnx.wasm.numThreads = 1;
   const asr = await pipeline("automatic-speech-recognition", "whisper", {
-    device,
+    device: "wasm",
     dtype: "q8",
   });
   return async (pcm) => {

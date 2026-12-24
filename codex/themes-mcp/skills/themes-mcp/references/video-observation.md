@@ -87,7 +87,7 @@ node scripts/observe-video.mjs movie.mp4 review overview
 node scripts/observe-video.mjs movie.mp4 review get_transcript 0 3000
 ```
 
-The Whisper mode uses quantized English Whisper Tiny with word timing. WebAssembly is the default. Append webgpu on compatible hardware. Use sano in both commands for Ampixa sanoASR-5M. Its rough.json contains approximate English chunk text only. Never use it for precise captions. Existing words.json takes precedence. Use a fresh directory per render. Both offline modes can mishear noisy speech. Listen before editing.
+The Whisper mode uses quantized English Whisper Tiny with word timing. Use WebAssembly. Treat both offline transcripts as draft evidence. Use sano in both commands for Ampixa sanoASR-5M. Its rough.json contains approximate English chunk text only. Never use it for precise captions. Existing words.json takes precedence. Use a fresh directory per render. Both offline modes can mishear noisy speech. Listen before editing.
 
 ## Have Gemini create and inspect against a rubric
 
