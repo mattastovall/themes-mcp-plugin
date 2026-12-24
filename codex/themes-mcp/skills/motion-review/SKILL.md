@@ -13,7 +13,7 @@ For new 3D commercials use `themes_sdk` example `product-film` or the packaged s
 Measure a carried edge with ThemesFilm.project and ThemesFilm.join across the last two and first two frames. Compare angle, direction, velocity and log scale rate. Inspect seven frames at joins, watch the complete film at speed with requested audio, and revisit the weakest beat. Separate playback, approved brand fidelity and creative verdict. Keep quality provisional without full motion evidence. For private offline work use local evidence only.
 Check what the product does independently of the camera. Count reversals and measure periods for a repeating drive. For a single stroke check travel, stop and response. A smooth camera can hide a stalled mechanism. Compare the drive curve and decoded frames.
 
-In the reviewer loop, freeze the draft before the first critique. Attach the actual movie to a timed reviewer or all decoded pages plus the larger detail sheet to an image reviewer. Inspect digits and lettering. Require opening, middle and closing observations, each cut and a repair test per defect. Re-render the changed scene and recheck every previous ID on its original frame. Retain new failures and unresolved issues. A successful technical repair still requires a visual review. Preserve all failed drafts. Never mark an image-only review as full-speed signoff. Never start a separate agent or send media without authorization.
+In the reviewer loop, freeze the draft before the first critique. Start with the overview. Show an authorized image reviewer only the relevant decoded frames and detail crops. Reserve complete delivery to a timed reviewer for required playback verification. Inspect digits and lettering. Require opening, middle and closing observations, each cut and a repair test per defect. Re-render the changed scene and recheck every previous ID on its original frame. Retain new failures and unresolved issues. A successful technical repair still requires a visual review. Preserve all failed drafts. Never mark an image-only review as full-speed signoff. Never start a separate agent or send media without authorization.
 
 # Review the move
 
@@ -26,6 +26,8 @@ Choose general or premium-product-mograph. For the latter follow the subject's p
 Declare each first incoming frame and intent. Carry projected velocity through continuous travel, match shapes for graphic cuts and movement phase for action cuts. Check occlusion for wipes, momentum and material continuity for transformations, attention and narrative cause for contrast, recovery for impacts. Mark deliberate holds and reversals separately.
 
 ## Evidence
+
+For every video follow [video observation](../themes-mcp/references/video-observation.md) and `themes_production_guide` topic `observation`. Start with technical checks and a sparse shot map. Decide which windows need dense frame or sound evidence. For sync inspect get_waveform with markersMs at contact or reveal and listen across the same cut. Keep required full-speed playback. For authorized Gemini review use `themes_review_video` with the same rubric across takes. Recheck model findings on the actual output. Use the timed rubric and report gaps before sign-off.
 
 Call themes_review_motion before first preview and after each repair. Small video-only example with intentionally incomplete coverage follows.
 

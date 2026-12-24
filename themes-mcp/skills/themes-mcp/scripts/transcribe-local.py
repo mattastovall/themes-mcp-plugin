@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["faster-whisper>=1.1,<2"]
+# dependencies = ["faster-whisper>=1.1,<2", "av>=16,<17"]
 # ///
 """Write an editor word transcript using an installed CTranslate2 Whisper model."""
 import argparse
