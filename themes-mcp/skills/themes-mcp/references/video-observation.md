@@ -2,6 +2,8 @@
 
 Use this process for a reference, a scoring request and every rendered revision. Define the audience, intended effect, constraints and required checks. Pick only the dimensions that matter to this brief. Keep diagnosis-only requests read-only. Default to one overview per render, six targeted pulls and two repair attempts per deliverable. Set a total spend ceiling before starting. No paid calls without authorization. Stop at the first limit, list gaps and escalate unresolved decisions.
 
+For transformations, wingbeats and flybys follow [motion review](../../motion-review/SKILL.md) and [measure the lead](../../motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). Choose the sound cue before judging. Keep technical findings out of blind rankings until votes are recorded. Resolve disputed frames against the same export and identify any missing matte, picture or listening evidence.
+
 ## Start with a map
 
 Reuse evidence only for the same render digest, time range and modality. On owned media use `themes_inspect_media` directly. Replace the example IDs. Use the same thread and source for each read. For a completed cut supply `{cutId, exportId, cutRevision}`. Other sources include a generation handle, `{generationId}` and `{referenceId}`.

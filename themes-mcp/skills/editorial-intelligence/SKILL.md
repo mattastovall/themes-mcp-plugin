@@ -1,11 +1,27 @@
 ---
 name: editorial-intelligence
-description: Direct match cuts, sound bridges, reaction timing, alternative trims, parallel action and editorial decisions on existing footage.
+description: Edit existing footage in Themes. Select takes, tighten dialogue, place B-roll and direct match cuts, sound bridges, reaction timing, alternative trims and parallel action.
 ---
 
 # Choose the relationship across the cut
 
 Identify the emotional turn and the new information. Try a clean cut. Protect story and emotion first, then rhythm, eye trace, composition and physical continuity. Change one boundary at a time.
+
+## Build a dialogue cut from takes
+
+For a scripted edit, line up candidate readings by thought. Keep a compact edit list with beat ID, source ID, source in/out, timeline in/out, take choice and spare material on both sides. Mark ranges start-inclusive and end-exclusive. Keep source time separate from timeline time. After a ripple, rebuild downstream cue positions from the selected ranges.
+
+1. Find candidate lines with available transcripts. For hosted footage use `themes_inspect_media` actions `search_transcript` and `get_words` when available. Follow video-review for missing speech evidence and paid transcription. Listen through the neighboring line. Favor a complete performance with the right stress, eyeline, room tone and energy over individually perfect words. Flag missing required copy.
+2. Cut the voice first. Treat word times as estimates. Solo both sides with handles, then listen through the join at 1×. Restore clipped consonants and breath releases. Shorten a restart only if the speaker's intent survives. Keep a pause that lets a joke land or a claim sink in. For a click, move the edge into room tone or try a short fade clear of speech.
+3. Give B-roll a job. For proof, show the mechanism completing on the relevant stressed word. For context, establish the space before the gesture. For a reaction, stay on the listener through the change. Return to the face for a personal admission. Leave the speaker visible when no authorized insert supports the claim.
+
+Example with both clocks at 30 fps and normal speed. A latch closes at source frame 218. The word “locks” lands at timeline frame 90. With the insert starting at 78, use source frame 206 as its in point. Check that the latch starts open and stays closed long enough to register. To show more approach, move both in points earlier by the same amount within the handles. Keep the voice continuous. For mixed frame rates or retimes, map the event through the clip's time transform before trimming.
+
+For ad variants, keep the approved body, mix and required tail fixed while testing hooks. Check the promise against the proof in each cut and listen across the hook-to-body join. Apply a timecoded note to the named revision and range. A single trim request sets no future editing default.
+
+## Match coverage
+
+If a cut between takes flashes brighter or changes color, compare the last and first clear frames against a representative shot under the same light. Check exposure on the same face or object, then neutral surfaces, then saturation. When grading is in scope, preview one reversible correction at a time across the moving shot. Protect skin, product color and deliberate lighting changes. Check the cut again at speed.
 
 ## Name the relationship
 
@@ -13,6 +29,7 @@ Identify the emotional turn and the new information. Try a clean cut. Protect st
 | --- | --- | --- |
 | Preserve action | Match on action or motion match | Phase, gaze, apparent vector and speed |
 | Connect shapes | Graphic match | Contour, visual center and brightness |
+| Show one object becoming another | Follow a visible feature through the change | Source feature, intermediate shape and destination feature on one trajectory |
 | Connect ideas | Associative cut | Whether the second image changes the reading of the first |
 | Show what someone sees | Eyeline match | Gaze, screen axis and height |
 | Anticipate or linger | J-cut, L-cut or sound bridge | Sound cause, word clarity and room tone |
@@ -23,6 +40,8 @@ Identify the emotional turn and the new information. Try a clean cut. Protect st
 | Build simultaneous tension | Parallel editing | Distinct geography and convergence |
 
 ## Compare before committing
+
+For a transformation in existing footage, find the last frame where the source feature is easy to pick out and the first where the new form reads. Protect the action between them during a trim. Check that a second copy never appears and that the handoff preserves screen direction, scale change and light. If the eye has to search for the replacement, rebuild the handoff before adding effects.
 
 Read exact source IDs, available handles, delivery fps, revision and current trim. Use a roll to move the picture boundary while leaving total duration unchanged. Moving the boundary later uses outgoing tail frames and removes incoming head frames. A slip selects different source frames inside the same timeline range. A ripple changes downstream timing and needs a new cue check.
 

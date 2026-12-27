@@ -1,7 +1,28 @@
 ---
 name: motion-review
-description: Review filmed camera movement, choreography, pacing, physical contact, type and continuity before showing a preview or revising an animation.
+description: Review filmed motion, choreography, camera, contact, type and pacing before previews and after repairs. Check transformation continuity, wing articulation, flybys and music sync. Compare anonymous edits.
 ---
+# Review the move
+
+Run `themes_review_motion` on the evaluated take before the first preview and after repairs. Keep the render, matte and soundtrack on the same clock. Check the actual movie at 1× with its intended sound. Report frame-only coverage or missing audio explicitly.
+
+## Transformations and flybys
+
+For an unfolding object or a flyby, follow [Animate and measure a pass](../motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). Use `check-silhouette.mjs` on the isolated lead. Use the same frame zero and fps as the evaluated take. Inspect the named frames in the final composite. An edge touch alone cannot prove a complete exit.
+
+When permitted to share measurements, attach the reader’s `input` (fps and checks) as `current.silhouettes` in `themes_review_motion`. Keep the evaluated `current.frames` too. For revisions remeasure each export and attach the baseline under `previous.silhouettes`. Keep lead labels, windows, thresholds and sound targets aligned. Read `silhouettes`, `findings`, `gaps` and protected ranges together. Never submit the verdict as evidence. For a standalone measurement send that input directly to `themes_validate_motion`. Check the connected schema first. On older servers or private jobs use the local result and report which checks ran. Without a matching matte, inspect the decoded picture and mark silhouette measurements unverified.
+
+Without the installed plugin, read the bundled motion-graphics-direction skill via `themes_skills` for the commands. Where supported, request `{"action":"read","source":"bundled","name":"motion-review","script":"check-silhouette.mjs"}` via the same tool. Fetch each listed script into one fresh local directory. For each file concatenate `text` by following `nextOffset` as `offset` until null. Verify the UTF-8 file against `sha256` and inspect the scripts before use. Run locally with Node 22+, FFmpeg and ffprobe. If local execution is unavailable, report that gap.
+
+For winged transformations, check `transformEnd` before counting `wingbeats`. Verify the narrow pose against the two open poses in the picture. For music-led passes, choose a cue before rendering and use `timing` to measure the signed crop or clearance error and the next reading deadline. A rigid outline can travel perfectly while the wings appear still.
+
+If the full track flags `noAcceleration`, compare `approach` from the resolved pose to the last uncropped frame. Opening the wings can dominate apparent growth. Keep both readings. An `unconfirmedReopen` marks only one frame before clipping or the sample ends. Inspect that frame and its neighbors. Report a visible short flap separately from a measured cycle. Preserve the flag and avoid relaxing the limits after seeing a result.
+
+## Compare edits blind
+
+For a blind comparison, lock the rubric and decision rule first. Use the same brief, soundtrack, time windows and display size. Hide identities, versions and technical results. Vary the order across authorized independent reviews. Collect overall rankings and the strongest transformation and flyby separately before unblinding. Check disagreements at the cited frames. Report votes, coverage and limitations. Frame sheets cannot establish real-time playback or listening. A winning cut alone cannot establish that its workflow is generally better.
+
+## Product films and playback
 
 Where a local video reviewer is configured, check its source-clock receipt, all language cache offsets, resolution and movie identity. Independently review the ordered pictures before reading its verdict. Reconcile disagreements at the exact frames. A reviewer can be wrong about direction, lettering or a hold. Name the model that received the timed video. A separate client seeing images must report frame-only coverage. Never claim sound review for a silent pass.
 
@@ -15,7 +36,7 @@ Check what the product does independently of the camera. Count reversals and mea
 
 In the reviewer loop, freeze the draft before the first critique. Start with the overview. Show an authorized image reviewer only the relevant decoded frames and detail crops. Reserve complete delivery to a timed reviewer for required playback verification. Inspect digits and lettering. Require opening, middle and closing observations, each cut and a repair test per defect. Re-render the changed scene and recheck every previous ID on its original frame. Retain new failures and unresolved issues. A successful technical repair still requires a visual review. Preserve all failed drafts. Never mark an image-only review as full-speed signoff. Never start a separate agent or send media without authorization.
 
-# Review the move
+## Review a revision
 
 For saved cut refinements open themes_ask_motion_editor first unless declined. Keep the revision, focus ranges, approved ranges, exceptions and consecutive same-issue correction count in the working notes. Never infer approval from delivery. Compare at one frame rate and aligned time origin. Split approval ranges around explicit exceptions. Leave approved source untouched, including dependent camera and rig keys. A changed or unverified protected range needs inspection before delivery.
 

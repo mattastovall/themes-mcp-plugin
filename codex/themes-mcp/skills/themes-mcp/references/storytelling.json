@@ -9,6 +9,8 @@
     "joins": "Carry direction and apparent speed, accelerate, redirect at the eye position, brake inside the next shot or earn a sudden stop. Vary scale and duration. Let reactions breathe. Pilot the hardest pair when authorized. Check muted playback, both sides of cuts, motion strips and phone-size silhouettes."
   },
   "audiovisual-emotion": {
+    "cues": "Tie cue IDs to picture events. Place the clip so its audible attack lands at the desired time, allowing for silence or buildup in the asset. Mark sound lag as audio minus picture. Negate that frame offset for themes_film_analyze_pacing. Let the sweep peak at speed and clear space for contact and speech.",
+    "score": "For original music, write a short recognizable phrase. Let bass and inner voices change its meaning on return. Choose register, articulation and instrumental color for the action. Play the phrase with deliberate changes in touch, articulation, pitch approach and sustain. Check the cadence and emotional turn by ear.",
     "arc": "Name opening feeling, contrast, sound alignment or counterpoint and lingering feeling. On the same beat clock mark tension 1–10, expectation, delay, outcome, reaction and time to understand. Alternate pressure and relief. Pair framing changes with voice, music, effects or deliberate quiet.",
     "sync": "Name cue offsets from visible events. Lead with a sound for anticipation, sync contact, trail a sound for reaction. Protect key words. Check the actual export muted, audio alone and together at normal speed. Repair the smallest failing cue and recheck its neighbors. Distinguish plans from observed playback."
   },
@@ -18,7 +20,9 @@
   },
   "motion-review": {
     "review": "Before the first moving preview and after revisions run themes_review_motion. For dynamic product work choose premium-product-mograph. Check evaluated poses, projected features, joins, physical contact, visual discovery and decoded playback. Preserve approvals. If the same concern returns, reblock action and framing, then study references and compare a different take. Read motion-review via themes_skills for sampling and range comparison.",
-    "tool": "themes_review_motion"
+    "tool": "themes_review_motion",
+    "performance": "For a transformation, wingbeat or flyby, read motion-graphics-direction. Track one source feature in the composite. With a matching isolated matte, use check-silhouette.mjs with transformEnd, wingbeats and timing as applicable. Pick the musical cue and clearance deadline before judging. Pass its input as current.silhouettes to themes_review_motion or directly to themes_validate_motion. Without a matte report the measurement gap. Inspect flags frame by frame and replay at 1× with sound.",
+    "comparison": "For blind comparisons lock the brief, criteria and decision rule first. Hide author, version and measurements, vary viewing order and record independent rankings before revealing identities. Report the overall result, strongest moments, disagreements and playback coverage separately from technical flags. Check disputed frames against the export."
   },
   "spatial-animation": {
     "plan": "Work backward from contact. Set a world scale, support planes, object pivots, collision bounds, joint limits and surface materials. Draw the force path before placing keys. Track the camera separately from the subject.",
@@ -31,11 +35,13 @@
     "tool": "themes_review_cinematography"
   },
   "editorial-intelligence": {
+    "selects": "For dialogue edits choose whole performances by thought and log source and timeline ranges separately. Listen through each word boundary with handles. Place authorized B-roll so the visible proof lands on the stressed word. For ad variants preserve approved material and check each hook join, captions and required tail with video-review.",
     "plan": "Identify the emotional turn and the new information. Try a clean cut. Protect story and emotion first, then rhythm, eye trace, composition and physical continuity. Change one boundary at a time.",
     "review": "Use themes_compare_edits for handle-safe roll alternatives. Preview the same passage with identical sound at speed, muted and audio only. Score only viewed alternatives. Keep a tie open. Recheck the selected trim and neighbors.",
     "tool": "themes_compare_edits"
   },
   "pacing-and-rhythm": {
+    "read": "Time the full phrase at delivery size. Split contiguous intervals at the first settled frame and first interruption. Assign readFrames only to the clear interval. Recheck the neighboring beat after any extension.",
     "plan": "Place the payoff and the reaction first. Map editorial, physical, camera, musical, verbal, informational, emotional and typographic timing to the same frames. Reserve strong synchronization for the most important change.",
     "review": "Call themes_film_analyze_pacing with contiguous ranges, activity estimates and actual accents. Review repeated lengths, crowded events, speech and reading budgets. Mark intentional holds and keep purposeful silence.",
     "tool": "themes_film_analyze_pacing"
@@ -51,6 +57,8 @@
     "tool": "themes_film_analyze_attention"
   },
   "motion-graphics-direction": {
+    "transformation": "Track one distinctive feature through an intermediate shape into the new form. Carry the material through the fold. Try ThemesStudio.hinge and ThemesStudio.flyby from studio.js. Measure the isolated lead with check-silhouette.mjs and themes_validate_motion. Use transformEnd for continuity, wingbeats for visible folds and timing for a preselected musical cue. Read motion-graphics-direction for the editable example and check the handoff at speed.",
+    "technique": "Pick a move by its job. Hold unchanged words still, reveal a mechanism with its own moving edge, carry a contour into the next shot or drive a mark and label from one value. Test the hardest handoff against a clean cut with the real copy and sound.",
     "plan": "Choose the first readable frame and the last frame that must remain still. Work backward to the entrance. Give each graphic a reason to move, an anchor and an exit relationship to the next shot.",
     "review": "Sample the actual animated property through the hold with themes_validate_motion. Check the final glyph bounds, overshoot, first recognizable frame and contrast over moving picture. Confirm the competing accents with themes_film_analyze_attention.",
     "tool": "themes_validate_motion"

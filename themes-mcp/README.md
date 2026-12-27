@@ -4,6 +4,8 @@
 
 Select the [video-review skill](skills/video-review/SKILL.md) or the MCP prompt `video-review`. Direct clients can call `themes_skills` with `{"action":"read","source":"bundled","name":"video-review"}` without installing a second connection. The guide includes the local commands, adaptive sampling, speech, waveform and dialogue checks, paid Gemini rubric review, evidence requirements and repair verification. Opening it submits no media and incurs no model charge.
 
+For transformations, wingbeats and flybys select the MCP prompt `motion-review` or see [motion review](skills/motion-review/SKILL.md) and the [matte and cue commands](skills/motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). The reader runs locally with Node 22 and FFmpeg. Its `input` can go directly to `themes_validate_motion` or into `current.silhouettes` alongside the evaluated frames in `themes_review_motion`. Check the connected schema first. Use the local report for private footage. For blind comparisons collect the creative verdict before revealing measurements.
+
 ## Verify a client without generating media
 
 1. Check for one production Themes connection and the bundled video-review skill where
