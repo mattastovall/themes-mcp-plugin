@@ -1,6 +1,6 @@
 ---
 name: video-review
-description: Inspect, transcribe, critique or compare videos and rendered edits in Themes. Use for ad QC, Gemini rubric review, Whisper dialogue, waveform and picture sync, shot search, continuity, pacing, brand fit, repair verification and final playback.
+description: Inspect, transcribe, critique or compare videos and rendered edits in Themes. Use for ad QC, Gemini rubric review, Whisper dialogue, waveform and picture sync, shot search, continuity, motion sheet analysis, pacing, brand fit, repair verification and final playback.
 ---
 
 # Review the rendered video
@@ -39,7 +39,7 @@ Call `themes_inspect_media` with the owning thread and generationRef, generation
 
 With authorization for audio transfer and billing, add `"speech":{"maxChargeUsd":0.01}` to a short video's first overview. Omit for cache or subtitles. Save sourceSha256, durationMs, frameTimesMs and receipts. Read images in order. Pass nextPage as page. Check format, dimensions, duration, fps, cuts, black, peak, loudness, silence, offsets and missing evidence. Verify OCR visually. Stream alignment cannot prove sync.
 
-Use page zero `motionSheet` to pick windows. Compare speed, area, holds, peaks and joins with onsets and speech. Check coverage, omitted and eventTimesMs. Missing fits are unknown. For sampled or unavailable motion, check native frames around cutsMs. Listen at speed.
+Read page zero `motionSheet` with `themes_production_guide` topic `motion_sheet`. Check coverage and omitted. Map moves and holds via eventTimesMs. Compare speed, area and peak spacing with onsets and speech. At a pullback join, scale -0.60 to -0.58 suggests carry, -0.60 to -0.04 a stop. Missing fits are unknown. Verify apparent shrinkage on each side at native cadence. For sampled or missing flow use cutsMs. Listen at speed.
 
 Keep threadId, source and sourceSha256. Use [startMs,endMs) within durationMs. For sync nest frames within ≤12s and count three pulls. Image indices start at zero. Listen separately. Retry only missing parts. Restart at overview for changed bytes. Stop on denied access.
 

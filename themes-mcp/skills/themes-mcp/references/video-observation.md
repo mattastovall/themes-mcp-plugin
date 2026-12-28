@@ -20,6 +20,8 @@ The first overview returns `motionSheet` automatically for clips up to 180 secon
 
 Compare mean speed, moving area and fitted image motion. Find the attack, peak, brake and settle of each phrase. Map sample indices through `eventTimesMs`. Check the onset and speech clocks against what you see and hear. Positive x goes right, positive y down, negative scale shrinks and positive roll turns clockwise. Look for opposing flow in the center, middle and outer bands. At a join compare signed rates separately on both sides. Verify native frames when stride exceeds one. Missing pairs and missing fits are unknown. A flash, parallax or an independently moving layer can fool the estimate. Confirm continuity and rhythm during playback.
 
+See the [worked motion sheet example](production-guide.md#motion_sheet) for interpreting a pullback through a cut and checking an audio lead. For a local brief use `frames[i].ms` in the companion data file to resolve sample indices.
+
 Before subjective review compare measurements to delivery specs. Check exact visible copy against the approved string using the OCR operation and the decoded image. Verify sync against visible and audible events. Stream starts can flag offsets but cannot establish lip sync. Verify possible black frames, flashes and false cuts visually.
 
 ## Transcribe once on the source clock
