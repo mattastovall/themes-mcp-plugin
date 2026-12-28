@@ -26,10 +26,11 @@ if (
     "get_audio",
     "get_waveform",
     "get_timeline",
+    "motion_sheet",
   ].includes(action)
 )
   throw Error(
-    "Expected MOVIE DIRECTORY overview|get_frames|get_audio|get_timeline|get_waveform|get_transcript",
+    "Expected MOVIE DIRECTORY overview|get_frames|get_audio|get_timeline|get_waveform|get_transcript|motion_sheet",
   );
 const file = resolve(movie),
   dir = resolve(directory);
@@ -58,7 +59,7 @@ try {
   if (map.sourceSha256 !== sourceSha256)
     throw Error("Render changed. Use a fresh directory.");
 } catch (error) {
-  if (error.code !== "ENOENT" || action !== "overview") throw error;
+  if (error.code !== "ENOENT" || !["overview", "motion_sheet"].includes(action)) throw error;
   map = { sourceSha256, ...(await speechMap(file, await videoMap(file))) };
   await save("map.json", JSON.stringify(map, null, 2));
 }
@@ -90,10 +91,15 @@ try {
 const [start, end, fps, edge] = args.map(Number);
 if (
   action !== "overview" &&
+  action !== "motion_sheet" &&
   !(start >= 0 && end > start && end <= map.durationMs)
 )
   throw Error("Select a window inside the movie in milliseconds");
 const result = { sourceSha256, action };
+if (action === "motion_sheet") {
+  const { motionSheet } = await import("./motion-sheet.mjs");
+  Object.assign(result, await motionSheet({ file, dir, map, args, save, load }));
+}
 if (action === "overview") Object.assign(result, overview(map));
 if (action === "get_waveform" || action === "get_timeline") {
   const markers = args.slice(2).map(Number);

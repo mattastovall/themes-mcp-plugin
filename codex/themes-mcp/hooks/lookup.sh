@@ -3,12 +3,14 @@
 # Do not echo, log, persist, evaluate or forward any user input.
 set -eu
 export LC_ALL=C
+# Drain rejected events so the submitting host can finish writing to the pipe.
+ignore_event() { /bin/cat >/dev/null; exit 0; }
 case ${PLUGIN_ROOT:-} in
   /*) ;;
-  *) exit 0 ;;
+  *) ignore_event ;;
 esac
 # Only include simple absolute filesystem paths in developer context.
-case $PLUGIN_ROOT in *[!a-zA-Z0-9_./\ -]*) exit 0 ;; esac
+case $PLUGIN_ROOT in *[!a-zA-Z0-9_./\ -]*) ignore_event ;; esac
 receipts=0
 if [ -d .themes/images ]; then receipts=1; fi
 id=$(/usr/bin/awk -v receipts="$receipts" '

@@ -4,6 +4,8 @@
 
 Use [ai-image-production](skills/ai-image-production/SKILL.md) for artwork, photographs, covers and storyboard frames. Codex can suggest this skill through its local prompt hook. The hook does not dispatch jobs or transmit the prompt. Other hosts can use the skill or MCP prompt directly.
 
+For a bounded change to an owned still, `themes_edit_regions` plans the mask and estimates the cost before generation. It applies color changes directly, sends only context crops for new content, restores the full canvas and checks every protected pixel in the encoded PNG. The private result has its own generation handle for the next revision. See the [workflow](skills/ai-image-production/SKILL.md#change-part-of-a-saved-still).
+
 The local receipt helper records a delivered image by its SHA-256 digest under `.themes/images/` beside the file. It stores only opaque generation and parent handles, workflow, thread, model, rendition and digest. Keep this folder private. The helper never uploads anything. A changed file needs fresh verification. Resolve the handle against the connected account before editing. A receipt does not authorize spending or transfer.
 
 ## Choose a production technique
@@ -24,6 +26,8 @@ Use `--client codex` or `opencode` for AGENTS.md, `claude` for CLAUDE.md and `cu
 ## Review a video or compare edits
 
 Select the [video-review skill](skills/video-review/SKILL.md) or the MCP prompt `video-review`. Direct clients can call `themes_skills` with `{"action":"read","source":"bundled","name":"video-review"}` without installing a second connection. The guide includes the local commands, adaptive sampling, speech, waveform and dialogue checks, paid Gemini rubric review, evidence requirements and repair verification. Opening it submits no media and incurs no model charge.
+
+The first `themes_inspect_media` overview includes a `motionSheet` for clips up to three minutes. Use its peaks, holds and changes of direction to choose evidence windows. Open the [local motion sheet](skills/themes-mcp/references/video-observation.md#read-motion-across-a-film) for the interactive graph and frame data.
 
 For transformations, wingbeats and flybys select the MCP prompt `motion-review` or see [motion review](skills/motion-review/SKILL.md) and the [matte and cue commands](skills/motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). The reader runs locally with Node 22 and FFmpeg. Its `input` can go directly to `themes_validate_motion` or into `current.silhouettes` alongside the evaluated frames in `themes_review_motion`. Check the connected schema first. Use the local report for private footage. For blind comparisons collect the creative verdict before revealing measurements.
 

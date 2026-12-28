@@ -8,7 +8,7 @@ description: Inspect, transcribe, critique or compare videos and rendered edits 
 Review before previews and after revisions. Inspection grants no permission to edit, transfer media or spend. Skip generation and style selection.
 
 1. Keep the exact brief in purpose.brief, including timing and sound ownership by shot. Clarify ambiguous criteria.
-2. Inspect overview images. Before paid review check joins via get_sync_window or separate get_frames, get_audio and get_timeline. Report missing sound. Distinguish Gemini listening from measurements.
+2. Inspect overview images and motionSheet together. Before paid review check joins via get_sync_window or separate get_frames, get_audio and get_timeline. Report missing sound. Distinguish Gemini listening from measurements.
 
 3. Include detail around each key join in the review request itself. Earlier frame pulls do not transfer. Reject criteria or repairs that add requirements. For ambiguous intent, report the alternatives conditionally.
 4. Show owned results once with `themes_present_video_review`, even without paid analysis. Report limitations and actual charges.
@@ -17,7 +17,7 @@ In Codex functions.exec play the WAV separately via `for (const block of r.conte
 
 ## Find the tools
 
-Use `themes_inspect_media` for evidence and `themes_review_video` for paid Gemini evaluation. For missing tools, actions or fields use `themes_discover` with the exact tool name. Read its schema. Pass version, tool and complete arguments to `themes_execute`. Short lists use `themes_access_catalog` and `themes_access_tool`. Rediscover on version drift. Never silently drop fields or change pending idempotency keys.
+Use `themes_inspect_media` for evidence and `themes_review_video` for paid review. For missing fields or tools look up the exact name via `themes_discover`. Pass version, tool and full arguments to `themes_execute`. Short lists use `themes_access_catalog` and `themes_access_tool`. Rediscover on drift. Keep fields and pending keys intact.
 
 For limits see `themes_production_guide` topics observation, speech or inspection. Installed agents have [extended examples](../themes-mcp/references/video-observation.md).
 
@@ -31,13 +31,15 @@ For blind tests hide identities and flags, vary order and lock rankings before u
 
 ## Map once, then inspect gaps
 
-Use the owning thread and one source per movie. A source can be a saved GenerationRef, generationId, referenceId or the exact cutId, exportId and cutRevision together. Start with `themes_inspect_media`.
+Call `themes_inspect_media` with the owning thread and generationRef, generationId, referenceId or exact cutId, exportId and cutRevision.
 
 ```json
 {"action":"overview","threadId":"example","source":{"referenceId":1}}
 ```
 
 With authorization for audio transfer and billing, add `"speech":{"maxChargeUsd":0.01}` to a short video's first overview. Omit for cache or subtitles. Save sourceSha256, durationMs, frameTimesMs and receipts. Read images in order. Pass nextPage as page. Check format, dimensions, duration, fps, cuts, black, peak, loudness, silence, offsets and missing evidence. Verify OCR visually. Stream alignment cannot prove sync.
+
+Use page zero `motionSheet` to pick windows. Compare speed, area, holds, peaks and joins with onsets and speech. Check coverage, omitted and eventTimesMs. Missing fits are unknown. For sampled or unavailable motion, check native frames around cutsMs. Listen at speed.
 
 Keep threadId, source and sourceSha256. Use [startMs,endMs) within durationMs. For sync nest frames within ≤12s and count three pulls. Image indices start at zero. Listen separately. Retry only missing parts. Restart at overview for changed bytes. Stop on denied access.
 
@@ -97,16 +99,18 @@ Call `themes_present_video_review` once with threadId and videos. Include each s
 
 ## Offline inspection
 
-From the installed plugin, set S to the absolute directory `skills/themes-mcp/scripts`. Use a fresh private directory per revision. Node 22+, FFmpeg and ffprobe support local evidence. Optional browser speech needs Chrome and playwright-core resolvable from the current project. Prepare hash-checked assets once with network access before private inference. Skip the first two commands if recognition is unnecessary or downloads are disallowed.
+Set S to the installed `skills/themes-mcp/scripts` path. Use a private directory per revision, Node 22+, FFmpeg and ffprobe. Browser speech needs Chrome and playwright-core. Skip both speech commands unless authorized to prepare verified assets online for local use.
 
 ```sh
 node "$S/transcribe-browser.mjs" whisper --prepare
 node "$S/transcribe-browser.mjs" whisper movie.mp4 review
 node "$S/observe-video.mjs" movie.mp4 review overview
+# Interactive graph via uv or THEMES_MOTION_PYTHON with OpenCV and NumPy
+node "$S/observe-video.mjs" movie.mp4 review motion_sheet
 node "$S/observe-video.mjs" movie.mp4 review get_transcript 1250 2450
 node "$S/observe-video.mjs" movie.mp4 review get_timeline 1250 2450 1800
 node "$S/observe-video.mjs" movie.mp4 review get_frames 1550 2050 24 640
 node "$S/observe-video.mjs" movie.mp4 review get_audio 1250 2450
 ```
 
-Open the returned images and SVG and play the WAV and movie. Browser Whisper Tiny produces estimated English words. Use sano in both recognition commands for rough English chunk text only. Use WebAssembly. Neither model guarantees clean dialogue in noise. Without local tools or media, request the missing evidence and mark the checks unverified. Never upload private files as a fallback.
+Inspect images and SVG. Play the WAV and movie. Browser Whisper Tiny estimates English words. Substitute sano in both commands for rough English chunks. Use WebAssembly and verify noisy speech. Flag gaps and request missing evidence. Never upload private files as a fallback.

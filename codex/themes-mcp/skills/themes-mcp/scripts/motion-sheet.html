@@ -1,0 +1,1023 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="referrer" content="no-referrer" />
+  <title>Motion sheet</title>
+  <style>
+    /*LOCAL_FONTS*/
+    :root {
+      color-scheme: dark;
+      --ink: #fafafa;
+      --muted: #b6b6b6;
+      --panel: #1b1b1b;
+      --line: #2f2f2f;
+      --action: #ff7e1d;
+      --gutter: 146px;
+      background: #151515;
+      color: var(--ink);
+      font:
+        14px/1.4 Inter,
+        -apple-system,
+        BlinkMacSystemFont,
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      max-width: 1680px;
+      margin: auto;
+      padding: 22px clamp(16px, 3vw, 50px) 36px;
+    }
+    header,
+    .controls,
+    .transport,
+    .group,
+    .meta,
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    header,
+    .controls {
+      justify-content: space-between;
+    }
+    header {
+      margin-bottom: 20px;
+      gap: 8px;
+    }
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 24px;
+      letter-spacing: -0.035em;
+      font-weight: 600;
+    }
+    h2 {
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .meta,
+    small,
+    .legend,
+    .note {
+      font-size: 12px;
+      color: var(--muted);
+    }
+    #name {
+      overflow-wrap: anywhere;
+      font-size: 14px;
+      color: #dedede;
+    }
+    main {
+      display: grid;
+      grid-template-columns: clamp(235px, 23vw, 360px) minmax(0, 1fr);
+      gap: clamp(16px, 2vw, 36px);
+    }
+    .player {
+      align-self: start;
+      min-width: 0;
+      position: sticky;
+      top: 10px;
+    }
+    video {
+      display: block;
+      width: 100%;
+      max-height: min(65vh, 670px);
+      aspect-ratio: var(--ratio);
+      background: black;
+      border-radius: 9px;
+      object-fit: contain;
+      cursor: pointer;
+    }
+    .transport {
+      margin: 8px 0;
+      justify-content: center;
+      gap: 4px;
+    }
+    button,
+    select {
+      cursor: pointer;
+      border: 1px solid #414141;
+      background: #222;
+      color: var(--ink);
+      border-radius: 7px;
+      min-height: 36px;
+      font:
+        500 12px Inter,
+        -apple-system,
+        sans-serif;
+      padding: 0 11px;
+    }
+    button:hover,
+    select:hover {
+      background: #343434;
+    }
+    button[aria-pressed="true"] {
+      background: #eaeaea;
+      color: #151515;
+    }
+    button:focus-visible,
+    select:focus-visible,
+    summary:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--action);
+      outline-offset: 3px;
+    }
+    #play {
+      background: var(--action);
+      color: #151515;
+      border-color: transparent;
+      min-width: 66px;
+      font-weight: 600;
+    }
+    .transport button {
+      padding: 0 10px;
+    }
+    .transport svg {
+      display: block;
+      width: 16px;
+      height: 16px;
+    }
+    #clock {
+      font-size: 20px;
+      letter-spacing: -0.03em;
+      line-height: 1.3;
+      font-weight: 600;
+      display: inline-block;
+      min-width: 100px;
+    }
+    #status {
+      color: var(--muted);
+      font-size: 12px;
+      min-height: 38px;
+      text-align: center;
+    }
+    .controls {
+      min-height: 44px;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .group {
+      gap: 5px;
+    }
+    #board {
+      min-width: 0;
+    }
+    #scope {
+      position: relative;
+      width: 100%;
+      background: var(--panel);
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+    }
+    #plots {
+      width: calc(100% - var(--gutter));
+      margin-left: var(--gutter);
+      cursor: crosshair;
+      touch-action: none;
+    }
+    #labels {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: var(--gutter);
+      font-size: 12px;
+      pointer-events: none;
+    }
+    #labels div {
+      position: absolute;
+      width: 100%;
+      padding: 0 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      line-height: 1.4;
+    }
+    #labels span {
+      font-size: 11px;
+      color: var(--muted);
+    }
+    #needle {
+      position: absolute;
+      width: 1px;
+      top: 0;
+      bottom: 0;
+      background: var(--action);
+      pointer-events: none;
+    }
+    #needle:before {
+      display: block;
+      content: "";
+      transform: translateX(-4px);
+      width: 9px;
+      height: 8px;
+      background: var(--action);
+      clip-path: polygon(0 0, 100% 0, 100% 55%, 50% 100%, 0 55%);
+    }
+    .legend {
+      margin-top: 10px;
+      gap: 6px 18px;
+    }
+    .legend i {
+      display: inline-block;
+      vertical-align: 1px;
+      background: var(--mark);
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      margin-right: 6px;
+    }
+    #seek {
+      display: block;
+      width: 100%;
+      accent-color: var(--action);
+      margin: 6px 0;
+      cursor: pointer;
+    }
+    #jumps {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 9px;
+    }
+    #jumps button {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    #jumps span {
+      color: #b5dff5;
+    }
+    #jumps button:hover span {
+      color: var(--ink);
+    }
+    section,
+    details {
+      border-top: 1px solid var(--line);
+      padding-top: 16px;
+      margin-top: 16px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    details p {
+      margin-top: 8px;
+      color: var(--muted);
+      max-width: 85ch;
+      font-size: 13px;
+    }
+    #problem {
+      color: #ffbb9c;
+    }
+    @media (max-width: 960px) {
+      :root {
+        --gutter: 112px;
+      }
+      .transport button {
+        padding: 0 7px;
+      }
+      main {
+        grid-template-columns: 216px minmax(0, 1fr);
+      }
+      #labels div {
+        padding: 0 8px;
+      }
+    }
+    @media (max-width: 740px) {
+      :root {
+        --gutter: 92px;
+      }
+      body {
+        padding: 12px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      header {
+        margin-bottom: 12px;
+      }
+      main {
+        display: block;
+      }
+      .player {
+        position: static;
+        display: grid;
+        grid-template-columns: minmax(104px, 38%) 1fr;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+      video {
+        max-height: 30vh;
+      }
+      #status {
+        text-align: left;
+      }
+      .transport {
+        justify-content: flex-start;
+        gap: 4px;
+      }
+      #clock {
+        font-size: 18px;
+      }
+      #labels div {
+        font-size: 11px;
+        padding: 0 5px;
+      }
+      #labels span {
+        font-size: 10px;
+      }
+      button,
+      select {
+        min-height: 44px;
+        padding: 0 9px;
+      }
+      .transport button {
+        min-width: 44px;
+      }
+      #seek {
+        min-height: 30px;
+      }
+      .controls {
+        gap: 8px;
+      }
+      .legend {
+        gap: 6px 12px;
+      }
+    }
+    @media (pointer: coarse) {
+      button,
+      select {
+        min-height: 44px;
+      }
+    }
+  </style>
+  <header>
+    <div>
+      <h1>Motion sheet</h1>
+      <p id="name"></p>
+    </div>
+    <div class="meta" id="meta"></div>
+  </header>
+  <main>
+    <aside class="player">
+      <video
+        id="film"
+        preload="auto"
+        playsinline
+        aria-label="Source movie"
+      ></video>
+      <div>
+        <input
+          type="range"
+          id="seek"
+          min="0"
+          value="0"
+          step="1"
+          aria-label="Frame"
+        />
+        <div class="transport">
+          <button
+            id="prev"
+            aria-label="Previous frame"
+            title="Previous frame (left arrow)"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path d="M2 2h2v12H2zm12 0L5 8l9 6Z" />
+            </svg>
+          </button>
+          <button id="play">Play</button>
+          <button
+            id="next"
+            aria-label="Next frame"
+            title="Next frame (right arrow)"
+          >
+            <svg viewBox="0 0 16 16" fill="currentColor">
+              <path d="M12 2h2v12h-2zM2 2l9 6-9 6Z" />
+            </svg>
+          </button>
+          <select id="rate" aria-label="Playback speed">
+            <option value=".25">0.25×</option>
+            <option value=".5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+          </select>
+          <button id="sound">Mute</button>
+        </div>
+        <div id="status"></div>
+        <p id="problem" role="alert"></p>
+      </div>
+    </aside>
+    <div id="board">
+      <div class="controls">
+        <div class="group">
+          <output id="clock" for="seek"></output><small id="frame"></small>
+        </div>
+        <div class="group" role="group" aria-label="Timeline scale">
+          <button data-zoom="0" aria-pressed="true">Full film</button>
+          <button data-zoom="6000" aria-pressed="false">6 s</button>
+          <button data-zoom="1000" aria-pressed="false">1 s</button>
+        </div>
+      </div>
+      <div id="scope">
+        <canvas
+          id="plots"
+          aria-label="Motion, edit and sound tracks. Select a point or use the frame slider below the video."
+        ></canvas>
+        <div id="labels"></div>
+        <div id="needle"></div>
+      </div>
+      <div class="legend">
+        <span><i style="--mark: #81d5fa"></i>Move</span>
+        <span><i style="--mark: #bbbbbb"></i>Hold</span>
+        <span><i style="--mark: #ffaf83"></i>Cut candidate</span>
+        <span id="audioLegend"><i style="--mark: #ffdb85"></i>Sound onset</span>
+        <span>Blank curve = insufficient evidence</span>
+      </div>
+      <section>
+        <h2>Jump to motion peaks</h2>
+        <div id="jumps"></div>
+      </section>
+      <details>
+        <summary>How to read the sheet</summary>
+        <p>
+          Click or drag through any track. Use the arrow keys to step one frame,
+          Shift and arrows to move ten, and Space to play. Choose a shorter
+          window to inspect a join. The frame slider always spans the full
+          movie.
+        </p>
+        <p>
+          Speed is average optical flow in percent of the frame diagonal per
+          second. The line smooths over 55 ms on either side. Moving area counts
+          pixels traveling at least 0.35 analysis pixels per pair. Acceleration
+          is the change in smoothed speed. The strongest deceleration can occur
+          after the speed peak.
+        </p>
+        <p>
+          Positive X moves right, positive Y moves down. Positive scale means
+          growth and negative means shrinkage. Positive roll is clockwise.
+          Motion is measured on screen. One dominant transform may describe a
+          title or a foreground object. Residual motion includes parallax and
+          tracking error.
+        </p>
+        <p>
+          Center and edges show radial motion toward the center below the line
+          and away from it above the line. Both directions can coexist during a
+          sweep. The two rows share a scale. Each other motion row uses its own
+          full-film scale. Signed transform, acceleration and residual curves
+          use a square-root scale so small moves stay visible. Readouts are
+          linear.
+        </p>
+        <p>
+          Cut candidates can include flashes. Orange ticks mark these boundaries
+          and gaps break the curves. Low motion can still contain meaningful
+          action. Audio shows stereo RMS with detected attacks. The pulse grid
+          is an estimate.
+        </p>
+        <p id="coverage"></p>
+      </details>
+    </div>
+  </main>
+  <script type="application/json" id="payload">
+    __MOTION_PAYLOAD__
+  </script>
+  <script>
+    "use strict";
+    const {
+      sheet: s,
+      movie,
+      name,
+      peaks,
+    } = JSON.parse(document.getElementById("payload").textContent);
+    const $ = (id) => document.getElementById(id),
+      film = $("film"),
+      canvas = $("plots"),
+      ctx = canvas.getContext("2d");
+    const rows = s.frames,
+      last = rows.length - 1,
+      total = s.durationMs,
+      events = s.events;
+    const clamp = (v, low, high) => Math.max(low, Math.min(high, v));
+    const tc = (t) =>
+      String(Math.floor(t / 60000)).padStart(2, "0") +
+      ":" +
+      ((t % 60000) / 1000).toFixed(3).padStart(6, "0");
+    const fmt = (n, d = 2) =>
+      Number.isFinite(n) ? n.toFixed(d).replace("-", "−") : "—";
+    const fps = Number(s.fps.toFixed(3));
+    document.title = "Motion sheet · " + name;
+    $("name").textContent = name;
+    $("meta").textContent = [
+      s.width + " × " + s.height,
+      fps + " fps",
+      rows.length.toLocaleString("en") + " frames",
+      tc(total),
+    ].join("   ·   ");
+    $("coverage").textContent =
+      rows.filter((r) => r.speed != null).length +
+      " of " +
+      last +
+      " pairs measured · " +
+      rows.filter((r) => r.x != null).length +
+      " global fits · " +
+      events.joins.length +
+      " " +
+      s.cutSource +
+      " · " +
+      s.analysisSize.join(" × ") +
+      " analysis · " +
+      (s.audio?.tempo?.bpm
+        ? s.audio.tempo.bpm + " estimated BPM (" + s.audio.tempo.stability + ")"
+        : "No reliable beat grid") +
+      " · Speech timing " +
+      s.speechSource;
+    film.style.setProperty("--ratio", s.analysisSize.join(" / "));
+    $("sound").hidden = !s.audio;
+    $("audioLegend").hidden = !s.audio;
+    $("seek").max = last;
+    const plots = [
+      ["thumb", "Picture", 60],
+      ["moves", "Timing", 32],
+      ["envelope", "Speed", 84, "#81d5fa", false, 100, "%/s"],
+      ["area", "Moving area", 36, "#60d3bc", false, 100, "%"],
+      ["accel", "Acceleration", 44, "#81d5fa", true, 100, "%/s²"],
+      ["x", "Horizontal", 46, "#b6aaff", true, 1, " W/s"],
+      ["y", "Vertical", 46, "#b6aaff", true, 1, " H/s"],
+      ["scale", "Scale", 56, "#f4a6d5", true, 1, " /s"],
+      ["center", "Center", 34, "#f4a6d5", true, 100, "%/s"],
+      ["edge", "Edges", 34, "#f4a6d5", true, 100, "%/s"],
+      ["roll", "Roll", 40, "#e2baff", true, 1, "°/s"],
+      ["residual", "Residual", 36, "#60d3bc", false, 100, "%/s"],
+      ["luma", "Brightness", 32, "#cacaca", false, 100, "%"],
+    ];
+    if (rows.some((r) => r.subject))
+      for (const k of ["x", "y", "scale"])
+        plots.push([
+          "subject." + k,
+          "Subject " + k,
+          44,
+          "#e2baff",
+          true,
+          1,
+          " /s",
+        ]);
+    if (s.audio)
+      plots.push(["audio", "Audio", 48, "#ffdb85", false, 1, " RMS"]);
+    if (s.speech.length) plots.push(["speech", "Speech", 25]);
+    const zone = (r, k) =>
+      r.radial?.[k === "center" ? 0 : 2] ?? (r.speed === 0 ? [0, 0] : null);
+    const value = (r, k) =>
+      k.startsWith("subject.") ? r.subject?.[k.slice(8)] : r[k];
+    const radialMax = Math.max(
+      0.001,
+      ...rows.map((r) =>
+        Math.max(...(zone(r, "center") ?? [0]), ...(zone(r, "edge") ?? [0])),
+      ),
+    );
+    let height = 26;
+    const lanes = plots.map(([key, title, h, color, signed, mult, unit]) => {
+      const label = document.createElement("div"),
+        readout = document.createElement("span");
+      label.textContent = title;
+      label.style.top = height + "px";
+      label.style.height = h + "px";
+      label.append(readout);
+      $("labels").append(label);
+      const max =
+        key === "area" || key === "luma"
+          ? 1
+          : Math.max(0.001, ...rows.map((r) => Math.abs(value(r, key) || 0)));
+      const lane = {
+        key,
+        h,
+        y: height,
+        color,
+        signed,
+        mult,
+        unit,
+        readout,
+        max,
+      };
+      height += h;
+      return lane;
+    });
+    let index = 0,
+      width,
+      zoom = 0,
+      start = 0,
+      end = total,
+      drag = false;
+    const x = (t) => (width * (t - start)) / (end - start);
+    function frameAt(t) {
+      let lo = 0,
+        hi = last;
+      while (lo < hi) {
+        const m = Math.ceil((lo + hi) / 2);
+        if (rows[m].ms <= t + 0.001) lo = m;
+        else hi = m - 1;
+      }
+      return lo;
+    }
+    function line(x1, y1, x2, y2, color, weight = 1) {
+      ctx.strokeStyle = color;
+      ctx.lineWidth = weight;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+    }
+    const pictures = s.thumbs.map(([at, bytes]) => {
+      const image = new Image();
+      image.src = "data:image/jpeg;base64," + bytes;
+      return { at, image };
+    });
+    function draw() {
+      if (!width) return;
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = "11px Inter, sans-serif";
+      ctx.fillStyle = "#bbbbbb";
+      const step =
+        [
+          10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 30000,
+          60000,
+        ].find((n) => (n * width) / (end - start) > 54) || 60000;
+      for (let t = Math.ceil(start / step) * step; t < end; t += step) {
+        line(x(t), 24, x(t), height, "#303030");
+        const tick = Number((t / 1000).toFixed(2)) + "s";
+        if (x(t) + ctx.measureText(tick).width + 4 < width)
+          ctx.fillText(tick, x(t) + 3, 17);
+      }
+      const first = Math.max(0, frameAt(start) - 1),
+        stop = Math.min(last, frameAt(end) + 1);
+      for (const { key, h, y, color, signed, max } of lanes) {
+        const base = y + h - (signed ? h / 2 : 4),
+          amp = (signed ? h / 2 : h) - 7;
+        line(0, y + h - 0.5, width, y + h - 0.5, "#323232");
+        if (key === "thumb") {
+          const slots = Math.max(
+            1,
+            Math.floor(
+              width /
+                clamp(
+                  ((h - 4) * s.analysisSize[0]) / s.analysisSize[1],
+                  24,
+                  88,
+                ),
+            ),
+          );
+          for (let i = 0; i < slots; i++) {
+            const target = frameAt(start + ((i + 0.5) * (end - start)) / slots);
+            const img =
+              pictures[Math.min(pictures.length - 1, Math.round(target / 6))]
+                .image;
+            if (!img.naturalWidth) continue;
+            const sw = width / slots - 1,
+              sh = h - 4,
+              scale = Math.max(sw / img.width, sh / img.height);
+            ctx.drawImage(
+              img,
+              (img.width - sw / scale) / 2,
+              (img.height - sh / scale) / 2,
+              sw / scale,
+              sh / scale,
+              (i * width) / slots,
+              y + 1,
+              sw,
+              sh,
+            );
+          }
+        } else if (key === "moves") {
+          for (const [spans, fill] of [
+            [events.moves, "#81d5fa"],
+            [events.holds, "#adadad"],
+          ]) {
+            ctx.fillStyle = fill;
+            for (const m of spans)
+              ctx.fillRect(
+                x(m.startMs),
+                y + 14,
+                Math.max(1, x(m.endMs) - x(m.startMs) - 1),
+                5,
+              );
+          }
+          for (const p of peaks) {
+            const cx = x(p.ms);
+            ctx.fillStyle = "#81d5fa";
+            ctx.beginPath();
+            ctx.moveTo(cx, y + 3);
+            ctx.lineTo(cx - 3, y + 9);
+            ctx.lineTo(cx + 3, y + 9);
+            ctx.fill();
+          }
+          for (const j of events.joins)
+            line(x(j.ms), y - 7, x(j.ms), y + 27, "#ffaf83", 1.6);
+        } else if (key === "center" || key === "edge") {
+          line(0, base, width, base, "#555");
+          ctx.fillStyle = color;
+          for (let i = Math.max(1, first); i <= stop; i++) {
+            const pair = zone(rows[i], key);
+            if (!pair) continue;
+            const px = x(rows[i - 1].ms);
+            ctx.fillRect(
+              px,
+              base - (amp * pair[1]) / radialMax,
+              Math.max(1, x(rows[i].ms) - px),
+              (amp * (pair[0] + pair[1])) / radialMax,
+            );
+          }
+        } else if (key === "speech") {
+          ctx.fillStyle = "#ffe1a0";
+          for (const cue of s.speech)
+            ctx.fillRect(
+              x(cue.startMs),
+              y + 6,
+              x(cue.endMs) - x(cue.startMs),
+              12,
+            );
+        } else {
+          if (signed) line(0, base, width, base, "#555");
+          if (key === "audio") {
+            for (const t of s.audio.tempo?.beatsMs ?? [])
+              line(x(t), y + 3, x(t), base, "#59503b");
+            for (const t of s.audio.onsetsMs)
+              line(x(t), y + 2, x(t), y + 8, "#ffdb85", 1.4);
+          }
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(0, y, width, h);
+          ctx.clip();
+          let prev = null;
+          for (let i = first; i <= stop; i++) {
+            const r = rows[i],
+              v = value(r, key);
+            if (!Number.isFinite(v)) {
+              prev = null;
+              continue;
+            }
+            const px = x(r.ms);
+            const fraction =
+              signed || key === "residual"
+                ? Math.sign(v) * Math.sqrt(Math.abs(v) / max)
+                : v / max;
+            const py = base - amp * fraction;
+            if (prev) {
+              ctx.fillStyle = color + "31";
+              ctx.beginPath();
+              ctx.moveTo(prev[0], base);
+              ctx.lineTo(...prev);
+              ctx.lineTo(px, py);
+              ctx.lineTo(px, base);
+              ctx.fill();
+              line(...prev, px, py, color, key === "envelope" ? 1.9 : 1.3);
+            } else {
+              ctx.fillStyle = color;
+              ctx.fillRect(px - 1, py - 1, 2, 2);
+            }
+            prev = [px, py];
+          }
+          ctx.restore();
+        }
+      }
+    }
+    function windowAround(i) {
+      const span = zoom ? Math.min(total, zoom) : total;
+      start = clamp(rows[i].ms - span / 2, 0, total - span);
+      end = start + span;
+      draw();
+    }
+    function show(i, center = false) {
+      index = clamp(i, 0, last);
+      const r = rows[index],
+        t = r.ms;
+      if (center || (!drag && (t < start || t > end))) windowAround(index);
+      $("clock").textContent = tc(t);
+      $("frame").textContent = "F" + index;
+      $("seek").value = index;
+      $("needle").style.left =
+        canvas.offsetLeft + clamp(x(t), 0, width - 1) + "px";
+      for (const { key, readout, mult, unit } of lanes) {
+        if (key === "thumb")
+          readout.textContent = zoom
+            ? fmt((end - start) / 1000, 1) + " s view"
+            : "Full film";
+        else if (key === "moves")
+          readout.textContent =
+            r.gap === "scene"
+              ? "Cut?"
+              : r.gap
+                ? "Gap"
+                : events.holds.some((a) => a.start <= index && index <= a.end)
+                  ? "Hold"
+                  : events.moves.some((a) => a.start <= index && index <= a.end)
+                    ? "Move"
+                    : "·";
+        else if (key === "edge" || key === "center") {
+          const pair = zone(r, key);
+          readout.textContent = pair
+            ? fmt(100 * pair[0], 0) + " in / " + fmt(100 * pair[1], 0) + " out"
+            : "—";
+        } else if (key !== "speech") {
+          const v = value(r, key);
+          readout.textContent = Number.isFinite(v)
+            ? fmt(v * mult, mult === 100 || key === "roll" ? 1 : 2) + unit
+            : "—";
+        }
+      }
+      $("status").textContent =
+        index === 0
+          ? "First frame"
+          : r.gap === "scene"
+            ? "Possible cut · No flow across this boundary"
+            : r.gap
+              ? "Large picture change · Flow unavailable"
+              : r.support
+                ? "Global fit · " +
+                  Math.round(r.support[0] * 100) +
+                  "% of tracked points"
+                : "No reliable global transform";
+    }
+    function seek(n, center = false) {
+      film.pause();
+      show(n, center);
+      const r = rows[index],
+        next = rows[index + 1]?.ms ?? total;
+      if (film.readyState >= 1)
+        film.currentTime = (r.ms + Math.min(2, (next - r.ms) / 2)) / 1000;
+    }
+    function toggle() {
+      if (film.paused) {
+        if (film.ended || index === last) seek(0);
+        film.play().catch((e) => {
+          if (e.name !== "AbortError")
+            $("problem").textContent =
+              "Unable to play this file in this browser.";
+        });
+      } else film.pause();
+    }
+    function sync(_, meta) {
+      if (film.paused) return;
+      show(frameAt((meta?.mediaTime ?? film.currentTime) * 1000));
+      if (film.requestVideoFrameCallback)
+        callback = film.requestVideoFrameCallback(sync);
+      else callback = requestAnimationFrame(sync);
+    }
+    let callback;
+    film.onplay = () => {
+      $("play").textContent = "Pause";
+      sync();
+    };
+    film.onpause = () => {
+      $("play").textContent = "Play";
+      if (film.cancelVideoFrameCallback)
+        film.cancelVideoFrameCallback(callback);
+      else cancelAnimationFrame(callback);
+    };
+    film.onended = () => show(last);
+    film.onerror = () => {
+      $("problem").textContent =
+        "Movie unavailable. Keep the linked source in place or regenerate with --embed.";
+    };
+    film.onclick = toggle;
+    $("play").onclick = toggle;
+    $("rate").onchange = (e) => (film.playbackRate = Number(e.target.value));
+    $("sound").onclick = () => {
+      film.muted = !film.muted;
+      $("sound").textContent = film.muted ? "Unmute" : "Mute";
+    };
+    $("next").onclick = () => seek(index + 1);
+    $("prev").onclick = () => seek(index - 1);
+    $("seek").oninput = (e) => seek(Number(e.target.value), true);
+    for (const b of document.querySelectorAll("[data-zoom]"))
+      b.onclick = () => {
+        zoom = Number(b.dataset.zoom);
+        document
+          .querySelectorAll("[data-zoom]")
+          .forEach((v) => v.setAttribute("aria-pressed", String(v === b)));
+        show(index, true);
+      };
+    function point(e) {
+      const ms =
+        start +
+        clamp((e.clientX - canvas.getBoundingClientRect().left) / width, 0, 1) *
+          (end - start);
+      seek(frameAt(ms));
+    }
+    canvas.onpointerdown = (e) => {
+      drag = true;
+      canvas.setPointerCapture(e.pointerId);
+      point(e);
+    };
+    canvas.onpointermove = (e) => {
+      if (drag) point(e);
+    };
+    canvas.onlostpointercapture = () => {
+      drag = false;
+      show(index);
+    };
+    document.onkeydown = (e) => {
+      if (
+        e.altKey ||
+        e.ctrlKey ||
+        e.metaKey ||
+        e.target.matches("input,select")
+      )
+        return;
+      if (e.code === "Space" && !e.target.matches("button,summary")) {
+        e.preventDefault();
+        toggle();
+      }
+      if (["ArrowLeft", "ArrowRight"].includes(e.key)) {
+        e.preventDefault();
+        seek(index + (e.key === "ArrowRight" ? 1 : -1) * (e.shiftKey ? 10 : 1));
+      }
+    };
+    for (const p of [...peaks].sort((a, b) => a.ms - b.ms)) {
+      const button = document.createElement("button"),
+        time = document.createElement("span");
+      time.textContent = (p.ms / 1000).toFixed(2) + "s";
+      button.append(time);
+      const [tx, ty, scale, roll] = p.rates ?? [];
+      let label = "Speed peak";
+      if (p.fitCount >= 3) {
+        const options = [
+          [Math.abs(tx), tx < 0 ? "Left" : "Right"],
+          [Math.abs(ty), ty < 0 ? "Up" : "Down"],
+          [Math.abs(scale) * 0.5, scale < 0 ? "Shrink" : "Grow"],
+          [Math.abs(roll) / 90, "Turn"],
+        ];
+        const [v, direction] = options.sort((a, b) => b[0] - a[0])[0];
+        label = v > 0.12 ? direction : "Local motion";
+      }
+      const [inner, middle, outer] = p.radial;
+      if (
+        inner[0] > 0.1 &&
+        middle[0] > 0.1 &&
+        inner[0] > inner[1] * 4 &&
+        middle[0] > middle[1] * 4
+      )
+        label = "Inward";
+      if (
+        inner[1] > 0.1 &&
+        middle[1] > 0.1 &&
+        inner[1] > inner[0] * 4 &&
+        middle[1] > middle[0] * 4
+      )
+        label = "Outward";
+      if (
+        p.fitCount >= 3 &&
+        Math.abs(tx) > 0.25 &&
+        Math.abs(ty) > 0.25 &&
+        Math.abs(tx / ty) > 0.5 &&
+        Math.abs(tx / ty) < 2
+      )
+        label = (ty < 0 ? "Up" : "Down") + (tx < 0 ? " left" : " right");
+      button.append(label);
+      button.onclick = () => seek(p.at, true);
+      $("jumps").append(button);
+    }
+    if (!peaks.length)
+      $("jumps").textContent = "No distinct peaks above the motion threshold.";
+    function resize() {
+      width = canvas.clientWidth;
+      const ratio = Math.min(window.devicePixelRatio || 1, 3);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+      canvas.style.height = height + "px";
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+      draw();
+      show(index);
+    }
+    const important = peaks
+      .filter((p) => p.fitCount >= 4 && p.rates)
+      .sort((a, b) => Math.abs(b.rates[2]) - Math.abs(a.rates[2]))[0];
+    index = clamp(
+      Number(
+        location.hash.match(/^#frame=(\d+)$/)?.[1] ??
+          important?.at ??
+          peaks[0]?.at ??
+          0,
+      ),
+      0,
+      last,
+    );
+    new ResizeObserver(resize).observe($("scope"));
+    resize();
+    Promise.allSettled(pictures.map((p) => p.image.decode())).then(draw);
+    document.fonts.ready.then(draw);
+    film.onloadedmetadata = () => seek(index, true);
+    film.src = movie;
+  </script>
+</html>

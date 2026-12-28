@@ -1,3 +1,19 @@
+// Call only after matching the lead, frame clock, cue and measurement rules.
+export function compareFlight(current, previous) {
+  const measure = r => {
+    if (r?.firstClip == null || r.firstAbsent == null || r.timing?.deltaFrames == null) return null;
+    return { clippedFrames: r.firstAbsent - r.firstClip, cueError: Math.abs(r.timing.deltaFrames),
+      clearFrame: r.firstAbsent, beatFrames: r.beats?.map(b => b.reopen - b.open) };
+  };
+  const now = measure(current), prior = measure(previous);
+  const delta = now && prior && {
+    clippedFrames: now.clippedFrames - prior.clippedFrames,
+    cueError: now.cueError - prior.cueError,
+    clearFrame: now.clearFrame - prior.clearFrame,
+  };
+  return { current: now, delta, checkPace: !!delta && delta.clippedFrames > 0 && delta.cueError > 0 };
+}
+
 // The local reader, themes_validate_motion and themes_review_motion share measurements.
 // Compare centered, uniformly scaled masks. Keep aspect ratio and orientation.
 export function measureSilhouette(gray, width, height, threshold = 128) {

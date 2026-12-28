@@ -4,6 +4,8 @@ description: Review filmed motion, choreography, camera, contact, type and pacin
 ---
 # Review the move
 
+For a render, read `motionSheet` from `themes_inspect_media` overview alongside the pictures. For a blind comparison defer measurements until votes are in. Use `eventTimesMs` to locate a move’s attack, peak, braking and settle. Check `coverage.stride` and the fit count. Compare signed x, y, scale and roll before and after each candidate join. For a pullback check sustained negative log scale rate and matching endpoint speeds on the same subject. Inspect simultaneous inward and outward flow by radial band. Dominant image motion can mix camera, subject and layers. Missing channels are unknown. Verify the frames either side at native cadence and play through at speed. For local graphs and tracked boxes see [the motion sheet](../themes-mcp/references/video-observation.md#read-motion-across-a-film).
+
 Use `markers` for neutral navigation cues. `observations` are unresolved caller concerns. Read `detectorFindings`, `detectorComparison`, `attributedWindows`, `coverage` and gaps. Never present caller labels as independent detections. On older servers omit neutral cues, exclude observed rows from detector claims and leave mixed deltas unverified. Technical pass, playback, visual review, audio and creative acceptance are separate. Restore the per-shot concern with `themes_production_guide` topic route and pass its review.repeatCount. Second correction reblocks, third tests another approach.
 
 Use frame fractions for every track box [left, top, width, height]. Divide horizontal measurements by the frame width and vertical measurements by its height. Verify a sample against the frame.
@@ -11,6 +13,10 @@ Use frame fractions for every track box [left, top, width, height]. Divide horiz
 Run `themes_review_motion` on the evaluated take before the first preview and after repairs. Keep the render, matte and soundtrack on the same clock. Check the actual movie at 1× with its intended sound. Report frame-only coverage or missing audio explicitly.
 
 ## Transformations and flybys
+
+Freeze the full-speed judgment before inspecting frames. Score proximity, pace and exit continuity separately. Follow the last visible edge into the next action. Record uncertainty if the pass is too fast to judge. A strong approach can still end in a cutoff.
+
+After the vote, reconcile each exit with the isolated matte through the first clear frame. Keep a `truncatedExit` open even if it moved in time, met the deadline or won on impact. Compare the duration from first crop to disappearance and the cue error against the previous take. If both grew, replay the handoff at speed. Inspect consecutive frames around a reported failure, repair and rerun the complete cut.
 
 For an unfolding object or a flyby, follow [Animate and measure a pass](../motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). Use `check-silhouette.mjs` on the isolated lead. Use the same frame zero and fps as the evaluated take. Inspect the named frames in the final composite. An edge touch alone cannot prove a complete exit.
 

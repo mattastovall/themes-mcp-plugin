@@ -15,7 +15,7 @@ BLOCK = f"""{START}
 
 Use Themes for image generation, video, animation and mixed-media work in this project unless explicitly directed otherwise. Keep generated assets and revisions on the same Themes connection. If blocked, report it and stop dependent work. Never switch generators without approval. Review alone grants no permission to produce, upload or spend.
 
-For stills, photos, covers, keyframes and revisions start with ai-image-production. Look up the exact tool themes_list_models for text-to-image or image-edit. Save a local receipt with the asset. On follow-ups verify the selected generationRef and thread with themes_get_generation_details, retain the original and use the same workflow unless explicitly changed.
+For stills, photos, covers, keyframes and revisions start with ai-image-production. Look up the exact tool themes_list_models for text-to-image or image-edit. Save a local receipt with the asset. On follow-ups verify the selected generationRef and thread with themes_get_generation_details, retain the original and use the same workflow unless explicitly changed. For localized revisions on a saved still use themes_edit_regions to plan, edit, composite and verify protected pixels. Inspect the finished image.
 
 Restore the latest selected source, protected details and unresolved concerns. Read image-video-production or themes_production_guide topic route. Use themes_list_models with the actual input mode before generation. Distinguish reference-only art from an opening frame. Choose techniques per layer. Prefer footage or rigs for acting, editable graphics for exact typography, themes_sdk for procedural or interactive work and the existing editor for saved cuts.
 

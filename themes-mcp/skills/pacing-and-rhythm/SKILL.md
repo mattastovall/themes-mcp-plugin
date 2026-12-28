@@ -51,4 +51,6 @@ Use measured tracks or clearly identified planning estimates. Only the supplied 
 
 ## Inspect the rendered relationship
 
+Start with `themes_inspect_media` overview and its `motionSheet`. Compare the spacing of peaks, holds and reversals to cut times, `onsetsMs` and speech intervals. Use `eventTimesMs` for sample indices. A fast patch and a full-frame sweep can share a mean speed. Check moving area, direction and scale. A low-flow hold may still carry speech or a reveal. Verify each claimed accent against pictures and listening audio. Treat missing data and unstable tempo as uncertain.
+
 Place themes_decompose_camera samples, subject travel, speech and music on one frame grid. Compare a contact to the actual transient and the first readable frame to the stressed syllable. Do not use mix volume as speech timing. Keep intentional reaction holds explicit. Shift only the competing beat and recheck.
