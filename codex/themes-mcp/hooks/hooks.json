@@ -1,5 +1,5 @@
 {
-  "description": "Local motion lookup and creative project registration. No network or transcript storage.",
+  "description": "Local image workflow and motion lookup and creative project registration. No network or transcript storage.",
   "hooks": {
     "UserPromptSubmit": [
       {

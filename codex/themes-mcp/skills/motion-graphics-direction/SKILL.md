@@ -2,7 +2,7 @@
 name: motion-graphics-direction
 description: Choose and time motion graphics for product demos, kinetic type, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
 ---
-For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
+For generated assets use themes_list_models. For source-led movement read image-video-production before choosing tools. For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
 # Choreograph graphic layers
 
 Choose the first readable frame and the last frame that must remain still. Work backward to the entrance. Give each graphic a reason to move, an anchor and an exit relationship to the next shot.

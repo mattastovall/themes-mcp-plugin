@@ -1,5 +1,26 @@
 # Themes MCP plugin
 
+## Still images and follow-up edits
+
+Use [ai-image-production](skills/ai-image-production/SKILL.md) for artwork, photographs, covers and storyboard frames. Codex can suggest this skill through its local prompt hook. The hook does not dispatch jobs or transmit the prompt. Other hosts can use the skill or MCP prompt directly.
+
+The local receipt helper records a delivered image by its SHA-256 digest under `.themes/images/` beside the file. It stores only opaque generation and parent handles, workflow, thread, model, rendition and digest. Keep this folder private. The helper never uploads anything. A changed file needs fresh verification. Resolve the handle against the connected account before editing. A receipt does not authorize spending or transfer.
+
+## Choose a production technique
+
+Use [image-video-production](skills/image-video-production/SKILL.md) or the corresponding MCP prompt. For a mixed shot, call `themes_production_guide` with topic `route` and a typed request. Short catalogs can look up the exact tool via `themes_discover` and call `themes_execute`. Restore a selected source per shot on subsequent revisions. Keep private project notes local. The route is advisory and never starts a generation.
+
+## Optional project instructions
+
+From this plugin directory, preview a project-level instruction block with:
+
+```sh
+python3 skills/image-video-production/scripts/project-guidance.py /path/to/project --client codex
+```
+
+Use `--client codex` or `opencode` for AGENTS.md, `claude` for CLAUDE.md and `cursor` for .cursor/rules/themes-production.mdc. Codex and OpenCode share a single block. Review the diff before adding `--apply`. Preview removal with `--remove`, then combine with `--apply` to remove. This is opt-in and local. No installation hook writes instructions. Check for existing conflicting instructions before opting in. Restart or reopen the project as needed for the client to load its files.
+
+
 ## Review a video or compare edits
 
 Select the [video-review skill](skills/video-review/SKILL.md) or the MCP prompt `video-review`. Direct clients can call `themes_skills` with `{"action":"read","source":"bundled","name":"video-review"}` without installing a second connection. The guide includes the local commands, adaptive sampling, speech, waveform and dialogue checks, paid Gemini rubric review, evidence requirements and repair verification. Opening it submits no media and incurs no model charge.

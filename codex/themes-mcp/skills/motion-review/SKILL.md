@@ -4,6 +4,10 @@ description: Review filmed motion, choreography, camera, contact, type and pacin
 ---
 # Review the move
 
+Use `markers` for neutral navigation cues. `observations` are unresolved caller concerns. Read `detectorFindings`, `detectorComparison`, `attributedWindows`, `coverage` and gaps. Never present caller labels as independent detections. On older servers omit neutral cues, exclude observed rows from detector claims and leave mixed deltas unverified. Technical pass, playback, visual review, audio and creative acceptance are separate. Restore the per-shot concern with `themes_production_guide` topic route and pass its review.repeatCount. Second correction reblocks, third tests another approach.
+
+Use frame fractions for every track box [left, top, width, height]. Divide horizontal measurements by the frame width and vertical measurements by its height. Verify a sample against the frame.
+
 Run `themes_review_motion` on the evaluated take before the first preview and after repairs. Keep the render, matte and soundtrack on the same clock. Check the actual movie at 1× with its intended sound. Report frame-only coverage or missing audio explicitly.
 
 ## Transformations and flybys
@@ -31,7 +35,7 @@ For a blind comparison, lock the rubric and decision rule first. Use the same br
 For original 3D product films, connect the first obstacle to a visible change only this product could make. Keep a landmark across the before and after. See productDirection.motion for ThemesFilm.dolly framing and ThemesFilm.impact on spring-mounted parts. Check receiver travel in the frozen impact lens, the fixed crop in the middle row of interactionProofs and the consequence in the last row. Confirm the product's role from the exported pictures before reading the shot list.
 
 
-For ThemesFilm contacts, inspect the approach, impact and response in the decoded crop and wide frame. If the report finds a surface ahead of a seated point, inspect the tip orientation and socket geometry. A zero gap can hide a reversed tool. Follow the receiver through its reaction and check for sliding, rebound or a missing load. For matchShots with authored camera handles, watch both handles at speed for backtracking even when the two cut frames match.
+For physical contact, trace both touching edges at delivery size before reading the collision report. If the edges disappear into a bevel, shadow or highlight during the transfer, adjust the view or staging and inspect again. For ThemesFilm contacts, inspect the approach, impact and response in the decoded crop and wide frame. If the report finds a surface ahead of a seated point, inspect the tip orientation and socket geometry. A zero gap can hide a reversed tool. Follow the receiver through its reaction and check for sliding, rebound or a missing load. For matchShots with authored camera handles, watch both handles at speed for backtracking even when the two cut frames match.
 
 Where a local video reviewer is configured, check its source-clock receipt, all language cache offsets, resolution and movie identity. Independently review the ordered pictures before reading its verdict. Reconcile disagreements at the exact frames. A reviewer can be wrong about direction, lettering or a hold. Name the model that received the timed video. A separate client seeing images must report frame-only coverage. Never claim sound review for a silent pass.
 
@@ -86,7 +90,7 @@ For native Themes or HyperFrames sample the evaluated camera and world transform
 
 ## Watch and repair
 
-Watch muted at 1× before reading author rationale. Record independent observations as at and label. Check where the eye lands, what changes, the middle of each move, visual motivation, legibility, contact, breakup and return. Inspect flagged neighborhoods frame by frame and at speed with sound when applicable. Supply playback only for actual coverage. Treat suggested findings as questions. Never equate numeric pass with artistic sign-off. Missing evidence remains unverified.
+Watch muted at 1× before reading author rationale. Record unresolved concerns as observations with at and label. Put neutral cues in markers. Check where the eye lands, what changes, the middle of each move, visual motivation, legibility, contact, breakup and return. Inspect flagged neighborhoods frame by frame and at speed with sound when applicable. Supply playback only for actual coverage. Treat suggested findings as questions. Never equate numeric pass with artistic sign-off. Missing evidence remains unverified.
 
 On first correction diagnose curves, target, subject and picture separately. On the second reblock action, shot scale, pacing and eye trace. On subsequent repeats study relevant references and compare a materially different short take. Pass repeatCount per issue. Preserve energy and avoid easing to rest at every pose. Try themes_repair_3d_motion on supported tracks or repair source keys in a local copy. Compare the same interval with handles, then the complete preview. Recheck protected ranges and explicitly identify incomplete checks. Offer focused controls on repeated subjective feedback. Return only the requested preview when review is complete.
 

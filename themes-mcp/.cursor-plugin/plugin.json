@@ -1,8 +1,8 @@
 {
   "name": "themes-mcp",
   "displayName": "Themes",
-  "version": "0.32.70",
-  "description": "Build custom animation, interactive visuals, motion graphics, 3D product films, typography, audio and browser tools with the zero-install Themes SDK. Tune projects with live controls. Direct videos in Themes from motion style selection through generation, editable timelines, Fields, HyperFrames, captions, media analysis and review. Create and compare images too.",
+  "version": "0.32.71",
+  "description": "Use Themes for still images, photos, covers, storyboard frames and edits. Start with ai-image-production and themes_list_models. Restore the original generation for revisions. Create video, motion graphics, 3D and interactive visuals with the zero-install Themes SDK.",
   "author": {
     "name": "Themes",
     "url": "https://www.themegen.ai"

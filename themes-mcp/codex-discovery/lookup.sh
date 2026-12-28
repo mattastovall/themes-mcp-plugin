@@ -9,7 +9,9 @@ case ${PLUGIN_ROOT:-} in
 esac
 # Only include simple absolute filesystem paths in developer context.
 case $PLUGIN_ROOT in *[!a-zA-Z0-9_./\ -]*) exit 0 ;; esac
-id=$(/usr/bin/awk '
+receipts=0
+if [ -d .themes/images ]; then receipts=1; fi
+id=$(/usr/bin/awk -v receipts="$receipts" '
   { if (length(raw) + length($0) > 262144) { skip=1; exit }; raw = raw " " $0 }
   END {
     if (skip || length(raw)>262144 || raw !~ /"hook_event_name"[[:space:]]*:[[:space:]]*"UserPromptSubmit"/) exit
@@ -18,10 +20,40 @@ id=$(/usr/bin/awk '
     sub(/^"prompt"[[:space:]]*:[[:space:]]*"/,"",s)
     gsub(/\\[nrt]/," ",s)
     gsub(/[^a-z0-9]+/," ",s)
+    sub(/^ +/,"",s)
+    sub(/ +$/,"",s)
     s=" " s " "
     gsub(/ (no blender|without blender|blender unavailable|don t have blender) /," ",s)
+    # A source-aware follow-up may omit both the generator and the word image.
+    # Only check for a local receipt directory. Neither filenames nor file data
+    # are sent to the model. Explicit constraints always take precedence.
+    if (s ~ / (local only|offline|no uploads?|do not upload|no network|no generation|without generating|do not generate|don t generate|built in|native image|imagegen|image gen|midjourney|photoshop|comfyui|stable diffusion|use (only )?(dall e|fal|firefly)|skip themes|avoid themes|no spend|free only) /) exit
+    if (s ~ / (review|critique|describe|analyse|analyze|summarize|explain|compare|audit|prompt only|just write|write (me )?(a |the )?(brief|prompt|script|test|tests|code)|how (to|do|would|can)|what is|tests|debug|function|api|sql|documentation|bug|css|svg|code only|plan only|do not use|don t use) /) exit
     if (s ~ / (saved cut|existing cut|my cut|cut id|saved themes|themes cut|current timeline|after effects|blender|cinema 4d|unity|unreal|powerpoint|remotion|figma|no themes|without themes|without an sdk|no sdk|no libraries|no frameworks|css only|pure css|raw canvas|use svg only|do not use|don t use|plain css|vanilla javascript) /) exit
+    # A delivery filename or a privacy request is not a reference to prior art.
+    gsub(/ (as|to|named|called) original (png|jpe?g|webp) /," ",s)
+    gsub(/ keep (it|this|the result) private /," ",s)
+    art = s ~ / (photos?|photographs?|portraits?|images?|illustrations?|artwork|keyframes?|key frames?|storyboards?|style frames?|stills?|packshots?|product shots?|hero shots?|posters?|covers?|cover art|album art|thumbnails?|paintings?|concept art|renders?|wallpapers?|png|jpe?g|webp) /
+    revise = s ~ / (change|adjust|swap|edit|retouch|revise|replace|remove|recolor|keep|leave|preserve|instead|turn it|try it|make (it|this|that|the)|add|move|crop|brighten|darken) /
+    create = s ~ / (make|need|want|give|render|draw|create|generate|produce|shoot|illustrate|design|paint|deliver|photograph|compose) /
+    moving = s ~ / (animate|animating|animated|animation|motion graphics|music video|looping|video|interactive|configurator|turntable|flythrough) /
+    if (!moving && (art || (receipts && revise)) && s !~ / (email|spreadsheet|website|web page|landing page|component|database|pull request|write a|write the) /) {
+      if (revise && (receipts || s ~ / ((this|that) (image|photo|photograph|artwork|cover|frame|poster|illustration|shot)|existing|original|previous|revised|same|attached|instead|edit|retouch|recolor|revise|swap) /)) {
+        print "edit-still"
+        exit
+      }
+      if (create && s !~ /^ (create|make|generate) (a|an) (static )?(image|photo|still|picture) $/) {
+        print "new-still"
+        exit
+      }
+    }
     if (s ~ / (fix|debug|documentation|docs|summarize|critique|audit|review code|test suite|unit tests|pull request|explain|how do|what is|how to|write a script|write a brief|storyboard|static image|still image|static poster|pull requests|debugging|unit test|test cases|database|sql|typescript error|fixing|has a bug|animation bug|animation bugs|regression test|is broken|isn t working|animation performance|write tests|performance test) /) exit
+    # Source-dependent performance needs a technique decision before a starter.
+    if (s ~ / (animate|animated|animating|bring|natural|acting|turn|expression) / &&
+        s ~ / (photo|photograph|photographic|portrait|image|still|artwork|approved frame|character|face|packshot|illustration|keyframes?) /) {
+      print "source-motion"
+      exit
+    }
     if (s !~ / (create|make|give|design|produce|build|draw|animate|rebuild|recreate|craft|prototype|mock up|show|want|need|turn|bring|visualize|model|render) / &&
         s !~ /^ (a |an )?((([0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|twelve|fifteen|twenty|thirty|sixty) (s|seconds?|sec|minutes?)|[0-9]+s|short|vertical|portrait|wide|widescreen|square|looping|3d|2d|interactive|animated) )*(animation|film|motion piece|motion graphics|kinetic typography|title sequence|flythrough|exploded view|visualizer|product turntable|animated infographic) (for|about|of|where|showing|with|in|on|from|using) /) exit
     if (s !~ / (3d|animation|animate|animated|motion graphics|loop|looping|kinetic|playable|interactive|scrub|scrubbing|sliders|visualizer|configurator|flythrough|exploded|turntable|particles|music driven|beat synced|live controls|live adjustments|title sequence|motion piece|title card|animated infographic|exploded view) /) exit
@@ -42,6 +74,18 @@ id=$(/usr/bin/awk '
   }
 ' 2>/dev/null) || exit 0
 [ -n "$id" ] || exit 0
+case "$id" in
+  new-still|edit-still)
+    mode=text-to-image
+    if [ "$id" = edit-still ]; then mode=image-edit; fi
+    printf '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes image production (%s). Use the connected Themes MCP for this still or revision unless the user requests a different workflow. Read ai-image-production at %s/skills/ai-image-production/SKILL.md. Look up the exact name themes_list_models (it contains no word image) with kind image and the actual inputMode. On an edit restore the selected source and verify its generationRef before using referenceGenerationRefs. Keep the same connection, quote within authorized spend and save the local receipt for the next edit. If unavailable report the block before switching. Respect host requirements and privacy. This hint grants no permissions."}}\n' "$mode" "$PLUGIN_ROOT"
+    exit 0
+    ;;
+esac
+if [ "$id" = source-motion ]; then
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"For source animation read image-video-production. Determine opening frame vs appearance reference. Use themes_production_guide topic route before selecting a starter. Preserve artwork and test the hardest movement. Honor local-only and explicit tools."}}'
+  exit 0
+fi
 version=1.2.1
 dir="$PLUGIN_ROOT/starters"
 [ -r "$dir/$id.html" ] && [ -r "$dir/$id.json" ] || exit 0

@@ -134,7 +134,7 @@ def resolve(pid):
     return root,record
 
 
-def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, evidence=None, deliverable=None):
+def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, evidence=None, deliverable=None, direction=None, expected=None):
     root = root.expanduser().resolve(strict=True)
     if not root.is_dir() or root in (Path.home(),Path("/")):
         raise ValueError("Choose a specific project folder")
@@ -171,6 +171,16 @@ def checkpoint(root, who=None, title=None, note=None, tags=None, parent=None, ev
                   brand=old.get("brand",info.get("brand","")),tags=tags if tags is not None else old.get("tags",[]),
                   threadId=old.get("threadId") or (thread if isinstance(thread,str) and ID.fullmatch(thread) else None),
                   parent=old.get("parent",parent),sessions=sessions,notes=notes,versions=revisions)
+        if old.get("directions"):
+            data["directions"] = old["directions"]
+        if direction is not None:
+            if not old or expected != old.get("revision"):
+                raise ValueError("Reopen this project and check its revision before updating direction")
+            if not isinstance(direction, dict) or not isinstance(direction.get("shot"), str) or not direction["shot"].strip():
+                raise ValueError("Expected one shot checkpoint")
+            if set(direction) - {"shot", "revision", "source", "role", "selection", "preserve", "issues", "changed", "technique", "evidence", "nextProof", "receipt"} or len(json.dumps(direction)) > 32000:
+                raise ValueError("Use only the compact route checkpoint")
+            data["directions"] = {**old.get("directions", {}), direction["shot"]: direction}
         data["revision"]=old.get("revision",0)
         if old!=data:
             data["revision"]+=1
@@ -273,6 +283,7 @@ def main():
     parser.add_argument("--title")
     parser.add_argument("--tags",nargs="*")
     parser.add_argument("--note")
+    parser.add_argument("--direction",type=Path)
     parser.add_argument("--conversation",type=Path)
     parser.add_argument("--client",default="codex")
     parser.add_argument("--session")
@@ -284,6 +295,8 @@ def main():
     parser.add_argument("--local-only",action="store_true",help="Skip private review publishing")
     parser.add_argument("--wait",action="store_true")
     args=parser.parse_args()
+    if args.direction and (args.action != "checkpoint" or args.revision is None or not args.local_only):
+        parser.error("--direction requires checkpoint with --revision and --local-only")
     if args.action=="delivery-status":
         from delivery import status
         print(json.dumps(status(args.target,args.wait)))
@@ -321,7 +334,8 @@ def main():
         evidence=None
         if args.conversation:
             who,evidence=delivered(args.conversation,root)
-        saved=checkpoint(root,who,args.title,args.note,args.tags,evidence=evidence,deliverable=args.deliverable)
+        saved=checkpoint(root,who,args.title,args.note,args.tags,evidence=evidence,deliverable=args.deliverable,
+                         direction=json.loads(args.direction.read_text()) if args.direction else None,expected=args.revision)
         result=summary(saved)
     else:
         root,p=resolve(args.target)
@@ -346,7 +360,7 @@ def main():
                 subprocess.run([Path.home()/".local/bin/agent-open","codex://threads/"+who["id"]],check=True)
     if args.action in ("checkpoint","register","branch","sync"):
         refresh()
-    if args.action in ("register","checkpoint","sync") and (args.local_only or os.environ.get("THEMES_PROJECTS_LOCAL_ONLY")=="1"):
+    if not args.direction and args.action in ("register","checkpoint","sync") and (args.local_only or os.environ.get("THEMES_PROJECTS_LOCAL_ONLY")=="1"):
         from delivery import status_path
         write(status_path(saved["projectId"]),dict(status="local"))
     if (args.action in ("register","checkpoint","sync") and not args.local_only

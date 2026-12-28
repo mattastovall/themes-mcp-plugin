@@ -6,13 +6,14 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Start
 
-1. Use themes_ask_motion_editor only when every slider updates the cut preview live (themes_access_motion on a short list) with cutId and target. Preview only. For ambiguity use themes_animation_discover with name movements. For static ads use themes_production_guide topic static_ads and skip motion selection. Only for a high-level brief without enough visual direction (e.g. “make a video ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Start custom animation and interactive visuals with themes_sdk. Keep saved video cuts in themes_editor_open. Run themes_review_motion by default before film previews and after edits. For flybys and transformations see topic review. Use premium-product-mograph for dynamic product films. For original 3D commercials open themes_sdk example product-film and follow productDirection in the creative direction catalog. See themes_production_guide.
-2. Derive reusable look, camera, timing and gesture rules from the brief or reference. Save approved styles privately with themes_style_save when requested. Style design alone never starts production. When animating held poses with moving parts, try the Themes editor first. Call themes_animation_discover with category "preset" and name "scrapbook" for cutout tracks. Preview one gesture. Honor model choices and spending limits.
-3. Use themes_creative_direction catalog → storytelling. Align writing, staging and sound. For writing alone return text.
-4. Restore looks with themes_styles_list and themes_style_get. For more options use sampleSet drawn, cinema or clay. Stay on the same Themes connection.
-5. After a successful picker call, end the turn. You may offer more looks or a blend in one line. Never duplicate the picker with a separate question tool or start research while waiting. If the picker fails, retry it alone with {}. On older clients use themes_creative_direction suggest with storyGoal moving-symbol, styleChoice open and previewFormat video, then send artStyleReview.presentation.arguments to themes_present. If widgets are unavailable, link the returned MP4s. Never replace the samples with previous cuts.
-6. Use themes_resolve_thread_request to establish the project thread. Call themes_select_motion_style only after a decision. For a picker reply set basis to chosen and copy the full label verbatim into both style and response. Use id only as filmId in the workflow. For a typed choice use the selected name and exact user phrase. For delegated supply an explicit instruction to choose the style and the chosen name. Keep that threadId for all shots. Never supply your own response.
-7. For saved videos restore the revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Report the editor link, saved revision and review status.
+1. For source artwork, acting or mixed shots use themes_production_guide topic route. For Themes images and video use themes_list_models. For static ads use themes_production_guide topic static_ads and skip motion selection. Only for a high-level brief without enough visual direction (e.g. “make a video ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Start custom animation and interactive visuals with themes_sdk. Keep saved video cuts in themes_editor_open. Run themes_review_motion by default before film previews and after edits. For flybys and transformations see topic review. Use premium-product-mograph for dynamic product films. For original 3D commercials open themes_sdk example product-film and follow productDirection in the creative direction catalog. See themes_production_guide.
+2. Route each shot. Restore art and correction counts. Switch generators only with approval.
+3. Derive reusable look, camera, timing and gesture rules from the brief or reference. Save approved styles privately with themes_style_save when requested. Style design alone never starts production. When animating held poses with moving parts, try the Themes editor first. Call themes_animation_discover with category "preset" and name "scrapbook" for cutout tracks. Preview one gesture. Honor model choices and spending limits.
+4. Use themes_creative_direction catalog → storytelling. Align writing, staging and sound. For writing alone return text.
+5. Restore looks with themes_styles_list and themes_style_get. For more options use sampleSet drawn, cinema or clay. Stay on the same Themes connection.
+6. After a successful picker call, end the turn. You may offer more looks or a blend in one line. Never duplicate the picker with a separate question tool or start research while waiting. If the picker fails, retry it alone with {}. On older clients use themes_creative_direction suggest with storyGoal moving-symbol, styleChoice open and previewFormat video, then send artStyleReview.presentation.arguments to themes_present. If widgets are unavailable, link the returned MP4s. Never replace the samples with previous cuts.
+7. Use themes_resolve_thread_request to establish the project thread. Call themes_select_motion_style only after a decision. For a picker reply set basis to chosen and copy the full label verbatim into both style and response. Use id only as filmId in the workflow. For a typed choice use the selected name and exact user phrase. For delegated supply an explicit instruction to choose the style and the chosen name. Keep that threadId for all shots. Never supply your own response.
+8. For saved videos restore the revision or use themes_creative_direction workflow for the chosen filmId. Plan the hook, change and payoff. Report the editor link, saved revision and review status.
 
 ### Example
 
@@ -20,6 +21,32 @@ Use the section that matches the task. Check the connected tool schemas before c
 {
   "tool": "themes_present_motion_styles",
   "arguments": {}
+}
+```
+
+## Route
+
+1. Start from the selected source and revision. Choose a technique per layer. Use themes_list_models for Themes stills, edits or video, never another generator without explicit approval. Use themes_sdk for editable graphics, themes_editor_open for saved cuts. Review alone grants no production authority.
+2. Use an exact task: still, edit-image, animate, video, graphics, interactive, staging, saved-cut, open-film, review or writing. Put the creative change in changed. Needs may include performance, precise-motion for contact, exact-type, live-controls for UI, material or continuity.
+3. Keep changed within 180 characters. Set task and role. A board for appearance is reference, never opening. Prefer footage, a rig or compatible video for natural acting. Keep exact lettering editable. Respect localOnly, noSpend and renderer. Preserve the open-film picker only for an undirected new film.
+4. For revisions pass previous checkpoint, shot and revision. Name the same concern across takes. Only a new user correction gets a distinct correctionId. Supply rejected method and reason. Mark resolved only on verified resolution. Selection user requires an actual choice. Never forward private notes.
+5. Test physical contact in the final crop. Can you follow both edges through the stroke at delivery size? A valid clearance can still look like a slip if a bevel, highlight or shadow hides the contact.
+6. For a still use ai-image-production. Save the receipt with the delivered file. On an edit verify its generationRef and thread against the actual selected image. Never substitute the source generation for a local composite.
+7. Save checkpoint in local project direction or an authorized, revision-checked thread file. Restore per shot. Verify source, selection and current request on resume. Pass review.repeatCount to themes_review_motion. A pilot is evidence for its tested properties only.
+
+### Example
+
+```json
+{
+  "topic": "route",
+  "request": {
+    "task": "animate",
+    "role": "opening",
+    "needs": [
+      "performance",
+      "exact-type"
+    ]
+  }
 }
 ```
 
