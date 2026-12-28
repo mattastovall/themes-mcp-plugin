@@ -68,24 +68,63 @@ canvas {
   pointer-events: auto;
   color: #171717;
   background: white;
-  border: 1px solid #171717;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgb(0 0 0 / 24%);
+  box-shadow: 0 1px 3px rgb(0 0 0 / 24%);
   border-radius: 50%;
   min-width: 22px;
   min-height: 22px;
   padding: 0;
 }
+.outline .icon::before {
+  content: "";
+  position: absolute;
+  inset: -6px;
+}
+@media (pointer: coarse) {
+  .outline .icon::before {
+    inset: 50% auto auto 50%;
+    translate: -50% -50%;
+    width: 44px;
+    height: 44px;
+  }
+}
 .outline .icon:first-child {
   left: 50%;
-  top: -10px;
+  top: -21px;
   translate: -50% -50%;
   cursor: grab;
+}
+.outline .icon:first-child::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  width: 1px;
+  height: 10px;
+  background: var(--color-orange);
+  pointer-events: none;
+}
+.outline .icon svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.25;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.outline .icon:not(:disabled):hover {
+  background: white;
+  border-color: var(--color-orange);
 }
 .outline .icon:last-child {
   right: 0;
   bottom: 0;
   translate: 50% 50%;
-  min-width: 15px;
-  min-height: 15px;
+  min-width: 12px;
+  min-height: 12px;
   border-radius: 3px;
   cursor: nwse-resize;
 }

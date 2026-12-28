@@ -206,11 +206,18 @@ export function mountScene(root, spec, options = {}) {
     "Shift-click to toggle layers. Drag on empty space or hold and drag to select an area.";
   const box = add(frame, "div", null, "outline");
   box.hidden = true;
-  for (const [name, symbol] of [
-    ["Rotate", "↻"],
-    ["Resize", ""],
-  ]) {
-    const handle = icon(box, name, symbol, () => {});
+  for (const name of ["Rotate", "Resize"]) {
+    const handle = icon(box, name, "", () => {});
+    if (name === "Rotate") {
+      const ns = "http://www.w3.org/2000/svg";
+      const arrow = document.createElementNS(ns, "svg");
+      arrow.setAttribute("viewBox", "0 0 24 24");
+      arrow.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(ns, "path");
+      path.setAttribute("d", "M20 10a8 8 0 1 0 0 5M20 4v6h-6");
+      arrow.append(path);
+      handle.append(arrow);
+    }
     handle.dataset.handle = name;
     handle.title = name + " · arrow keys for fine adjustments";
     handle.onkeydown = (e) => {

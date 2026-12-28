@@ -7,7 +7,7 @@ For new custom animation, 3D, interactive graphics, type, sound or browser tools
 
 Name what should catch the eye, the event it must hit and what should continue afterward. Preserve approved frames, style, sound cues and physical constraints. For a shot sequence use [visual pacing](../visual-pacing/SKILL.md) and [cinematic choreography](../cinematic-choreography/SKILL.md). Keep the subject, camera and supporting layers on one frame clock.
 
-For subjective refinements to a saved cut open `themes_ask_motion_editor` first with cutId and target. For local work use `themes_ask_controls` with a replay and relevant parameters. Respect precise one-off instructions and declined controls. Preview before applying. For implementation inspect `themes_animation_discover` for supported movements, units and properties. Examples below are starting points, not tool arguments. A critique alone authorizes no edits or renders.
+Only when each slider updates the actual project preview live, open `themes_ask_motion_editor` first with cutId and target. For local work use `themes_ask_controls` only with the same live feedback. Respect precise one-off instructions and declined controls. Preview before applying. For implementation inspect `themes_animation_discover` for supported movements, units and properties. Examples below are starting points, not tool arguments. A critique alone authorizes no edits or renders.
 
 ## Twelve principles in practice
 

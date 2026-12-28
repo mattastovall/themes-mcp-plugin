@@ -35,7 +35,7 @@ For a host with missing tools or an outdated input schema, follow the [video-rev
 
 ## Show the inspection
 
-For audiovisual questions inspect get_frames and listen to get_audio directly, even if optional charts or Gemini fail. Present the completed evidence once using themes_present_video_review with threadId and videos. Include source, sourceSha256 and the individual reviewRequestId or your direct critique input on each entry. The player opens a side panel with seekable findings, transcript and measurements. See [video-review](../../video-review/SKILL.md) for fallback and privacy rules.
+For audiovisual questions use hosted `get_sync_window` after overview with the same source and digest, outer startMs and endMs (up to 12 seconds), optional markersMs and a nested frames object with startMs, endMs, fps and resolution. Keep the 12-frame range inside the outer interval. Count three evidence pulls. Inspect the returned frames and play the WAV separately. If the client drops a part request only that part. With older servers inspect get_frames and listen to get_audio directly, even if optional charts or Gemini fail. Present the completed evidence once using themes_present_video_review with threadId and videos. Include source, sourceSha256 and the individual reviewRequestId or your direct critique input on each entry. The player opens a side panel with seekable findings, transcript and measurements. See [video-review](../../video-review/SKILL.md) for fallback and privacy rules.
 
 ## Choose the next observation
 

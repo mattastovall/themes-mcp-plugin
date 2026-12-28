@@ -8,11 +8,12 @@ description: Inspect, transcribe, critique or compare videos and rendered edits 
 Review before previews and after revisions. Inspection grants no permission to edit, transfer media or spend. Skip generation and style selection.
 
 1. Keep the exact brief in purpose.brief, including timing and sound ownership by shot. Clarify ambiguous criteria.
-2. Inspect each overview and its actual images. Before paid review, check get_frames at source fps, get_audio and get_timeline around relevant joins. If one fails, try the others. If the host drops audio, disclose it and distinguish Gemini listening from measured attacks.
+2. Inspect overview images. Before paid review check joins via get_sync_window or separate get_frames, get_audio and get_timeline. Report missing sound. Distinguish Gemini listening from measurements.
+
 3. Include detail around each key join in the review request itself. Earlier frame pulls do not transfer. Reject criteria or repairs that add requirements. For ambiguous intent, report the alternatives conditionally.
 4. Show owned results once with `themes_present_video_review`, even without paid analysis. Report limitations and actual charges.
 
-In Codex functions.exec use a separate audio call. With get_audio result r, run `for (const block of r.content) if (block.type==="audio") audio(block)`. Text output alone cannot convey sound. If a helper model omits audio, try the main session directly. Count only new charges.
+In Codex functions.exec play the WAV separately via `for (const block of r.content) if (block.type==="audio") audio(block)`. If omitted try get_audio directly. Count only new charges.
 
 ## Find the tools
 
@@ -36,15 +37,17 @@ Use the owning thread and one source per movie. A source can be a saved Generati
 {"action":"overview","threadId":"example","source":{"referenceId":1}}
 ```
 
-When audio transfer and billing are authorized, include `"speech":{"maxChargeUsd":0.01}` on the first overview for a short video. Omit it for cache and subtitle reads. Save sourceSha256, durationMs, frameTimesMs and receipts. Inspect returned images in order. Follow nextPage with page for longer maps. Check duration, dimensions, format, frame rate, cuts, black intervals, peak, loudness, silence, stream offsets and required text first. Verify OCR on the actual frames. Identify missing checks. Stream alignment alone cannot establish perceptual sync.
+With authorization for audio transfer and billing, add `"speech":{"maxChargeUsd":0.01}` to a short video's first overview. Omit for cache or subtitles. Save sourceSha256, durationMs, frameTimesMs and receipts. Read images in order. Pass nextPage as page. Check format, dimensions, duration, fps, cuts, black, peak, loudness, silence, offsets and missing evidence. Verify OCR visually. Stream alignment cannot prove sync.
 
-Choose each window to resolve a specific uncertainty. Use source milliseconds, inclusive startMs and exclusive endMs within durationMs. Carry the same threadId, source and sourceSha256 on each pull. Discard evidence from a changed render. For example, inspect a cue at 1.8 seconds with handles.
+Keep threadId, source and sourceSha256. Use [startMs,endMs) within durationMs. For sync nest frames within ≤12s and count three pulls. Image indices start at zero. Listen separately. Retry only missing parts. Restart at overview for changed bytes. Stop on denied access.
 
 ```json
-{"action":"get_timeline","threadId":"example","source":{"referenceId":1},"sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","startMs":1250,"endMs":2450,"markersMs":[1800]}
+{"action":"get_sync_window","threadId":"example","source":{"referenceId":1},"sourceSha256":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","startMs":1250,"endMs":2450,"markersMs":[1800],"frames":{"startMs":1550,"endMs":2050,"fps":24,"resolution":640}}
 ```
 
-- Read the timeline board and structured analysis together. Match the motion trace, candidate cuts, waveform attacks, beat estimates, transcript and adjacent pictures. A negative deltaMs means the attack leads. Use get_waveform for a simpler view. Listen with get_audio in the same interval and play the join at 1×. A beat or peak alone cannot identify a word, impact or emotion. Keep these pulls within 12 seconds.
+Use get_timeline alone for a board with the same outer bounds and markersMs.
+
+- Read the timeline board and structured analysis together. Match the motion trace, candidate cuts, waveform attacks, beat estimates, transcript and adjacent pictures. A negative deltaMs means the attack leads. Use get_waveform for a simpler view. Listen to the returned WAV or use get_audio for a missing interval and play the join at 1×. A beat or peak alone cannot identify a word, impact or emotion. Keep these pulls within 12 seconds.
 - For a suspect transition use get_frames with fps and resolution. Start sparse, then inspect consecutive source frames around the join. Up to 12 images per pull at 320, 640 or 1280 pixels. Compare direction and instantaneous speed on both sides of a carried move. Check apparent scale change for pullbacks. Request dense coverage only for a specific reason.
 - For two aligned renders use compare with the candidate window, fps and reference containing source, sourceSha256 and startMs. Inspect actual skew and both pictures. For deeper measurements inspect capabilities, submit supported operations or a reusable bundle, then poll status and retrieve result and artifact. Keep successful children and identify gaps. Match analysisJobId to that exact source before attaching a bundle to a review.
 

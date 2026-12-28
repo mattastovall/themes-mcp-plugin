@@ -109,12 +109,55 @@ declare namespace ThemesFilm {
   function curve<T extends number | number[]>(keys:[number,T,T?][]):(seconds:number)=>T
   function drop(seconds:number,height:number,gravity?:number,restitution?:number):number
   function settle(seconds:number,hz?:number,decay?:number):number
-  function lens(camera:any,options:{eye:Path3|number[],aim:Path3|number[],roll?:Sample|number,fov?:Sample|number}):(seconds:number)=>void
+  function impact(options:{frame:number,fps:number,speed:number,mass:number,load:number,hz:number,decay:number,restitution?:number}):(t:number)=>{offset:number,velocity:number}
+  type DollyKey = [seconds:number,width:number,azimuth:number,elevation:number,x:number,y:number]
+  function dolly(camera:any,options:{aim:Path3|Point|Anchor,keys:DollyKey[],fov?:number}):(t:number)=>void
+  function lens(camera:any,options:{eye:Path3|number[],aim:Path3|number[]|Anchor,roll?:Sample|number,fov?:Sample|number}):(seconds:number)=>void
   function project(camera:any,part:any,from:number[],to:number[]):number[]
+  type Edge = [any,Point,Point]
+  type Anchor = [any,Point]
+  type Shot = {start:number,name?:string,world?:any,shoot:(t:number)=>void,match?:{from:Edge|Contour,to:Edge|Contour,blend?:number,repair?:boolean,crossCheck?:{from:Edge,to:Edge}}}
+  type LetterStyle = {family?:string,weight?:number,align?:'left'|'center'|'right',gap?:number}
+  type TextBounds = {x:number,y:number,width:number,height:number}
+  function fitText(g:CanvasRenderingContext2D,text:string,options:LetterStyle & {x?:number,y?:number,width:number,height:number}):{size:number,bounds:TextBounds[]}
+  function lettering(parent:any,options:LetterStyle & {text:string,face?:"front"|"top",at?:[number,number],readAt?:number[],width:number,height:number,inset?:number,color?:number|string,radius?:number,resolution?:number}):any
+  function print(parent:any,options:{width:number,height:number,radius?:number,resolution?:number,paint:(g:CanvasRenderingContext2D,w:number,h:number)=>void}):any
+  function flight(options:{from:Point,to:Point,at:number,duration:number,gravity?:number,bounce?:number}):(t:number)=>Point
+  function feed(parent:any,options:{width:number,length:number,material:any,segments?:number}):((exposed:number,angle?:(distance:number)=>number)=>void)&{mesh:any,feature:Contour}
+  type Contour = {edge:Edge,cross:Edge}
+  type FaceShot = {start:number,world:any,feature:Contour,shoot?:(t:number)=>void,handle?:number}
+  function matchShots(camera:any,options:{from:FaceShot,to:FaceShot,path:(t:number)=>number[],blend?:number,fps?:number}):[Shot,Shot]
+  function grit<T>(material:T,options?:{strength?:number,repeat?:[number,number],brush?:number,seed?:number}):T
+  function imprint(parent:any,options:{width:number,height:number,paint:(g:CanvasRenderingContext2D,w:number,h:number)=>void,from:Point,at:number,duration:number,count?:number,color?:number|string,spread?:number,seed?:number}):((t:number)=>void)&{mesh:any}
+  function fitShot(camera:any,subject:any,options?:{eye?:Point|Path3,fill?:number|Sample,fov?:number|Sample}):(t:number)=>void
+  function cap(mesh:any,side?:"top"|"bottom"):Contour
+  function contour(mesh:any,width:number,height:number,z?:number):Contour
+  function handoff(from:Contour,to:Contour,blend?:number):NonNullable<Shot['match']>
+  type Contact = {name:string,frame:number,a:Anchor,b:Anchor,tolerance:number}
+  type ContactReport = {name:string,frame:number,gap:number,offsetWorld?:[number,number,number],tolerance:number,onScreen:boolean,center:[number,number]|null,connected:boolean,before:number,after:number,response:{frame:number,gap:number,travel:number,shift:number|null}[],warnings:string[]}
+  type InteractionProof = {event:ContactReport,context:number[],action?:Sheet,samples:{frame:number,change:number|null}[],image:string}
+  function interactionProofs(player:any,settings:Timing,reports:MotionReport[]):InteractionProof[]
+  function contactStudies(player:any,settings:Timing):{name:string,frame:number,frames:number[],environment:boolean,image:string}[]
+  type MotionReport = {
+    starts?:number[]
+    emptyWorlds?:number[]
+    cuts:{start:number,before:ReturnType<typeof join>,after:ReturnType<typeof join>,warnings:string[],slopes:number[][],crossCheck?:ReturnType<typeof join>}[]
+    contacts:ContactReport[]
+  }
+  function rushes(player:any,settings:Timing & {shots?:{start:number}[]}):{image:string,samples:{frame:number,lowContrast:boolean,seekChange?:number}[]}[]
+  function motionAudit(take:Pick<Take,'changes'|'fps'|'shots'|'sequences'>):{untracked:number[],quiet:{start:number,end:number}[]}
+  function sequence(camera:any,options:Timing & {pose?:(t:number)=>void,shots:Shot[],contacts?:Contact[]}):((t:number)=>void) & {inspect():MotionReport}
+  function anchor(mesh:any,face:'top'|'bottom'|'front'|'back'|'left'|'right',u?:number,v?:number):Anchor
+  function plunger(root:any,options:{tip:any,receiver:any,name:string,frame:number,fps:number,tolerance:number,axis?:Point,approach:number,dwell:number,release:number,lift:number}):{hit:Contact,stroke:ReturnType<typeof press>}
+  function press(root:any,options:{a:Anchor,b:Anchor,axis?:Point,approach:number,dwell:number,release:number,lift:number}&({at:number}|{frame:number,fps:number})):(seconds:number)=>{gap:number,contact:boolean,applied:boolean}
+  function seat(root:any,a:Anchor,b:Anchor):Point
+  function follow(camera:any,shoot:(t:number)=>void,feature:Edge|Contour,path:(t:number)=>number[]):(t:number)=>void
   function carry(camera:any,shoot:(seconds:number)=>void,readEdge:(seconds:number)=>number[],options:{at:number;fps:number;pose:number[];velocity:number[];blend?:number}):(seconds:number)=>void
   function join(samples:number[][],fps:number):{before:number[],after:number[],velocityJump:number[],gap:number[],directionCos:number|null}
   function turned(profile:number[][],material:any,bevel?:number,segments?:number):any
-  function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number,fill?:number,sweep?:boolean}):{sun:any,rim:any,ground:any}
+  function shell(parent:any,options:{size:Point,material:any,face?:'front'|'top',radius?:number,bevel?:number,slots?:{x?:number,y?:number,width:number,height:number,radius?:number}[]}):any
+  function finish(kind:'brushed'|'anodized'|'enamel'|'paper'|'textile',color:number|string,options?:{repeat?:[number,number],relief?:number,seed?:number}):any
+  function light(ctx:ThemesContext,options?:{floor?:number,color?:string|number,span?:number,key?:number[],exposure?:number,fill?:number,sweep?:boolean,cards?:{warm?:number|string,cool?:number|string,angle?:number}}):{sun:any,rim:any,ground:any,environment?:any}
   function mark(parent:any,embeddedUrl:string,width:number,height:number,geometry?:any):Promise<any>
   function clearance(camera:any,product:any,margin?:number):number
   function cyclorama(span:number):any
@@ -137,21 +180,26 @@ declare namespace ThemesFilm {
   type FilmPlayer = ThemesPlayer|ThemesCanvasPlayer
   type FilmSettings = Timing & Pick<StageSettings,'shots'>
   type LiveFrame = {frame:number;seconds:number;picture:ImageData}
-  type ScreenOptions = {signal?:AbortSignal;muted?:boolean;video?:HTMLVideoElement;onFrame?:(frame:LiveFrame)=>void}
+  type ScreenOptions = {contacts?:ContactReport[];signal?:AbortSignal;muted?:boolean;video?:HTMLVideoElement;onFrame?:(frame:LiveFrame)=>void}
   type Sheet = {start:number;end:number;image:string}
-  type Screening = {movieDigest:string;detail:string;playback:Playback;recovered:number[]}
-  type Take = FilmSettings & Screening & FloorReport & {images:Sheet[];movie:Blob;changes:(number|null)[]}
+  type Screening = {interactions?:InteractionProof[];movieDigest:string;detail:string;playback:Playback;recovered:number[]}
+  type SpatialRule = {name:string;kind:'grounded'|'contact'|'clear';a:any;b?:any;frames:number[];minimum?:number;floor?:number;tolerance?:number}
+  type SpatialCheck = {name:string;kind:SpatialRule['kind'];status:'outside'|'within'|'unverified';worstFrame?:number;scope:string;samples:{frame:number;state:string;gap?:number;points?:Point[];visibility?:"unverified";projection?:number[]|null;blocker?:string|null;boxSeparation?:number}[]}
+  function spatialReview(player:FilmPlayer,settings:FilmSettings,rules:SpatialRule[]):SpatialCheck[]
+  function contactAudit(player:FilmPlayer,settings:FilmSettings):SpatialCheck[]
+  type Take = FilmSettings & Screening & FloorReport & {spatial?:SpatialCheck[];sequences?:MotionReport[];images:Sheet[];movie:Blob;changes:(number|null)[]}
   type Note = {frame:number;evidence:string}
-  type Finding = {id:string;frame:number;problem:string;repair:string;retest:string}
+  type Finding = {event?:string;owner?:string;id:string;frame:number;problem:string;repair:string;retest:string}
   type Critique = {
     movieDigest:string;concept:string;motion:string;staging:string;materials:string;brand:string;pacing:string
-    observations:Note[]; joins:(Note & {feature:string})[]; findings:Finding[]; rechecks:(Note & {id:string;fixed:boolean})[]
+    observations:Note[]; joins:(Note & {feature:string})[]; findings:Finding[]; rechecks:(Note & {id:string;fixed:boolean;timelineEvidence?:string})[]
   }
   type Receipt = {mode:'images';movieDigest:string;pages:number} |
     {mode:'movie';movieDigest:string;reviewer:string;start:number;end:number;rate:number;audio:boolean;interrupted:boolean}
   type Coverage = 'frames-only'|'timed-receipt'|'unverified'
   type Status = 'needs-revision'|'revise'|'provisional'|'ready-for-signoff'
-  type ReviewRecord = Timing & {index:number;movieDigest:string;priorDigest:string|null;report:Critique;receipt:Receipt;coverage:Coverage;status:Status;playbackComplete:boolean}
+  type Issue = Finding & {movieDigest:string;state:'open'|'verified'|'regressed';attempts:(Critique['rechecks'][number] & {movieDigest:string})[]}
+  type ReviewRecord = Timing & {events?:{name:string;frame:number}[];issues?:Issue[];index:number;movieDigest:string;priorDigest:string|null;report:Critique;receipt:Receipt;coverage:Coverage;status:Status;playbackComplete:boolean}
   type ReviewResult = {history:ReviewRecord[];status:Status}
   type Scene = {player:FilmPlayer;settings:FilmSettings}
   type Request = {index:number;take:Take;previous?:ReviewRecord;prompt:string;signal?:AbortSignal}

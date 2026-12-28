@@ -1,4 +1,5 @@
 // Shared by the installed plugin and the MCP host. Only decode local files.
+import { AsyncLocalStorage } from "node:async_hooks";
 import { execFile } from "node:child_process";
 import { promisify } from "node:util";
 import { readFile, mkdtemp, rm } from "node:fs/promises";
@@ -6,7 +7,14 @@ import { join } from "node:path";
 import { tmpdir } from "node:os";
 
 const run = promisify(execFile);
-const limits = { timeout: 60000, maxBuffer: 4 * 1024 * 1024 };
+// Bind every nested probe and decode to one request deadline, including chart helpers.
+/** @type {AsyncLocalStorage<AbortSignal>} */
+export const mediaDeadline = new AsyncLocalStorage();
+const limits = {
+  timeout: 60000,
+  maxBuffer: 4 * 1024 * 1024,
+  get signal() { return mediaDeadline.getStore(); },
+};
 const input = [
   "-protocol_whitelist",
   "file",

@@ -7,6 +7,17 @@ description: Edit existing footage in Themes. Select takes, tighten dialogue, pl
 
 Identify the emotional turn and the new information. Try a clean cut. Protect story and emotion first, then rhythm, eye trace, composition and physical continuity. Change one boundary at a time.
 
+## Work with an editable .themes shot
+
+Check `themes_get_story_cut.projectCapabilities` and discover each tool and its exact actions. If any required action is unavailable, preserve the head and explain which capability is missing. Use the returned editor path for hands-on comparison.
+
+1. Call `themes_project_revision` with `action: "summary"`, the cut ID and the current revision. Read the active choice and use `shot` for its placement, bindings and shared uses.
+2. Ask `themes_find_footage` for a named choice, query and duration in ticks. Check unindexed coverage. Inspect the source video at both bounds and at the claimed action. Confirm credit and usage. Preview and commit a verified `footage` change, then preview `select` separately. Keep the existing approved mix available.
+3. For a marked request, inspect the original and claim the note. For Signal call `themes_render_shot` with `plan` and explicit controls. Confirm scope before `start`. Poll `status` by job ID and inspect the result. Render completion leaves the timeline untouched.
+4. Preview `reviseShot` with the same placement, binding digest, controls, plan digest, job ID and scope. Include the current review claim when applicable. Check cue ticks and approval impact. Commit the exact proposal once using the preview digest and a fresh request ID. On timeout replay that ID with identical fields. On stale revision re-read and re-preview. Submit verification and leave resolution to the reviewer. Never use the legacy save path on tracked cuts.
+
+For a script, check `summary.shotAccess` and send `themes_find_footage` with `action: "script"` and up to 40 beats. Each beat has a target, query and durationTicks. Pass rejected candidate IDs and reasons when refining a search. Page by nextCursor. Only use libraryThreadId on explicit request and keep that scope for preview. Never substitute a generated clip for a missing documentary event. Use `footageBatch` for up to eight separately auditioned additions. Ask the owner to confirm output and redistribution rights per binding before recording a `usage` decision. Recheck the selected credits for each delivery. Check `themes_render_shot` capabilities first. Unsupported effects stay unavailable.
+
 ## Build a dialogue cut from takes
 
 For a scripted edit, line up candidate readings by thought. Keep a compact edit list with beat ID, source ID, source in/out, timeline in/out, take choice and spare material on both sides. Mark ranges start-inclusive and end-exclusive. Keep source time separate from timeline time. After a ripple, rebuild downstream cue positions from the selected ranges.
