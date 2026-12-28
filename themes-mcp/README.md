@@ -65,6 +65,7 @@ Schema 1.83.0 exposes `themes-skills`, `extract-skill` and `themes-use-<name>` t
 | [story-production](skills/story-production/SKILL.md) | Plan and resume a character-driven production. |
 | [shorts-studio](skills/shorts-studio/SKILL.md) | Direct and assemble animated vertical shorts. |
 | [compelling-scripts](skills/compelling-scripts/SKILL.md) | Develop hooks, dialogue and story structure. |
+| [drama-ads](skills/drama-ads/SKILL.md) | Write and revise character-driven ads across four formats. Get a timed plan with `themes_production_guide` using `{"topic":"drama_ads","durationSeconds":120}`. |
 | [visual-pacing](skills/visual-pacing/SKILL.md) | Plan shot lists, storyboards and visual rhythm. |
 | [animation-principles](skills/animation-principles/SKILL.md) | Choose curves, spacing and weight for type, characters and 3D shots. Diagnose motion frame by frame. |
 | [interaction-motion](skills/interaction-motion/SKILL.md) | Build or audit responsive UI transitions, interruption, focus and reduced motion. |

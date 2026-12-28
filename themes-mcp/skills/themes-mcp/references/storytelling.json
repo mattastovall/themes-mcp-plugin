@@ -1,5 +1,9 @@
 {
   "default": "For scripts, stories and sequences, decide what the audience expects, what changes and what lands. For films, interleave compelling-scripts, visual-pacing, pacing-and-rhythm and audiovisual-emotion on the same beats. Work back from the payoff. For each turn connect the choice, visible consequence, motivated camera move and change in sound. Cut anything whose absence leaves the story and feeling intact. Preserve approved choices and narrow edits. Return only the requested form. Writing or planning alone authorizes no generation.",
+  "drama-ads": {
+    "write": "For character-driven commercials read the bundled drama-ads skill. Try domestic realism, soap opera, quiet confession, dry comedy or private chat. Write the payoff first. Show a personal cost, let someone introduce the product and demonstrate a supported mechanism. Stay in character through the offer.",
+    "plan": "Call themes_production_guide topic drama_ads with durationSeconds for a timed microdrama or nine-beat film. Adapt to cartoon or text message drama. Test angle, opening, cast and format separately."
+  },
   "compelling-scripts": {
     "write": "Work backward from the final image or answer. Open on a concrete want, risk or contradiction a stranger can grasp. Plant a clue, invite a prediction and let a choice or evidence overturn it. Make each consequence drive the next beat. Close the main question. Give dialogue subtext, cut filler and time spoken lines for breath. Never invent proof.",
     "shorts": "Combine action, concise optional text and speech that add different information. Try up to seven spoken words for familiar hooks and more context for unfamiliar mechanisms. Let each partial payoff raise a harder question. Deliver the value before one relevant CTA if requested."

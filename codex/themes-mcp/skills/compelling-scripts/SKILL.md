@@ -13,6 +13,10 @@ Use the brief, source material and approved lines first. For writing alone, deli
 4. **Draft for the ear.** Enter on action. Cut greetings, explanations of visible business, repeated setup and wrap-up chatter. Give each line an intention. Read for breath, contractions, pauses and room to absorb the reveal. Fit the actual delivery when available. Label estimated timings. For timed work, keep stable beat IDs and pass the change, proof image and landing word into the board.
 5. **Check the promise.** Can a stranger state the stakes and question after the opening? Can a middle beat disappear without changing the outcome? Remove or rewrite it. Pay off the promise before any requested call to action. Let the next step use what the viewer just learned. Keep one action and only offer an asset that exists.
 
+## Drama ads
+
+For a character-driven commercial, use [drama ads](../drama-ads/SKILL.md) and `themes_production_guide` topic `drama_ads`. Write a question into the first line. Show what the problem costs, have a person bring in the product and let an objection earn a plain explanation. Pay off the opening image before the offer. Match the speaker's register through the last line.
+
 ## Short-form choices
 
 For a familiar crowded topic, try seven spoken words or fewer. For a specialist audience try 8–14. Allow 15–22 when an unfamiliar mechanism needs context. Time the line against delivery. Where the format allows, combine a first-frame contradiction, up to seven words of readable text and a spoken stake. Give each channel different information. Keep caption and overlay restrictions intact.

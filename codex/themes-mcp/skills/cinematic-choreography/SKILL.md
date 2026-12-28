@@ -17,7 +17,7 @@ For new custom animation, 3D, interactive graphics, type, sound or browser tools
 
 ## Before writing or planning a story
 Read the applicable SKILL.md files below **before drafting**, even for text-only work. Open them together when possible. A script with a shot list and sound direction requires all three. If the files are unavailable, read `themes_creative_direction` with `action: "catalog"` and use `storytelling`. Keep the existing style picker first when required.
-- Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof.
+- Scripts, hooks, dialogue or story ideas → [compelling scripts](../compelling-scripts/SKILL.md). Plant a clue, earn the reversal and pay it off through a choice or concrete proof. For drama ads and microdramas, also read [drama ads](../drama-ads/SKILL.md) for writing styles and timed scenes.
 - Boards, shots, animation or cuts → [visual pacing](../visual-pacing/SKILL.md). Give each shot one discovery and carry the viewer's eye and motion across the cut. For timing, weight, type or curves read [animation principles](../animation-principles/SKILL.md). Check measurable subject and camera motion with `themes_validate_motion` and recheck any repairs. See the film disciplines below.
 - Emotional arcs, music or sound → [audiovisual emotion](../audiovisual-emotion/SKILL.md). Shape pressure and relief, name the sound cue against the visible event and leave time for reaction.
 

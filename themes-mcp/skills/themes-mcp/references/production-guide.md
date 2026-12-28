@@ -6,7 +6,7 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Start
 
-1. For source artwork, acting or mixed shots use themes_production_guide topic route. For Themes images and video use themes_list_models. For static ads use themes_production_guide topic static_ads and skip motion selection. Only for a high-level brief without enough visual direction (e.g. “make a video ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Start custom animation and interactive visuals with themes_sdk. Keep saved video cuts in themes_editor_open. Run themes_review_motion by default before film previews and after edits. For flybys and transformations see topic review. Use premium-product-mograph for dynamic product films. For original 3D commercials open themes_sdk example product-film and follow productDirection in the creative direction catalog. See themes_production_guide.
+1. For source artwork, acting or mixed shots use themes_production_guide topic route. For Themes images and video use themes_list_models. For static ads use themes_production_guide topic static_ads and skip motion selection. Only for a high-level brief without enough visual direction (e.g. “make a video ad”), call themes_present_motion_styles with {} on its own before making assets. The inline films are the question. End the turn immediately and wait. No separate question form or further tools. For specific shots, source-driven videos, edits or well-directed ads, proceed without a theme or picker. For drama ad writing and cuts use themes_production_guide topic drama_ads. Honor approved looks and explicit delegation. Record an actual picker decision through themes_select_motion_style on the thread. Start custom animation and interactive visuals with themes_sdk. Keep saved video cuts in themes_editor_open. Run themes_review_motion by default before film previews and after edits. For flybys and transformations see topic review. Use premium-product-mograph for dynamic product films. For original 3D commercials open themes_sdk example product-film and follow productDirection in the creative direction catalog. See themes_production_guide.
 2. Route each shot. Restore art and correction counts. Switch generators only with approval.
 3. Derive reusable look, camera, timing and gesture rules from the brief or reference. Save approved styles privately with themes_style_save when requested. Style design alone never starts production. When animating held poses with moving parts, try the Themes editor first. Call themes_animation_discover with category "preset" and name "scrapbook" for cutout tracks. Preview one gesture. Honor model choices and spending limits.
 4. Use themes_creative_direction catalog → storytelling. Align writing, staging and sound. For writing alone return text.
@@ -101,6 +101,47 @@ Use the section that matches the task. Check the connected tool schemas before c
         }
       }
     ]
+  }
+}
+```
+
+## Drama_ads
+
+1. Use the bundled drama-ads skill for writing styles, complete scenes, hooks and testing. For script requests return copy only. Keep approved lines, claims, offer and runtime. Mark missing proof.
+2. Set durationSeconds for an estimated beat sheet. Use one scene and one twist for a 20–60s microdrama. Use the full arc for a movie ad (2–10 min). Cartoon drama stages the same choices visually. Text message drama uses two distinct voices, readable bubbles and pauses.
+3. Work back from a closing image that answers the first line. Give each speaker a private want and a distinct rhythm. Show the cost in behavior. Let someone close to the lead introduce the product. Keep the offer in the same voice.
+4. Map each line to an action or reaction. Keep breaths and room sound. Check identity, natural acting, captions and reaction timing. Review the turn muted on a phone and replay with sound. Revise one issue per timestamp.
+5. Test the angle, then the opening, cast and format separately. Preserve the chosen body across opening tests. Treat reference longevity and variants as research leads only.
+
+### Writing styles
+
+- **Domestic realism** — Hide the hurt in logistics. “Could you stop buying tickets, Mum?”
+- **Soap opera** — Overhear a secret before the explanation. “Take her name off that seat. Now.”
+- **Quiet confession** — Admit one private habit. “I used to put my coat on her chair.”
+- **Dry comedy** — Deflect the question. “Your mum's a regular.” “That's her handbag.”
+- **Private chat** — Pause before the honest reply. “sold out?” / “no” / “i keep looking at your seat”
+
+### Example timing
+
+- 0–3s · cold open — Enter mid-conflict. What question does the first line leave open?
+- 3–15s · setup — Establish who and where through a familiar routine. Skip backstory.
+- 15–30s · wound — Show the private inconvenience the audience recognizes.
+- 30–50s · escalation — Let it cost the lead a small, believable part of a relationship or routine.
+- 50–65s · discovery — Let a trusted person notice the problem and share a specific experience.
+- 65–90s · mechanism — Show how it works. Tie two or three supported details to this problem in plain words.
+- 90–105s · turn — Show a change that reads on a phone with sound off.
+- 105–120s · payoff — Answer the opening question through a changed action before the offer.
+- 120–130s · close — Show the product and approved offer. Give one next step in the story’s voice.
+
+### Example
+
+```json
+{
+  "tool": "themes_skills",
+  "arguments": {
+    "action": "read",
+    "source": "bundled",
+    "name": "drama-ads"
   }
 }
 ```
@@ -396,7 +437,7 @@ Use the section that matches the task. Check the connected tool schemas before c
 
 ## Review
 
-1. Use themes_production_guide topic observation for every video review, including rechecks.
+1. For every video review and recheck use themes_production_guide topic observation.
 2. Before the first moving preview and after revisions run themes_review_motion. For dynamic product work choose premium-product-mograph. Check evaluated poses, projected features, joins, physical contact, visual discovery and decoded playback. Preserve approvals. If the same concern returns, reblock action and framing, then study references and compare a different take. Read motion-review via themes_skills for sampling and range comparison.
 3. For a transformation, wingbeat or flyby, read motion-graphics-direction. Track one source feature in the composite. With a matching isolated matte, use check-silhouette.mjs with transformEnd, wingbeats and timing as applicable. Pick the musical cue and clearance deadline before judging. Pass its input as current.silhouettes to themes_review_motion or directly to themes_validate_motion. Without a matte report the measurement gap. Inspect flags frame by frame and replay at 1× with sound.
 4. For blind comparisons lock the brief, criteria and decision rule first. Hide author, version and measurements, vary viewing order and record independent rankings before revealing identities. Report the overall result, strongest moments, disagreements and playback coverage separately from technical flags. Check disputed frames against the export.
