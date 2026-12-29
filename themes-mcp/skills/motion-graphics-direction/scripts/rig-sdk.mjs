@@ -1,0 +1,973 @@
+// Matching a reference? Read ../references/rig-review.md first.
+// Use ./rig-review.mjs for readRig, saveRig and synchronized native render
+// comparisons. Inspect frames.jpg, correct visible errors and render again.
+// Keep edits live. Track the driver, then compute followers with Fields.
+// Use readRig before trying to parse the project file or using a legacy CLI.
+// Dependency-free authoring. Only JSON Fields definitions travel with the cut.
+const scalar = (value) => ({ value, keys: [] });
+const clear = [0, 0, 0, 0];
+const white = [1, 1, 1, 1];
+function check(ok, message) {
+  if (!ok) throw new Error(message);
+}
+const valid = (id) =>
+  typeof id === "string" &&
+  /^[A-Za-z0-9][A-Za-z0-9_.:-]{0,139}$/.test(id) &&
+  !["constructor", "prototype"].includes(id);
+
+function keyedScalar(id, value, min, max, keys, duration) {
+  const channel = scalar(value);
+  let last = -1;
+  for (const [fraction, v] of keys) {
+    const time = Math.round(fraction * duration);
+    check(
+      Number.isFinite(fraction) &&
+        fraction >= 0 &&
+        fraction <= 1 &&
+        time > last &&
+        Number.isFinite(v) &&
+        v >= min &&
+        v <= max,
+      "Invalid key for " + id,
+    );
+    channel.keys.push({ time, value: v, interpolation: "linear" });
+    last = time;
+  }
+  return channel;
+}
+
+// Return a native patch so a later edit preserves the bindings, other keys
+// and all graph nodes, including artwork that may have changed since creation.
+export function keyRig(doc, rigId, tracks) {
+  const compositionId = doc.rootCompositionId;
+  const spec = Object.values(doc.compositions[compositionId].layers).find(
+    (l) => l.rig?.id === rigId,
+  )?.rig?.spec;
+  check(
+    spec?.kind === "saved-construction",
+    "Missing saved control panel " + rigId,
+  );
+  const controls = doc.visualPrograms[spec.definition.programId].controls;
+  const edits = Object.entries(tracks).map(([controlId, keys]) => {
+    const c = controls.find((c) => c.id === controlId);
+    check(
+      c?.type === "scalar" && Object.hasOwn(spec.inputs, controlId),
+      "Missing scalar " + controlId,
+    );
+    check(
+      Array.isArray(keys) && keys.length,
+      "Supply at least one key for " + controlId,
+    );
+    const channel = keyedScalar(
+      controlId,
+      keys[0][1],
+      c.min,
+      c.max,
+      keys,
+      spec.range.end - spec.range.start,
+    );
+    return { type: "setSavedConstructionInput", controlId, channel };
+  });
+  check(edits.length, "Choose at least one control");
+  return {
+    operations: [
+      {
+        type: "rigCommand",
+        action: "patch",
+        request: { compositionId, rigId, edits },
+      },
+    ],
+  };
+}
+
+export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
+  const compositionId = doc.rootCompositionId,
+    comp = doc.compositions[compositionId];
+  const { width, height, fps } = comp,
+    programId = id + "-fields",
+    layerId = id + "-ink";
+  check(name.trim() && name.length <= 80, "Use a rig name of 1–80 characters");
+  check(
+    !doc.visualPrograms?.[id + "-controls"] &&
+      !Object.values(comp.layers).some((l) => l.rig?.id === id) &&
+      valid(id) &&
+      !comp.layers[layerId] &&
+      !doc.visualPrograms?.[programId] &&
+      !comp.layers[id + "-owner"],
+    "Choose an unused rig id",
+  );
+  const tick = (frame) =>
+    Math.round((frame * doc.ticksPerSecond * fps.denominator) / fps.numerator);
+  const start = tick(startFrame),
+    end = endFrame === undefined ? comp.duration : tick(endFrame),
+    duration = end - start;
+  check(
+    start >= 0 && duration > 0 && end <= comp.duration,
+    "Invalid frame range",
+  );
+  const nodes = [],
+    controls = [],
+    channels = {},
+    refs = new WeakMap(),
+    diameters = new WeakMap(),
+    plainPaths = new Map();
+  function link(ref, kind) {
+    const entry = refs.get(ref);
+    check(
+      entry && (!kind || kind === entry.kind),
+      "Expected " + (kind ?? "node") + " from this rig",
+    );
+    return entry.id;
+  }
+  // A reference becomes a graph edge. All other data stays literal.
+  function node(kind, op, options = {}) {
+    const id = "n" + nodes.length,
+      inputs = {},
+      sockets = {},
+      params = {};
+    for (const [key, v] of Object.entries(options)) {
+      if (v === undefined) continue;
+      if (v instanceof Port) {
+        inputs[key] = link(v);
+        const { socket } = refs.get(v);
+        if (socket) sockets[key] = socket;
+      } else params[key] = structuredClone(v);
+    }
+    const result =
+      kind === "curve"
+        ? new Curve()
+        : kind === "instances"
+          ? new Items()
+          : new Port();
+    refs.set(result, { id, kind });
+    const entry = { id, op, params, inputs };
+    if (Object.keys(sockets).length) entry.inputSockets = sockets;
+    nodes.push(entry);
+    return result;
+  }
+  // Absolute frame samples for an existing, flat circle. Keep its top-left
+  // transform and both diameters synchronized as a tracked center changes.
+  function circleTrack(id, poses) {
+    const source = comp.layers[id];
+    check(
+      source?.content.kind === "shape" &&
+        source.content.shape === "ellipse" &&
+        !source.parentId &&
+        !source.pivot &&
+        !source.spatial?.enabled &&
+        !source.skew &&
+        ["scaleX", "scaleY"].every(
+          (k) =>
+            source.transform[k].value === 1 && !source.transform[k].keys.length,
+        ),
+      "Track a flat, unparented ellipse with default scale and pivot",
+    );
+    check(
+      Array.isArray(poses) && poses.length,
+      "Provide [frame, centerX, centerY, diameter] samples",
+    );
+    const layer = structuredClone(source);
+    let last = -1;
+    const values = poses.map(([frame, x, y, d]) => {
+      const time = tick(frame) - layer.start + (layer.animationOffset ?? 0);
+      check(
+        Number.isSafeInteger(frame) &&
+          frame >= 0 &&
+          tick(frame) >= layer.start &&
+          tick(frame) < layer.start + layer.duration &&
+          time > last &&
+          [x, y, d].every(Number.isFinite) &&
+          d > 0,
+        "Use increasing frames on the layer and a positive diameter",
+      );
+      last = time;
+      return { time, x: x - d / 2, y: y - d / 2, width: d, height: d };
+    });
+    for (const key of ["x", "y", "width", "height"]) {
+      const channel = scalar(values[0][key]);
+      if (values.some((v) => v[key] !== channel.value)) {
+        channel.keys = values
+          .filter(
+            (v, i) =>
+              v[key] !== values[i - 1]?.[key] ||
+              v[key] !== values[i + 1]?.[key],
+          )
+          .map((v) => ({
+            time: v.time,
+            value: v[key],
+            interpolation: "linear",
+          }));
+      }
+      layer.transform[key] = channel;
+    }
+    return layer;
+  }
+  function bounds(layerId) {
+    check(comp.layers[layerId], "Missing layer");
+    const id = link(node("vec2", "layerBounds", { layerId }));
+    const output = {};
+    for (const socket of ["x", "y", "width", "height"]) {
+      const port = new Port();
+      refs.set(port, { id, kind: "scalar", socket });
+      output[socket] = port;
+    }
+    return output;
+  }
+  function number(id, value, min, max, keys = [], label = id) {
+    check(
+      valid(id) &&
+        !Object.hasOwn(channels, id) &&
+        [value, min, max].every(Number.isFinite) &&
+        min < max &&
+        value >= min &&
+        value <= max,
+      "Bad control " + id,
+    );
+    const channel = keyedScalar(id, value, min, max, keys, duration);
+    controls.push({ id, label, type: "scalar", default: value, min, max });
+    channels[id] = channel;
+    return node("scalar", "control", { controlId: id });
+  }
+  function scalarName(value, min, max, method = "curl") {
+    if (value instanceof Port) {
+      const id = link(value, "scalar");
+      const key = nodes.find((n) => n.id === id).params.controlId;
+      const control = controls.find((c) => c.id === key);
+      check(
+        control && /^[A-Za-z_]\w*$/.test(key),
+        "Use a named numeric control with a simple identifier for this curve",
+      );
+      check(
+        control && control.min >= min && control.max <= max,
+        "Curve control range must stay within " + min + "…" + max,
+      );
+      return key;
+    }
+    check(
+      Number.isFinite(value) && value >= min && value <= max,
+      "Invalid " + method + " parameter",
+    );
+    return String(value);
+  }
+  class Curve extends Port {
+    // Opposite stations bisect a centrally symmetric closed handle.
+    center() {
+      return node("instances", "sprites", { count: 1, size: 1 }).atCenter(this);
+    }
+    // Supply ONE point sprite (e.g. handle.center()). Keep projection and
+    // reveal separate so snapping a label doesn't pay for a sampled trim.
+    project(point, { closed = false, seam = 0 } = {}) {
+      link(point, "instances");
+      check(
+        Number.isFinite(seam) &&
+          seam >= 0 &&
+          seam < 1 &&
+          (closed || seam === 0),
+        "Use a seam in [0,1) on closed guides only",
+      );
+      const distance = (v) =>
+        closed
+          ? "max(0," +
+            v +
+            "-" +
+            seam +
+            "-floor(" +
+            v +
+            "-" +
+            seam +
+            "+0.00000001))"
+          : v;
+      const probe = point
+        .field(this)
+        .capture({ travel: distance("attr_pathU") });
+      const hit = probe.map({ x: "attr_pathX", y: "attr_pathY" });
+      return {
+        probe,
+        hit,
+        reveal: (samples = 192) => {
+          check(
+            Number.isInteger(samples) && samples >= 2 && samples <= 256,
+            "Use 2–256 reveal samples",
+          );
+          const start = probe.follow(this, { progress: seam, spread: 0 });
+          const body = probe
+            .repeat({ count: samples, stepX: 0, stepY: 0 })
+            .follow(this)
+            .capture({
+              station: distance(closed ? "(index/count)" : "(index/(count-1))"),
+            })
+            .capture({ remaining: "attr_travel-attr_station" })
+            .range("remaining", 0, 1)
+            .sort("station");
+          // Preserve a valid tangent even for exactly zero travel.
+          return stack(start.map({ x: "x-0.0001" }), start, body, hit).curve();
+        },
+      };
+    }
+    // Follow the guide up to progress and wind the unused length into a
+    // tangent spiral. Radius is a fraction of the full length, so scaling
+    // the guide preserves turn count. Integrate the unit tangent in arc
+    // space, with radius of curvature decreasing linearly per radian.
+    curl({ progress, radius = 0.12, taper = 0.65, side = 1, samples = 128 }) {
+      const u = scalarName(progress, 0.001, 1);
+      const scale = scalarName(radius, 0.02, 2);
+      const decay = scalarName(taper, 0, 0.95);
+      check(side === 1 || side === -1, "Choose curl side 1 or -1");
+      check(
+        Number.isInteger(samples) && samples >= 8 && samples <= 256,
+        "Use 8–256 curl samples",
+      );
+      const head = this.trim(0, progress, samples).frame(samples);
+      const tail = head
+        .range("u", 0.999999, 1.000001)
+        .repeat({ count: samples, columns: 1, stepX: 0, stepY: 0 })
+        .capture({
+          lengthFull: "attr_pathLength/" + u,
+          fraction: "(1-" + u + ")*(index+1)/" + samples,
+        })
+        .capture({
+          outer: "attr_lengthFull*" + scale,
+          fall: decay + "*(2-" + decay + ")",
+        })
+        .capture({
+          inner: "attr_outer*sqrt(1-attr_fall*attr_fraction)",
+          pitch: "0.5*attr_outer*attr_fall*" + scale,
+        })
+        .capture({
+          angle:
+            "2*attr_fraction*attr_lengthFull/max(0.000001,attr_outer+attr_inner)",
+        })
+        .capture({
+          along: "attr_inner*sin(attr_angle)+attr_pitch*(1-cos(attr_angle))",
+          across:
+            "(attr_outer-attr_inner*cos(attr_angle)-attr_pitch*sin(attr_angle))*" +
+            side,
+        })
+        .map({
+          x: "x+attr_pathTX*attr_along+attr_nx*attr_across",
+          y: "y+attr_pathTY*attr_along+attr_ny*attr_across",
+        });
+      return stack(head, tail).curve();
+    }
+    roll({ restLength, heading = 0, side = "auto", dx = 0, dy = 0 }) {
+      check(
+        restLength instanceof Port ||
+          (Number.isFinite(restLength) && restLength > 0),
+        "Set restLength in pixels before moving the endpoint",
+      );
+      return node("curve", "curveRoll", {
+        curve: this,
+        restLength,
+        heading,
+        side,
+        dx,
+        dy,
+      });
+    }
+    sections(
+      mask,
+      { strokeWidth = 3, color = white, opacity = 1, outside = false } = {},
+    ) {
+      link(mask, "curve");
+      const stroke =
+        color instanceof Port
+          ? color
+          : node("color", "color", { value: color });
+      return node("instances", "curveSections", {
+        curve: this,
+        mask,
+        stroke,
+        strokeWidth,
+        opacity,
+        outside,
+      });
+    }
+    samples(count) {
+      check(
+        Number.isInteger(count) && count >= 2 && count <= 4096,
+        "Use 2–4096 samples",
+      );
+      return node("instances", "sprites", {
+        count,
+        size: 1,
+        columns: 1,
+        stepX: 0,
+        stepY: 0,
+      }).field(this, { mode: "spring", drive: "progress", kick: 0 });
+    }
+    // A later field replaces path* attributes. Retain the source frame so that
+    // an independent mask can gate displacement along the original normal.
+    frame(count) {
+      return this.samples(count).capture({
+        u: "attr_pathU",
+        arc: "attr_pathArc",
+        nx: "attr_pathNX",
+        ny: "attr_pathNY",
+      });
+    }
+    trim(start, end, samples = 256) {
+      return node("curve", "curveTrim", { curve: this, start, end, samples });
+    }
+    segments(count, { start = 0, end = 1, inset = 0 } = {}) {
+      check(
+        Number.isInteger(count) &&
+          count > 0 &&
+          count <= 64 &&
+          start >= 0 &&
+          start < end &&
+          end <= 1 &&
+          inset >= 0 &&
+          inset < 0.5,
+        "Invalid slice range",
+      );
+      const step = (end - start) / count;
+      return Array.from({ length: count }, (_, i) =>
+        this.trim(start + step * (i + inset), start + step * (i + 1 - inset)),
+      );
+    }
+    smooth(options) {
+      return node("curve", "curveSmooth", { ...options, curve: this });
+    }
+    wave(options) {
+      return node("curve", "curveWave", { ...options, curve: this });
+    }
+    // Measure stations on the rest guide before combining any masks.
+    // Closed curves blend adjacent whole modes to keep the seam continuous.
+    oscillate({
+      frequency,
+      amplitude,
+      phase = 0,
+      profile = 0,
+      speed = 0,
+      closed = false,
+      masks = [],
+      samples = closed ? 512 : 256,
+    }) {
+      const f = scalarName(frequency, 0, 32, "wave");
+      const a = scalarName(amplitude, 0, 1000000, "wave");
+      const p = scalarName(phase, -36000, 36000, "wave");
+      const rate = scalarName(speed, -60, 60, "wave");
+      const shape = scalarName(profile, 0, 0.5, "wave");
+      check(Array.isArray(masks), "Expected an array of masks");
+      let points = this.frame(samples);
+      if (masks.length) points = points.inside(masks);
+      const phaseAtTime = "(" + p + ")/360-time*(" + rate + ")";
+      const wave = (cycles) =>
+        "cos(6.283185307179586*(attr_u*(" + cycles + ")+attr_turn))";
+      const low = "floor(" + f + ")";
+      const carrier = closed
+        ? "lerp(" +
+          wave(low) +
+          "," +
+          wave(low + "+1") +
+          "," +
+          f +
+          "-" +
+          low +
+          ")"
+        : wave(f);
+      return points
+        .capture({ turn: phaseAtTime })
+        .capture({ carrier })
+        .displace(
+          a +
+            (masks.length ? "*attr_inside" : "") +
+            "*attr_carrier*(1+" +
+            shape +
+            "*(1-attr_carrier*attr_carrier))",
+        )
+        .curve(closed);
+    }
+    transform(options) {
+      return node("curve", "curveTransform", { ...options, curve: this });
+    }
+    stroke(strokeWidth = 3, color = white, samples) {
+      return node("instances", "curveToPath", {
+        curve: this,
+        samples,
+        strokeWidth,
+        fill: node("color", "color", { value: clear }),
+        stroke: node("color", "color", { value: color }),
+      });
+    }
+    spring({ samples = 64, closed = false, ...options } = {}) {
+      check(
+        Number.isInteger(samples) && samples >= 3 && samples <= 256,
+        "Use 3–256 spring samples",
+      );
+      const points = node("instances", "sprites", {
+        count: samples,
+        columns: 1,
+        stepX: 0,
+        stepY: 0,
+        size: 1,
+      });
+      return points
+        .field(this, {
+          kick: 50,
+          ...options,
+          mode: "spring",
+          drive: "progress",
+        })
+        .curve(closed);
+    }
+  }
+  class Items extends Port {
+    // Measure all influences at the same position and apply the result once.
+    // Signed distance is negative inside a closed contour. Do not clamp the
+    // sum: two fully overlapping masks can reinforce or cancel each other.
+    inside(masks) {
+      check(
+        Array.isArray(masks) && masks.length > 0,
+        "Pass at least one closed mask",
+      );
+      return masks.reduce((items, { curve, falloff = 40, gain = 1 }, i) => {
+        const radius = scalarName(falloff, 0.001, 1000000, "falloff");
+        const weight = scalarName(gain, -100, 100, "gain");
+        return items.field(curve).capture({
+          inside:
+            (i ? "attr_inside+" : "") +
+            "(" +
+            weight +
+            ")*smooth(clamp(-attr_pathSigned/" +
+            radius +
+            ",0,1))",
+        });
+      }, this);
+    }
+    // Keep a local artwork point on the current station under rotation and scale.
+    place({
+      anchorX = 0,
+      anchorY = 0,
+      rotation = 0,
+      scaleX = 1,
+      scaleY = scaleX,
+    } = {}) {
+      const expression = (v) => {
+        check(
+          Number.isFinite(v) || (typeof v === "string" && v.trim()),
+          "Use a number or Fields expression for placement",
+        );
+        return String(v);
+      };
+      return this.capture({
+        placeAngle: expression(rotation),
+        placeWidth: expression(scaleX),
+        placeHeight: expression(scaleY),
+        placeX: expression(anchorX),
+        placeY: expression(anchorY),
+      })
+        .capture({
+          placeCos: "cos(attr_placeAngle*0.017453292519943295)",
+          placeSin: "sin(attr_placeAngle*0.017453292519943295)",
+        })
+        .map({
+          x: "x-attr_placeX*attr_placeWidth*attr_placeCos+attr_placeY*attr_placeHeight*attr_placeSin",
+          y: "y-attr_placeX*attr_placeWidth*attr_placeSin-attr_placeY*attr_placeHeight*attr_placeCos",
+          rotation: "attr_placeAngle",
+          scaleX: "attr_placeWidth",
+          scaleY: "attr_placeHeight",
+        });
+    }
+    atCenter(handle) {
+      link(handle, "curve");
+      // Reuse the opposite-station diameter across independent followers.
+      // Do not share the follower instances or their captured attributes.
+      if (!diameters.has(handle))
+        diameters.set(handle, handle.samples(2).curve());
+      return this.follow(diameters.get(handle), {
+        progress: 0.5,
+        spread: 0,
+      }).map({ rotation: "0" });
+    }
+    // At a rail endpoint the nearest-point normal may be radial or
+    // undefined. Derive the frame from two handles, independent of the hit.
+    offsetFrom(origin, target, { along = 0, normal = 0 } = {}) {
+      const u = scalarName(along, -1000000, 1000000, "along");
+      const v = scalarName(normal, -1000000, 1000000, "normal");
+      return this.atCenter(origin)
+        .capture({ baseX: "x", baseY: "y" })
+        .atCenter(target)
+        .capture({ axisD: "distance(x,y,attr_baseX,attr_baseY)" })
+        .capture({
+          axisX:
+            "(x-attr_baseX+0.0001*(1-ceil(clamp(attr_axisD,0,1))))/max(attr_axisD,0.0001)",
+          axisY: "(y-attr_baseY)/max(attr_axisD,0.0001)",
+        })
+        .map({
+          x: "attr_baseX+(" + u + ")*attr_axisX-(" + v + ")*attr_axisY",
+          y: "attr_baseY+(" + u + ")*attr_axisY+(" + v + ")*attr_axisX",
+        });
+    }
+    displace(distance) {
+      return this.capture({ normalOffset: distance }).map({
+        x: "x+attr_nx*attr_normalOffset",
+        y: "y+attr_ny*attr_normalOffset",
+      });
+    }
+    sort(key, descending = false) {
+      return node("instances", "sort", { source: this, key, descending });
+    }
+    range(key, minimum, maximum) {
+      return node("instances", "filter", {
+        source: this,
+        key,
+        minimum,
+        maximum,
+      });
+    }
+    crossings(curve, mask, { align = 1, turn = 0 } = {}) {
+      link(curve, "curve");
+      link(mask, "curve");
+      return node("instances", "curveCrossings", {
+        source: this,
+        curve,
+        mask,
+        align,
+        turn,
+      });
+    }
+    field(curve, settings = {}) {
+      link(curve, "curve");
+      return node("instances", "pathEffector", {
+        ...settings,
+        source: this,
+        curve,
+      });
+    }
+    slide(curve, settings = {}) {
+      check(
+        ["shrink", "fill", "centers"].includes(settings.fitMode ?? "shrink"),
+        "Choose shrink, fill or centers for fitMode",
+      );
+      return this.field(curve, { align: 1, ...settings, mode: "slide" });
+    }
+    follow(curve, options = {}) {
+      link(curve, "curve");
+      return node("instances", "followCurve", {
+        duplicateClosedEndpoint: false,
+        ...options,
+        source: this,
+        curve,
+      });
+    }
+    curve(closed = false) {
+      return node("curve", "instancesToCurve", { source: this, closed });
+    }
+    map(fields) {
+      return node("instances", "map", { source: this, fields });
+    }
+    capture(fields) {
+      return node("instances", "capture", { source: this, fields });
+    }
+    paint(fill, opacity = 1) {
+      return node("instances", "paint", { source: this, fill, opacity });
+    }
+    repeat(options) {
+      return node("instances", "repeat", { ...options, source: this });
+    }
+  }
+  function path(layerId, options = {}) {
+    const {
+      compositionId: source = compositionId,
+      groupId = "",
+      maskIndex = -1,
+      maskId,
+      contourIndex = 0,
+      copyIndex = 0,
+      ignoreTrim = true,
+      geometryOnly = true,
+      strokeIndex,
+    } = options;
+    const layer = doc.compositions[source]?.layers[layerId];
+    check(
+      layer &&
+        [!!groupId, maskIndex !== -1, !!maskId].filter(Boolean).length <= 1,
+      "Choose an existing path or a single mask",
+    );
+    if (maskIndex !== -1)
+      check(
+        Number.isInteger(maskIndex) && layer.masks?.[maskIndex],
+        "Missing mask",
+      );
+    else if (!maskId) {
+      check(layer.content.kind === "shape", "Choose a shape layer");
+      const groups = layer.content.groups ?? [];
+      if (groupId || layer.content.shape === "path")
+        check(
+          groupId ? groups.some((g) => g.id === groupId) : groups.length === 1,
+          "Choose a valid groupId",
+        );
+    }
+    const plain = Object.keys(options).length === 0;
+    if (plain && plainPaths.has(layerId)) return plainPaths.get(layerId);
+    const curve = node("curve", "pathSource", {
+      compositionId: source,
+      layerId,
+      groupId,
+      maskIndex,
+      maskId,
+      strokeIndex,
+      contourIndex,
+      copyIndex,
+      ignoreTrim,
+      geometryOnly,
+      space: "composition_pixels",
+    });
+    if (plain) plainPaths.set(layerId, curve);
+    return curve;
+  }
+  // Sprite positions are centers. Stagger rows before sampling any mask.
+  function dotGrid(
+    columns,
+    rows,
+    {
+      size = 8,
+      stepX = width / columns,
+      stepY = height / rows,
+      staggerX = 0,
+      x = stepX / 2,
+      y = stepY / 2,
+    } = {},
+  ) {
+    check(
+      [columns, rows].every((v) => Number.isInteger(v) && v > 0) &&
+        columns * rows <= 100000,
+      "Use 1–100000 dots",
+    );
+    check(
+      [x, y, stepX, stepY, staggerX, size].every(Number.isFinite) &&
+        size >= 0.001 &&
+        size <= 4096,
+      "Invalid dot layout",
+    );
+    const points = node("instances", "sprites", {
+      count: columns * rows,
+      columns,
+      size,
+      x,
+      y,
+      stepX,
+      stepY,
+    });
+    if (!staggerX) return points;
+    return points.map({
+      x:
+        "x+(" +
+        staggerX +
+        ")*(floor(index/" +
+        columns +
+        ")-2*floor(index/" +
+        columns * 2 +
+        "))",
+    });
+  }
+  function grid(
+    columns,
+    rows,
+    { w = 12, h = w, shape = "rectangle", radius = 0 } = {},
+  ) {
+    check(
+      [columns, rows].every((v) => Number.isInteger(v) && v > 0) &&
+        columns * rows <= 256,
+      "Use 1–256 grid cells",
+    );
+    check(["rectangle", "ellipse"].includes(shape), "Unknown grid shape");
+    const stepX = width / columns,
+      stepY = height / rows;
+    return node("instances", shape, {
+      width: w,
+      height: h,
+      x: (stepX - w) / 2,
+      y: (stepY - h) / 2,
+      radius: shape === "rectangle" ? radius : undefined,
+    }).repeat({ count: columns * rows, columns, stepX, stepY });
+  }
+  function build(output, { animatePanel = false, index } = {}) {
+    check(
+      index === undefined ||
+        (Number.isSafeInteger(index) &&
+          index >= 0 &&
+          index <= comp.layerOrder.length),
+      "Choose a layer index within the composition",
+    );
+    const outputNodeId = link(output, "instances");
+    const reachable = new Set([outputNodeId]);
+    for (const n of [...nodes].reverse())
+      if (reachable.has(n.id))
+        for (const edge of Object.values(n.inputs)) reachable.add(edge);
+    const active = nodes.filter((n) => reachable.has(n.id));
+    const used = new Set(
+      active.filter((n) => n.op === "control").map((n) => n.params.controlId),
+    );
+    for (const n of active)
+      if (["map", "capture"].includes(n.op))
+        for (const field of Object.values(n.params.fields))
+          for (const token of String(field).match(/[a-zA-Z_]\w*/g) ?? [])
+            used.add(token);
+    check(
+      active.length <= 128,
+      "Exceeds 128 Fields nodes (" +
+        active.length +
+        "). Reuse handle paths and branch from one shared capture before painting.",
+    );
+    const connected = controls.filter((c) => used.has(c.id));
+    const program = {
+      schemaVersion: "adcut-visual-program/v1",
+      id: programId,
+      name,
+      controls: connected,
+      nodes: active,
+      outputNodeId,
+    };
+    const layer = {
+      id: layerId,
+      name,
+      start,
+      duration,
+      locked: false,
+      hidden: false,
+      blend: "normal",
+      effects: [],
+      content: {
+        kind: "visualProgram",
+        definitionId: programId,
+        controls: Object.fromEntries(
+          connected.map((c) => [c.id, channels[c.id]]),
+        ),
+      },
+      transform: Object.fromEntries(
+        Object.entries({
+          x: 0,
+          y: 0,
+          width,
+          height,
+          scaleX: 1,
+          scaleY: 1,
+          rotation: 0,
+          opacity: 1,
+        }).map(([k, v]) => [k, scalar(v)]),
+      ),
+    };
+    const targets = connected
+      .filter((c) => animatePanel || !channels[c.id].keys.length)
+      .map((c) => ({ ...c, targets: [{ layerId }] }));
+    check(targets.length <= 32, "Expose at most 32 sliders");
+    const operations = [
+      { type: "putVisualProgram", program },
+      {
+        type: "putLayer",
+        compositionId,
+        layer,
+        ...(index === undefined ? {} : { index }),
+      },
+    ];
+    const panel = targets.length
+      ? { type: "createControlRig", rigId: id, name, controls: targets }
+      : undefined;
+    // A saved construction binds static targets. Once bound, the owner
+    // carries the keys so the editor can still animate the same sliders.
+    if (animatePanel && panel) {
+      const edits = [];
+      for (const c of targets) {
+        if (!channels[c.id].keys.length) continue;
+        edits.push({
+          type: "setSavedConstructionInput",
+          controlId: c.id,
+          channel: channels[c.id],
+        });
+        layer.content.controls[c.id] = scalar(c.default);
+      }
+      if (edits.length)
+        return structuredClone({
+          operations,
+          panel,
+          animation: {
+            type: "rigCommand",
+            action: "patch",
+            request: { compositionId, rigId: id, edits },
+          },
+        });
+    }
+    return structuredClone({ operations, panel });
+  }
+  function trace(count, fields, closed = false) {
+    check(
+      Number.isInteger(count) && count >= 3 && count <= 256,
+      "Use 3–256 trace samples",
+    );
+    return node("instances", "sprites", {
+      count,
+      columns: 1,
+      stepX: 0,
+      stepY: 0,
+      size: 1,
+    })
+      .capture({ u: "index/" + (closed ? count : count - 1) })
+      .map(fields)
+      .curve(closed);
+  }
+  // Build the heading in the graph so that moving any target recomputes
+  // the winning direction. Use the first target for ties. At coincidence
+  // keep a tiny +X tangent so a zero-length path cannot break the frame.
+  function sightline(origin, ...targets) {
+    link(origin, "curve");
+    check(targets.length > 0, "Choose at least one target");
+    const start = origin.center();
+    let tip = start.capture({ aimX: "x", aimY: "y" });
+    for (const [i, target] of targets.entries()) {
+      tip = tip
+        .atCenter(target)
+        .capture({ aimD: "distance(x,y,attr_aimX,attr_aimY)" });
+      tip =
+        i === 0
+          ? tip.capture({ aimBest: "attr_aimD", aimTX: "x", aimTY: "y" })
+          : tip
+              .capture({ aimWin: "ceil(clamp(attr_aimBest-attr_aimD,0,1))" })
+              .capture({
+                aimBest: "min(attr_aimD,attr_aimBest)",
+                aimTX: "lerp(attr_aimTX,x,attr_aimWin)",
+                aimTY: "lerp(attr_aimTY,y,attr_aimWin)",
+              });
+    }
+    return stack(
+      start,
+      tip.map({
+        x: "attr_aimTX+0.001*(1-ceil(clamp(attr_aimBest,0,1)))",
+        y: "attr_aimTY",
+      }),
+    ).curve();
+  }
+  function stack(first, ...others) {
+    link(first, "instances");
+    return others.reduce((a, b) => {
+      link(b, "instances");
+      return node("instances", "stack", { a, b });
+    }, first);
+  }
+  return {
+    bounds,
+    circleTrack,
+    sightline,
+    trace,
+    path,
+    grid,
+    dotGrid,
+    number,
+    build,
+    node,
+    text: (text, size, font = "inter-bold") =>
+      node("instances", "glyphs", { text, size, font, unit: "character" }),
+    line: (points, closed = false) =>
+      node("curve", "polylineCurve", { points, closed }),
+    layer: (layerId) => {
+      check(comp.layers[layerId], "Missing layer");
+      return node("instances", "repeat", {
+        source: node("source", "layerSource", { layerId }),
+        count: 1,
+      });
+    },
+    stack,
+  };
+}
+class Port {}

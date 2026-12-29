@@ -1,0 +1,223 @@
+# How to construct a motion rig
+
+**Working from a reference or outside the checkout?** Follow [render, inspect and revise](rig-review.md) for installed-plugin project I/O, native playback and a visual comparison after each change.
+
+Use the [local JS module](../scripts/rig-sdk.mjs) and [six executable studies](../examples/rig-studies.mjs) from this skill. Node or Bun can import the module directly. The result is ordinary editable Themes Fields JSON. A saved cut needs no JS callback. Check the target runtime with `themes_animation_discover` for each unfamiliar field, its units, inputs and limits. The [path rig notes](path-rigs.md) explain guide selection and named shortcuts.
+
+In the checkout, run `bun run themes-rig` and import `rig, applyRig` from `scripts/story-cut/rig-sdk/index.mjs`. In Bun, `const next = await applyRig(doc, r.build(output))` applies the graph and its saved sliders together. Use `readProject` and `saveProject` from `scripts/story-cut/project-file.ts` with the original media. Avoid unpacking SQLite or hand-writing graph edges. An unfamiliar operator fits into the same graph via `r.node(kind, op, {source,...})`.
+
+For keyed sliders use `r.build(output, {animatePanel:true})` and pass the entire result to `applyRig`. To verify a saved panel in the checkout import `evaluateRig`. Call `const {instances, diagnostics} = await evaluateRig(doc, rigId, tick)` before and after a `keyRig` edit. A raw evaluation of the ink layer misses owner overrides. Keep the panel and check the resolved bindings. For text and artwork also render an actual frame.
+
+
+## Animate round handles
+
+Use `const moved=r.circleTrack("handle",[[0,250,150,80],[20,260,170,54]])` for a flat ellipse. Each sample supplies composition frame, center X, center Y and diameter in pixels. Pass the returned layer in the last array of saveRig. This replaces position and size animation on the copy. Include the first pose and both ends of each hold. Times use the document rate. The source stays editable.
+
+Measure the fixed frame of reference too. For nested tangent circles, use the measured outer center and radius in **both** the guide and the follower math. When they touch on the left, the inner center is the outer left edge plus the current inner radius, with the same center Y. Test a new diameter. Comparing a few pixels near the farthest contact is more useful than judging the crowded end alone.
+
+## Aim and measure between live handles
+
+Repeat uses of a plain path and its center share geometry. Reuse a single handle variable for masked paths. When approaching 128 nodes, branch after the common measurements and vary only the final paint or offset.
+
+For a line between two editable dots use `const rail=r.sightline(r.path("a"),r.path("b"))`. Use `rail.stroke(1)` to paint it. For more targets, `r.sightline(origin, east, west, north)` chooses the closest center each frame. Supply symmetric closed handles. A tie selects the first and an exact overlap falls back to the positive X direction. This heading works without an atan2 expression.
+
+- Use `marker.follow(rail,{progress:0,spread:0})` to aim local +X at the target. For a centered mark next to an endpoint use `marker.offsetFrom(a,b,{along:0,normal:50})`. It derives the perpendicular from the two live centers. A nearest-point normal can point down the rail near a tip. Positive normal is clockwise in canvas space. Use opposite signs for a pair. At coincidence the fallback axis points right. For offsets from a curved interior use a path field.
+- Where two segments meet, average their **unit** tangents and normalize again to bisect the turn. Check that short segments do not lose influence. At a reversal choose an explicit fallback. Inspect frames on both sides of a nearest-target switch.
+- For a disk filling the space between finite segments, project both endpoints of each onto the other segment. Pick the shortest connector, center the disk at its midpoint, and use its length as the **diameter**. Handle crossings separately with zero gap. Judge both contacts at extreme angles.
+
+## Animate wave crossings
+
+Use [waveCrossings](../examples/path-composition.mjs) for marks riding the intersections of a moving window and a changing wave. The window, wave and artwork stay editable. Read the original at both reversals before choosing keys. Measure cycles from left to right, including half cycles. Measure amplitude from the centerline to one crest. Match the starting trough or crest before tuning rotation.
+
+```js
+import { waveCrossings } from "./examples/path-composition.mjs";
+
+const result = waveCrossings(doc, {
+  baseline: "axis",                  // open path, or [[60,270],[900,270]]
+  boundary: "window",                // closed shape, or {layerId:"matte", maskIndex:0}
+  marker: "badge",                   // existing artwork
+  frequency: 3.5, amplitude: 94,
+  frequencyKeys: [[0,3.5],[0.25,4.5],[0.5,1.5],[0.75,2.5],[1,3.5]],
+  amplitudeKeys: [[0,94],[0.18,42],[0.37,138],[0.6,62],[0.82,135],[1,94]],
+});
+```
+
+In the checkout import `waveCrossings, applyRig` from `scripts/story-cut/rig-sdk/index.mjs` and run `await applyRig(doc, result)`. Pass the full result so the animation survives. Animate the window transform on its original layer. Hide the source badge and baseline paint to avoid duplicate ink. Keep the window visible if it belongs in the design.
+
+- **Hold or sweep.** For abrupt changes at the turn, hold the old count through frame N−1 and key the new one at N. Divide both frame numbers by the full frame count. In the 295-frame study the counts change at 75, 148 and 221. The reference holds its amplitude. Omit amplitudeKeys to match it. The example above deliberately animates both.
+- **One moving curve.** `axis.oscillate({frequency,amplitude,phase,profile})` accepts numbers or scalar controls. Frequency is 0–32 cycles along the guide (0–12 on the waveCrossings panel), amplitude is pixels along its normal, phase is degrees and profile 0 gives a cosine. On a left-to-right horizontal guide phase 0 starts low, 180 starts high. Increasing profile rounds the crests. Use `.wave({wavelength,...})` when spacing must stay fixed in pixels as the guide grows.
+- **Live contacts.** Feed the same deformed curve to the stroke and `art.crossings(wave,window,{align})`. Use align 1 to follow the local tangent or 0 to stay upright. For layered marks, pass a builder `marker: (r, attach) => ...` and attach each part separately. Rotate local offsets around attr_pathX/Y by attr_heading times followSlope. Stacking the parts before crossings would cycle through parts at successive hits.
+- **Check the limits.** Keep both vertical edges inside the baseline and the amplitude below half the window height for exactly two contacts. Additional intersections create additional copies. Touching without crossing creates none. Check the frame on each side of a reversal and scrub back after moving the window. Verify real marker artwork in a native render.
+
+## Change an existing animation
+
+Choose `r.build(output, {animatePanel: true})` when building a custom rig with keyed sliders. Otherwise the keyed channels stay on the ink layer. For a saved panel, edit only the requested inputs on the owner. In the checkout import `keyRig, applyRig` and use normalized times within the saved range. This replaces a whole track. Keep any keys you still need.
+
+```js
+const next = await applyRig(doc, keyRig(doc, "crossings", {
+  amplitude: [[0, 94], [0.3, 22], [0.65, 0], [1, 94]],
+}));
+```
+
+Reopen the result with its media. Compare frequency keys before and after, then check that the two marks turn level when the wave flattens. For a single constant use one key at 0.
+
+## Local waves and soft masks
+
+Measure the original guide once. Let each closed mask contribute zero at its edge, rising smoothly to its gain over the inward falloff in pixels. Overlaps add. Negative gain subtracts. Use a layer outline or `r.path(layerId, {maskIndex: 0})`.
+
+```js
+const masks = [
+  {curve: r.path("zone"), falloff: r.number("softness", 48, 1, 150)},
+  {curve: r.path("accent"), gain: 0.5},
+];
+const ripple = r.path("rim").oscillate({
+  closed: true, masks, frequency: r.number("cycles", 16, 1, 32),
+  amplitude: r.number("height", 10, 0, 50), speed: 0.6,
+});
+const output = ripple.stroke(4);
+```
+
+Use `closed: true` on loops. Fractional counts blend neighboring whole counts so the seam stays joined. Speed is turns per second from time zero. For changing speed key phase in degrees, using the accumulated travel. For a gradient, use closely spaced `ripple.samples(count).map(...)` with overlapping dots and compute colors from x for a stationary wash or attr_pathU for a traveling ramp.
+
+For other effects use `items.inside(masks).map({scaleX: "1+2*attr_inside", scaleY: "1+2*attr_inside"})`. Clamp attr_inside to 0–1 for a union with capped strength. An open stroke needs a closed region for signed distance. Use `guide.frame(128).curve(true)` to join its ends for measurement while keeping the visible stroke open. Test outside, at each boundary, inside both and after separating the masks again.
+
+For staggered rows, start with centered sprites. Give odd rows half a step of horizontal offset. Apply the field after staggering and scale around each center. This also works beyond the 256 vector limit of `r.grid`.
+
+```js
+const dots = r.dotGrid(18, 7, {size: 8, x: 38, y: 59, stepX: 50, stepY: 50, staggerX: 25});
+const grow = "1+4*clamp(attr_inside,0,1)";
+const ink = dots.inside(masks).map({scaleX: grow, scaleY: grow});
+```
+
+## Project a handle onto a rail
+
+```js
+const rail = r.path("guide");
+const { probe, hit, reveal } = rail.project(r.path("handle").center());
+const dot = hit.map({ scaleX: "16", scaleY: "16" });
+const stroke = reveal().stroke(8);
+const result = r.build(r.stack(stroke, dot));
+```
+
+Supply **one** point sprite. Use `center()` on a symmetric circle or rectangle, or use a point with an explicit position. The probe stays at the cursor. The hit lands on the finite rail, clamped at both ends. Both retain `attr_pathTX`, `attr_pathTY`, the normal, distance and `attr_travel`. Use that same measurement for the label, line and art. For a closed contour pass `{closed:true, seam:0.25}` to project, with the seam measured in arc fractions. Test crossing it in both directions. The end is exact and the intervening path is sampled. For a rigid card, offset its center by half its **rotated** extent along the contact normal. Check both sides, a vertical line and both ends.
+
+For a number grid, select one glyph or vector per cell using `floor(5.99*clamp(attr_pathWeight,0,1))` and `.range("level",i,i)`. Check the cell count and transformed corners through the largest rotation. For an animated readout, derive the digits from one rounded percentage. Reopen and render the actual glyphs before trusting their metrics. A graph-only check cannot establish that the text paints.
+
+## Pin artwork through a turn
+
+Renderer text starts at the paragraph origin. A glyph can have the correct station and still overprint the line. Follow the guide first, offset the station along its normal, then place the local ink center on that station. Supply the final rotation in degrees and scales explicitly. The default rotation is 0 and scaleY defaults to scaleX.
+
+```js
+// Closed circle starting at the right and moving clockwise.
+const letters = r.text("0123456789", 49).follow(rail, {progress: .05, spread: 1})
+  .field(rail).map({x: "x+24*attr_pathNX", y: "y+24*attr_pathNY"})
+  .place({anchorX: 15.4, anchorY: 29.5, rotation: "108+index*36"});
+```
+
+For a rolling path, substitute the angle used to build each arc. A crossing carries attr_heading. A bare follow does not. These offsets approximate Inter Bold digits at 49 px. Measure a new anchor for other artwork or type. Rectangles and ellipses use half their local width and height for a centered pivot. Sprites already have a centered pivot. Inspect real ink at both extremes and through a quarter turn in a reopened render. Verify that the same edge stays clear when the guide is resized.
+
+## Reuse handles and artwork
+
+- For a magnetic card, use `items.atCenter(handle).field(rail,{orientation:"toward",align:1,drive:"progress",progress:1})`. For a centered square sprite stretched along its local X axis, set length to the measured distance less the contact padding. Move its center halfway toward the projected point. Guard a zero distance before dividing. Check the text separately since glyphs can have different pivots.
+- For two steering dots, start with `items.atCenter(a).capture({ax:"x",ay:"y"}).atCenter(b)`. The current origin is B and the stored coordinates are A. Express offsets in the axis from A to B and its perpendicular. A swarm can create a loose response. For timed passes through the center, drive along-axis motion with `sin(phase)` and cross-axis motion with `sin(2*phase)`. Check the direction on each center crossing.
+- For individual scalar inputs, `const {x,y,width,height}=r.bounds(layerId)` reads the four live layer bounds sockets. Pass these ports to nodes directly. Avoid editing graph indices after build. For a contour that needs evaluated source styling, use `r.path(id,{geometryOnly:false})`. Keep geometry-only sampling for ordinary guides.
+- If the source is a symmetric closed handle, `atCenter` uses the midpoint of opposite stations. It resets rotation. Center the artwork around its local origin before attaching it. For asymmetric artwork choose an explicit pivot.
+
+## Infer the relationship
+
+1. Compare a quiet pose, first contact, strongest response and release. Describe what would happen if the animator stopped moving the handle or dragged it backwards. Continued motion suggests dynamics. The same pose at the same distance suggests a spatial field. Time one cycle before choosing a delay.
+2. Name the invariant. A rigid tile keeps its outline. A string keeps its endpoints. A word keeps its reading order. Choose instances for independent objects and a curve for connected geometry. Preserve the original source and its keys.
+3. Identify what each item measures. Distance to the nearest contour controls proximity. Arc length measures travel along a path. Index preserves order. A tangent gives heading. Explicit progress lets unrelated properties share one timing curve. Avoid using vertex index for equal physical spacing.
+4. Build one branch with exaggerated amplitude. Inspect the guide alone with `r.build(guide.stroke())`, then the resting items, then one driven property. Each build prunes unused branches. Preview these as alternatives against the same base revision. Save only the chosen result.
+5. Share one response across related properties. Tune radius in pixels first, then falloff exponent and smoothness. Use softZone near the contour to avoid a sudden direction flip. Add lag, rebound or a pinned spring only after the resting pose works. Tune damping by watching the release.
+6. Test a change the reference never shows. Move the source, double an item's width or reverse the sweep. If the effect depends on the original coordinates, find the missing live relationship.
+7. Record source times for each reversal, hold and peak. Normalize the **composition** bounds inside a screen recording. Compare at the same times, including the frames before and after each reversal. A flock can reach the right target half a cycle late. A grid can be centered at rest and clipped during rotation. For a row tied to vertices, unequal spans require the actual vertices. Equal arc segments will drift.
+
+## Combine studies
+
+From the skill directory, supply the actual document and an existing open shape layer ID. This example turns the spring's output into the moving guide for a field of needles. Show the guide and needles together to diagnose lag.
+
+```js
+import { rig } from "./scripts/rig-sdk.mjs";
+export function needles(doc, layerId) {
+  const r = rig(doc, { id: "needles", name: "Compass sweep" });
+  const kick = r.number("pluck", 60, -120, 120);
+  const guide = r.path(layerId).spring({ kick, pinStart: 1, pinEnd: 1, damping: 4 });
+  const needles = r.grid(16, 9, { w: 22, h: 4 }).field(guide, {
+    orientation: "tangent", align: 1, radius: r.number("reach", 180, 10, 500)
+  });
+  return r.build(r.stack(needles, guide.stroke(2)));
+}
+```
+
+| Study | What to borrow | Check |
+| --- | --- | --- |
+| repel | `r.path(id,{maskIndex:0})` measures a contour. Reverse strength for attraction. | Cross the contour slowly and check both sides. |
+| grid | Apply scale, spin and displacement to copies in one field. | Inspect the corners of the largest tile for collisions. |
+| anchors | Use `.slide(guide,{focus,gap,scale})` when widths change. | Check order, available length and the seam on closed paths. |
+| response | Key progress and adjust x1, y1, x2, y2 to drive several properties together. | Check overshoot at intermediate frames, including opacity limits. |
+| spring | Displace ordered samples, then reconnect them. | Compare open ends against the source at peak displacement. Set closed explicitly for loops. |
+| orient | Compare tangent, normal and toward on long asymmetric marks. | Look for jumps where two guide segments are equally close. |
+
+## Extend beyond the examples
+
+Before writing a long expression, look for a live geometric measurement. Check the installed operator catalog first. The following methods need `curveRoll`, `curveSections` or `curveCrossings` in the target runtime. A hosted service and a local project can have different versions.
+
+| Relationship | Construction | Failure to test |
+| --- | --- | --- |
+| A moving end bends the remaining length | `guide.roll({restLength, heading, side})` returns an open curve. It reads both endpoints every frame. Measure the intended straight length in pixels once. Heading is degrees from +X. Optional dx and dy are live offsets in pixels. | A taut line stretches beyond reach. Inside reach, a tangent arc follows a straight lead. Once the lead runs out, the arc can turn at the start. Use side `negative` or `positive` to keep one winding by projecting opposite-side drags onto the baseline. With `auto`, change sides at full extension to avoid a flip. |
+| A boundary reveals pieces of a line | `guide.sections(boundary,{strokeWidth,color,opacity,outside})` returns painted paths, one per visible run. Color is linear RGBA. Boundary must be closed. | Check fully covered and fully outside, tangency, a slit narrower than one pixel and a concave window. A continuous piece crossing a closed seam stays one piece. Its attr_endU can exceed 1. attr_startU and attr_endU use the original arc. |
+| Contact events carry copies | `items.crossings(guide,boundary,{align,turn})` returns copies in guide order. Inspect attr_pathU, attr_heading in degrees and attr_entering. Turn adds degrees. | The second input must be closed. Touching without changing sides gives no event. IDs follow order and can change when crossings appear. |
+
+Keep an editable source layer even when hiding its paint. On a path layer, edit the last vertex of the selected group. For a gesture, use the group’s morph keys with matching vertex counts, unchanged incoming and outgoing handles where possible, and time in layer ticks. Keep an unkeyed copy for direct manipulation when the demonstration contains keys. Use the returned curve in `.slide()` for lettering and `.stroke()` for the guide. Verify actual glyph metrics and spacing through the renderer at maximum bend and just before and after closure.
+
+For patterned strokes, start with `guide.samples(count)` for evenly spaced points with pathU and path normals. Capture the original arc and normals before a second field overwrites them. Keep phase and color anchored to the source. Project onto the boundary to get signed distance for taper. One option is to reconnect displaced points via `.curve(true)` on a loop, then cut that curve into sections. Sampling alone can miss small intervals. Distinguish clipping a decorated outline from clipping the centerline before decoration.
+
+- Use `r.path(id,{groupId})` for a vector group, `r.layer(id)` for artwork and `r.text(copy,size)` for glyphs. The document-only evaluator lacks glyph layout and artwork streams. Verify these two sources in a render-capable preview. Keep sources in composition pixel space. `r.line([[x,y],...])` builds a new polyline.
+- Use `guide.segments(6,{start:0.1,end:0.9,inset:0.04})` for equal distances. Inset removes that fraction from each end of each piece. Stroke and stack the pieces. These are construction parameters. For one animated window pass numeric ports to `.trim(start,end)`.
+- For a new parametric shape, sample a normalized coordinate once. For example, declare `r.number("cycles",3,1,8)` and use `r.trace(160,{x:"50+800*attr_u",y:"270+90*sin(6.283185*cycles*attr_u+time)"})`. Open traces include both endpoints. Closed traces omit the duplicate. Use Fields expressions with simple unique identifiers. Use `.capture({phase:"index*0.1"})` before a map to refer to the original phase as `attr_phase`.
+- For a missing wrapper use `r.node(outputKind,op,options)` with the discovered native schema. Top-level ports become edges and other values become literal parameters. Use `instances` or `curve` as the output kind for chainable results. Reuse ports within one rig. Stay within 128 reachable nodes. If the measurement itself is missing, report it and isolate a minimal failing example.
+
+## Adapt a path example
+
+Import [pathStudy](../examples/path-studies.mjs) for complete Fields graphs. The sample layout is 960 × 540. Adjust pixel distances, counts, colors and grid origins for the composition. Supply live IDs from the cut. A guide or mask argument accepts a shape layer ID or an object with layerId and the same options as r.path. Use maskIndex for a native mask. Omit unused inputs.
+
+```js
+import { pathStudy } from "./examples/path-studies.mjs";
+const { operations, panel } = pathStudy(doc, "diffraction", {
+  id: "split", guide: { layerId: "line", groupId: "arc" },
+  mask: { layerId: "window", maskIndex: 0 }
+});
+```
+
+Use the same save and verify steps below. For a custom layout import pathStudies and give its functions ports from the same rig. Closed masks gate the examples by signed distance. The rove example measures distance to a small moving target and can also use an open curve.
+
+| Recipe | Live inputs | What to change |
+| --- | --- | --- |
+| waveform | guide, mask | Sample the guide via frame(count) before measuring the mask. Displace along the retained normal. Change cycles, falloff, speed and amplitude. Keep enough samples to cover the largest circumference. |
+| diffraction | open guide, closed mask | Keep the outside white. Give three waves distinct phases inside the mask. Taper them to zero at the boundary. Use arc distance for constant wavelength in pixels. Test the smallest window. |
+| autosize | guide | Use slide with fitMode fill for changing length. For ordinary copy use r.text(copy,size).slide(guide,{fitMode:"fill"}). The numeric study changes the glyph as well as the size. |
+| rove | guide, moving target as mask | Measure the original stations, choose one glyph per station, restore order, then pack. Leave room for upright digits on vertical turns. |
+| aim | guide, artwork layer ID | Point copies of right-facing artwork toward the nearest point on the finite line. Check both sides and both end caps. Use a hidden, tightly framed source. |
+| spiral | none | An open procedural curve varies its radius. Use measured advances to fill it. Leave room between adjacent turns at minimum radius. |
+| repeller | closed mask | Push interior points through the nearest boundary and add clearance. Dense grids can bunch up at corners or switch sides at the medial axis. |
+| lens | closed mask | Pull toward the edge with negative strength. Drive the inside scale separately from signed distance. |
+| braid | guide | Animate the projected spine and twist separately. Rotate the offset in screen space through tight folds. Sort both strands and their highlight bands together by depth. Check which strand covers each crossing. This remains a 2D projection. |
+| contacts | open guide | Set fitMode centers to anchor the outer centers. Zero gap makes the circles touch on a straight line. Arc spacing on a bend does not solve 2D collisions. |
+| coil | open guide | Use `guide.spring({...}).curl({progress,radius:0.14,taper:0.55})`. Animate the fraction lying on the guide from 0.001 (wound) to 1 (released). Radius is a fraction of length. Taper 0 gives constant curvature. Use side -1 for the other direction. Compare tip height before full extension and keep marks spaced by arc length. |
+
+The sliding-anchors preset accepts fitMode too. The default shrink preserves short rows. Fill scales measured advances, word spaces and gaps together. Centers places outer centers on the endpoints. Closed guides use the seam gap. Inspect attr_pathScale for the resulting horizontal scale. Check that the target runtime advertises these options before saving.
+
+## Save and verify
+
+See [complete compositions](../examples/path-composition.mjs) for the difference between solving the geometry and matching the picture. Compare the painted side of a baseline, number of visible turns, stroke profile, color phase and release frame alongside the source. For letters sitting on a baseline, use slide with real glyph advances. Following bounding-box centers can put the whole word on the wrong side.
+
+If both vertices of a straight two-point guide coincide with all handles at zero, the editor rejects empty geometry. Keep the rest guide intact and drive the last point with dx and dy, or retain a small nonzero handle at closure. For a negative-side curl with a horizontal heading, try a horizontal drag across the start and back. Compare positions just before and just after closure. Use a separate raw preview for the unstyled intervals if the art hides a gap.
+
+Read the current revision and full document from the cut or local project. A summary lacks the source layers. Choose a free ID. Frame ranges are start inclusive and end exclusive. Number keys are [fraction of rig duration, value] pairs in increasing order. Use an interior key for a visible final hold.
+
+Preview the returned `operations` in `themes_animation_preview`. Apply via `themes_apply_timeline_operations` at the verified revision. Read back the new revision before applying `[panel]` alone if present. If this second step fails, inspect the existing output before retrying just the panel. By default keyed inputs stay on the Fields layer. With r.build(output, {animatePanel:true}), apply [result.animation] after the panel at the new revision if animation is present. It moves the keys onto the saved controls. Read `themes_get_story_cut.rigControls` before offering static controls via `themes_present_controls`. Preserve keys on revisions.
+
+In local tests resolve `evaluateRelatedLayer(doc,compositionId,layer,tick)` before calling `evaluateVisualLayer` on the result. Compare visible properties at the same tick after changing one slider. Scrub backward, reload, retest a guide edit and check undo. Separately play the full motion at speed. Record which checks actually ran.
+
+In a Themes web checkout use `readProject` and `saveProject` from `scripts/story-cut/project-file.ts` for local .themes copies. Use `await applyRig(doc, result)` in Bun for the graph, panel and any animated panel keys. Render the reopened project with `bun scripts/story-cut/themes-render.ts INPUT.themes OUTPUT.mp4`. A system command that only accepts .adcut cannot verify this format. Check the rendered colors, gaps and visible silhouettes, including a reversed gesture. A changing control value alone is insufficient evidence.

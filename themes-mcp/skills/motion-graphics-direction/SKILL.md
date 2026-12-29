@@ -1,8 +1,8 @@
 ---
 name: motion-graphics-direction
-description: Choose and time motion graphics for product demos, kinetic type, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
+description: Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
 ---
-For generated assets use themes_list_models. For source-led movement read image-video-production before choosing tools. For new custom animation, 3D, interactive graphics, type, sound or browser tools, start with `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). Save the offline example, edit its source, preview and export locally. Honor explicit choices and keep saved cuts in the Themes editor.
+For editable .themes rigs use [rig SDK](references/rig-sdk.md). For reference matches [render, inspect and revise](references/rig-review.md). Checkout: `bun run themes-rig`. For new browser animations and 3D use `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). For generated assets use themes_list_models. For source-led movement read image-video-production.
 # Choreograph graphic layers
 
 Choose the first readable frame and the last frame that must remain still. Work backward to the entrance. Give each graphic a reason to move, an anchor and an exit relationship to the next shot.
@@ -22,9 +22,11 @@ For an original sequence, find a shape or behavior that belongs to the subject. 
 | Connect two scenes | Match a real contour, such as the inside of a dial and the opening of a lens. | Align center, apparent radius, stroke weight and velocity through the join. Inspect the intervening silhouettes. |
 | Show a quantity | Drive the mark and live label from one data value on a fixed scale. | Keep units visible. Avoid overshooting the measured value. Verify the final number and the time left to read it. |
 
-Keep the anchor, travel, stagger and settle time editable. For a weak transition, compare the chosen move to a direct cut with the same timing and audio. Keep the version where a viewer can identify the change sooner without losing the next read.
+Keep anchor, travel, stagger and settle editable. Compare a weak transition with a direct cut at the same timing and audio. Favor the faster read that preserves the next beat.
 
-Example for a latch demo at 30 fps. Let the moving bolt reveal a live “LOCKED” label through a slot. At frame 90 the bolt seats, the last letter clears and the click lands. Keep the word fully exposed through frame 121 for a 32-frame read. If the bolt rebounds, stop the mask at contact so the last letter stays visible. Scrub back across contact to verify the reveal resets deterministically. Derive the mask and cue from the contact frame so edits stay aligned.
+At 30 fps, reveal “LOCKED” as a bolt slides. Clear the last letter and click at contact on frame 90. Hold the mask through frame 121 even on rebound. Scrub back to verify.
+
+For wave frequency, amplitude, intersections and soft masks see [rig SDK](references/rig-sdk.md). See [examples](examples/path-studies.mjs) and discover [path rigs](references/path-rigs.md) via `themes_animation_discover` category `preset`.
 
 ## Keep one object in view through a transformation
 
