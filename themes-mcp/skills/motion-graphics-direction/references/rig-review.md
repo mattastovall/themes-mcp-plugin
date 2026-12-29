@@ -28,7 +28,7 @@ const ink = r.path(guide.id).stroke(6); // build the requested effect here
 saveRig(input, doc, r.build(ink, {animatePanel:true}), "Pass1.themes", [guide]);
 ```
 
-The final array contains every source layer you changed, including any transform or morph keys. Omit it for unchanged sources. For each attempt rebuild from the original sketch or patch an existing saved control via keyRig. Use a fresh output name. Reopening the project for the render checks the saved file.
+The final array contains every source layer you changed, including any transform or morph keys. Omit it for unchanged sources. For each attempt rebuild from the original sketch or patch an existing saved control via keyRig. Use a fresh output name. A successful save keeps its .themes.json patch. If validation fails before saving, correct the graph and reuse that failed output name. Reopening the project for the render checks the saved file.
 
 3. **Render and look before finishing.** Run the following with S set to this skill's folder. The tool reopens the project, renders the full motion, aligns by time, and writes a paired movie, a labeled frame index in review.json and a sheet with reference left and render right, in reading order.
 
@@ -64,3 +64,7 @@ for await (const frame of videoFrames("Reference.mp4", {fps:30})) {
 ```
 
 Each region has a pixel count, centroid and exclusive right and bottom edges. Color thresholds depend on the clip. A hole, asymmetric arrow or cursor biases a centroid. For a complete circle, use the midpoint of the outer edges. When clipped, fit the visible arc. Regions sort by area and can merge when marks touch. Track identity by proximity to the previous center across frames and check switch frames visually. For a color ramp, access frame.rgb directly at offset 3*(y*frame.width+x).
+
+For an elongated mark pass `{minArea:12,axis:true}`. The region's `axis` is the major axis in canvas degrees from +X, modulo 180°. A symmetric region returns null. `confidence` measures elongation from 0 to 1. Check the arrow tip or another asymmetric landmark to resolve direction. A jump from +89° to −89° can mean a 2° turn. Compare the same color mask on both renders across a target switch. Use the measurement to tune the live turn response. Avoid baking the measured rotation into a follower.
+
+For evenly ordered strokes, sample a strip away from the cursor. Compare each center and consecutive gap at rest and at maximum compression. Merged strokes lower the visible count. Keep the independently measured pointer position and verify its error separately if fitting a response from the gaps. For repeated intersections, check the projected dots against both painted wires through the back-to-front transition.

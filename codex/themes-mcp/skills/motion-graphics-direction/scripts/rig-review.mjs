@@ -1,7 +1,17 @@
 // .themes file I/O (THEMES01, adcut-composition/v1) and native comparison.
 // Read ../references/rig-review.md before building or matching a reference.
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync, existsSync, realpathSync } from "node:fs";
+import {
+  openSync,
+  closeSync,
+  fstatSync,
+  lstatSync,
+  unlinkSync,
+  mkdirSync,
+  writeFileSync,
+  existsSync,
+  realpathSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -35,17 +45,31 @@ export function saveRig(input, doc, result, output, changedLayers = []) {
     ...result.operations,
   ];
   const change = resolve(output + ".json");
-  writeFileSync(
-    change,
-    JSON.stringify({
-      ...result,
-      id: doc.id,
-      revision: doc.revision,
-      operations,
-    }),
-    { mode: 0o600, flag: "wx" },
-  );
-  return JSON.parse(native(["rig", resolve(input), change, resolve(output)]));
+  const patch = JSON.stringify({
+    ...result,
+    id: doc.id,
+    revision: doc.revision,
+    operations,
+  });
+  const fd = openSync(change, "wx", 0o600);
+  try {
+    writeFileSync(fd, patch);
+    return JSON.parse(native(["rig", resolve(input), change, resolve(output)]));
+  } catch (error) {
+    // Failed validation should leave the output name available for a retry.
+    // Keep a successful save's patch and never remove a replacement file.
+    const own = fstatSync(fd),
+      current = lstatSync(change, { throwIfNoEntry: false });
+    if (
+      !existsSync(output) &&
+      current?.ino === own.ino &&
+      current.dev === own.dev
+    )
+      unlinkSync(change);
+    throw error;
+  } finally {
+    closeSync(fd);
+  }
 }
 function probe(path) {
   const {

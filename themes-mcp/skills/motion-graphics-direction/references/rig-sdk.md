@@ -15,6 +15,24 @@ Use `const moved=r.circleTrack("handle",[[0,250,150,80],[20,260,170,54]])` for a
 
 Measure the fixed frame of reference too. For nested tangent circles, use the measured outer center and radius in **both** the guide and the follower math. When they touch on the left, the inner center is the outer left edge plus the current inner radius, with the same center Y. Test a new diameter. Comparing a few pixels near the farthest contact is more useful than judging the crowded end alone.
 
+## Fit changing widths or gaps between handles
+
+Use one **unit sprite per interval**. Give each a positive relative weight. The fit uses the measured arc length on each frame. The width can stretch while the height stays in pixels.
+
+```js
+const rail = r.sightline(r.path("start"), r.path("finish"));
+r.number("bias", 0, -1, 1, [[0,-1],[1,1]]);
+const cells = r.dotGrid(12, 1, {size:1}).fitIntervals(rail, {
+  weight: "1.1+bias*(2*index/11-1)",
+  height: "24+4*cos(index)"
+});
+const result = r.build(cells, {animatePanel:true});
+```
+
+- For an existing path or mask pass its curve directly. Apply per-item captures before fitting. Use expressions or numbers for weight and height. Expression values below 0.0001 are floored. Fit expects unstyled centered unit dots. For glyphs or arbitrary artwork use `.slide` with their actual advances.
+- For **N marks with pinned ends**, fit N−1 gaps. On a straight rail, each gap begins at `attr_pathX-0.5*attr_pathTX*attr_pathScale` and the corresponding Y expression. Reset both scales for the markers and append the final endpoint once. Blend from uniform to weighted spacing by mixing `index/(N-1)` with `attr_spanStart` before interpolating between handles. This avoids a separate sum for each prefix.
+- `attr_spanStart` and `attr_spanEnd` are fractions of total length. `attr_pathScale` is the allocated width in pixels. On a bend the widths meet in arc length. Check the silhouettes at tight turns and at the closed seam. Test min/max weights and a changed guide after reopening.
+
 ## Aim and measure between live handles
 
 Repeat uses of a plain path and its center share geometry. Reuse a single handle variable for masked paths. When approaching 128 nodes, branch after the common measurements and vary only the final paint or offset.

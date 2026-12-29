@@ -635,6 +635,26 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         curve,
       });
     }
+    // A unit sprite represents one interval. The slide solver already
+    // measures the rail and normalizes advances in source order each frame.
+    fitIntervals(curve, { weight = 1, height = 1 } = {}) {
+      for (const v of [weight, height])
+        check(
+          Number.isFinite(v) ? v > 0 : typeof v === "string" && v.trim(),
+          "Use a positive number or Fields expression for each interval dimension",
+        );
+      return this.capture({
+        intervalWeight: String(weight),
+        intervalHeight: String(height),
+      })
+        .map({ scaleX: "max(0.0001,attr_intervalWeight)", scaleY: "1" })
+        .slide(curve, { gap: 0, fitMode: "fill" })
+        .capture({
+          spanStart: "clamp(attr_pathU-0.5*attr_pathScale/attr_pathLength,0,1)",
+          spanEnd: "clamp(attr_pathU+0.5*attr_pathScale/attr_pathLength,0,1)",
+        })
+        .map({ scaleY: "max(0.0001,attr_intervalHeight)" });
+    }
     slide(curve, settings = {}) {
       check(
         ["shrink", "fill", "centers"].includes(settings.fitMode ?? "shrink"),

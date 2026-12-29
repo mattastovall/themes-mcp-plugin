@@ -80,7 +80,11 @@ export async function* videoFrames(path, { fps } = {}) {
 
 // Eight-connected components. Centroids use composition pixel coordinates,
 // bounds use exclusive right and bottom edges. Retain small marks explicitly.
-export function regions({ width, height, rgb }, matches, { minArea = 1 } = {}) {
+export function regions(
+  { width, height, rgb },
+  matches,
+  { minArea = 1, axis = false } = {},
+) {
   if (
     !Number.isSafeInteger(width) ||
     !Number.isSafeInteger(height) ||
@@ -119,6 +123,9 @@ export function regions({ width, height, rgb }, matches, { minArea = 1 } = {}) {
       bottom = 0,
       sx = 0,
       sy = 0,
+      xx = 0,
+      xy = 0,
+      yy = 0,
       area = 1;
     queue[0] = start;
     mask[start] = 0;
@@ -132,14 +139,19 @@ export function regions({ width, height, rgb }, matches, { minArea = 1 } = {}) {
       bottom = Math.max(y + 1, bottom);
       sx += x;
       sy += y;
+      if (axis) {
+        xx += x * x;
+        xy += x * y;
+        yy += y * y;
+      }
       for (const offset of neighbors)
         if (mask[at + offset]) {
           mask[at + offset] = 0;
           queue[area++] = at + offset;
         }
     }
-    if (area >= minArea)
-      found.push({
+    if (area >= minArea) {
+      const region = {
         x: sx / area + 0.5,
         y: sy / area + 0.5,
         left,
@@ -147,7 +159,21 @@ export function regions({ width, height, rgb }, matches, { minArea = 1 } = {}) {
         right,
         bottom,
         area,
-      });
+      };
+      if (axis) {
+        // Principal axis of the visible silhouette, ambiguous by 180°.
+        const a = xx - (sx * sx) / area,
+          b = yy - (sy * sy) / area,
+          c = 2 * (xy - (sx * sy) / area);
+        const anisotropy = Math.hypot(a - b, c);
+        region.confidence = a + b > 0 ? anisotropy / (a + b) : 0;
+        region.axis =
+          region.confidence > 1e-8
+            ? (Math.atan2(c, a - b) * 90) / Math.PI
+            : null;
+      }
+      found.push(region);
+    }
   }
   return found.sort((a, b) => b.area - a.area);
 }
