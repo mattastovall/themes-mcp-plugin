@@ -111,6 +111,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     refs = new WeakMap(),
     diameters = new WeakMap(),
     strokeColors = new Map(),
+    guides = new Map(),
     plainPaths = new Map();
   // Wireframes often have dozens of paths but only two or three inks.
   function strokeColor(value) {
@@ -268,6 +269,9 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     return String(value);
   }
   class Curve extends Port {
+    sweep({ samples = 160, ...options } = {}) {
+      return this.frame(samples).sweep(options);
+    }
     // Opposite stations bisect a centrally symmetric closed handle.
     center() {
       return node("instances", "sprites", { count: 1, size: 1 }).atCenter(this);
@@ -542,6 +546,121 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     );
   }
   class Items extends Port {
+    // Carry an existing stream between corresponding stations on two
+    // curves. Sample by index, so a crossing can't steal a nearby point.
+    bindGuide(rest, guide, { strength = 1 } = {}) {
+      const sample = { mode: "spring", drive: "progress", kick: 0 };
+      return this.capture({
+        bindX: "x",
+        bindY: "y",
+        bindMix:
+          strength instanceof Port
+            ? scalarName(strength, -100, 100, "strength")
+            : strength,
+      })
+        .field(rest, sample)
+        .capture({
+          bindAlong: "(attr_bindX-x)*attr_pathTX+(attr_bindY-y)*attr_pathTY",
+          bindAcross: "(attr_bindY-y)*attr_pathTX-(attr_bindX-x)*attr_pathTY",
+        })
+        .field(guide, sample)
+        .map({
+          x: "lerp(attr_bindX,x+attr_bindAlong*attr_pathTX-attr_bindAcross*attr_pathTY,attr_bindMix)",
+          y: "lerp(attr_bindY,y+attr_bindAcross*attr_pathTX+attr_bindAlong*attr_pathTY,attr_bindMix)",
+        });
+    }
+    // A contiguous stream of station attributes survives graph edits, keying,
+    // save/reopen and composition evaluation. Mesh topology stays out of JSON.
+    sweep({
+      radius = 10,
+      z = 0,
+      aspect = 1,
+      roll = 0,
+      orbit = 0,
+      angle = 0,
+      closed = false,
+      extrude,
+      cap = extrude ? "flat" : "round",
+      sides = 20,
+      focal = 0,
+      color,
+      light = [-0.45, -0.65, 0.65],
+      ambient = 0.32,
+      gloss = 0.08,
+      pitch = 0,
+      ribs = 0,
+      lineWidth = 1.35,
+      ink = 0.7,
+      outline = 0,
+      cast = true,
+      receive = true,
+      contact = 0,
+      ridge = 0,
+      ...extra
+    } = {}) {
+      check(
+        !Object.keys(extra).length,
+        "Unknown sweep option " + Object.keys(extra).join(", "),
+      );
+      check(
+        Number.isInteger(sides) && sides >= 3 && sides <= 48,
+        "Use 3–48 sweep sides",
+      );
+      check(
+        typeof closed === "boolean" && ["none", "flat", "round"].includes(cap),
+        "Choose sweep closure and cap",
+      );
+      check(
+        Array.isArray(light) && light.length === 3,
+        "Use [x,y,z] for light",
+      );
+      if (extrude !== undefined)
+        check(
+          Array.isArray(extrude) && extrude.length === 3 && cap !== "round",
+          "Use extrude: [dx,dy,dz] with a flat or open end",
+        );
+      check(
+        typeof cast === "boolean" && typeof receive === "boolean",
+        "Pass booleans for cast and receive",
+      );
+      const station = {
+        ...(!cast ? { swCast: 0 } : {}),
+        ...(!receive ? { swReceive: 0 } : {}),
+        ...(extrude
+          ? { swSolid: 1, swDX: extrude[0], swDY: extrude[1], swDZ: extrude[2] }
+          : {}),
+        swRadius: radius,
+        swZ: z,
+        swAspect: aspect,
+        swRoll: roll,
+        swOrbit: orbit,
+        swAngle: angle,
+        swFocal: focal,
+        swLX: light[0],
+        swLY: light[1],
+        swLZ: light[2],
+        swAmbient: ambient,
+        swGloss: gloss,
+        swPitch: pitch,
+        swRibs: ribs,
+        swLine: lineWidth,
+        swInk: ink,
+        swOutline: outline,
+        swContact: contact,
+        swRidge: ridge,
+      };
+      for (const [key, value] of Object.entries(station))
+        if (value instanceof Port)
+          station[key] = scalarName(value, -1e9, 1e9, key);
+      return (color ? this.paint(color) : this).capture({
+        themesSweep: 1,
+        swIndex: "index",
+        swClosed: Number(closed),
+        swCap: ["none", "flat", "round"].indexOf(cap),
+        swSides: extrude ? 8 : sides,
+        ...station,
+      });
+    }
     // Measure all influences at the same position and apply the result once.
     // Signed distance is negative inside a closed contour. Do not clamp the
     // sum: two fully overlapping masks can reinforce or cancel each other.
@@ -890,6 +1009,103 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       return node("instances", "repeat", { ...options, source: this });
     }
   }
+  // New tracked rails are data in the document, never a mutation of the
+  // input sketch. Keys use absolute composition frames and pixel handles.
+  function morphGuide(layerId, poses, { closed = false, name = layerId } = {}) {
+    check(
+      valid(layerId) &&
+        !comp.layers[layerId] &&
+        !guides.has(layerId) &&
+        layerId !== id + "-owner" &&
+        layerId !== id + "-ink",
+      "Choose an unused guide id",
+    );
+    const count = poses?.[0]?.[1]?.length;
+    check(
+      Array.isArray(poses) &&
+        count >= (closed ? 3 : 2) &&
+        typeof closed === "boolean",
+      "Provide guide samples",
+    );
+    let last = -1;
+    const keys = poses.map(([frame, points]) => {
+      const time = tick(frame);
+      check(
+        Number.isSafeInteger(frame) &&
+          time > last &&
+          time < comp.duration &&
+          points.length === count,
+        "Use increasing composition frames and a fixed vertex count",
+      );
+      last = time;
+      return {
+        time,
+        vertices: points.map((point) => {
+          check(
+            Array.isArray(point) &&
+              [2, 6].includes(point.length) &&
+              point.every(Number.isFinite),
+            "Each point needs x, y and optional relative in and out handles",
+          );
+          const [x, y, inX = 0, inY = 0, outX = 0, outY = 0] = point;
+          return {
+            x: x / width,
+            y: y / height,
+            inX: inX / width,
+            inY: inY / height,
+            outX: outX / width,
+            outY: outY / height,
+          };
+        }),
+      };
+    });
+    const transform = {
+      x: scalar(0),
+      y: scalar(0),
+      scaleX: scalar(1),
+      scaleY: scalar(1),
+      rotation: scalar(0),
+    };
+    const group = {
+      id: "rail",
+      closed,
+      vertices: keys[0].vertices,
+      ...(keys.length > 1 ? { morph: { keys } } : {}),
+      transform,
+      trim: { start: scalar(0), end: scalar(1), offset: scalar(0) },
+      repeater: {
+        count: 1,
+        x: scalar(0),
+        y: scalar(0),
+        rotation: scalar(0),
+        scale: scalar(1),
+        opacity: scalar(1),
+      },
+    };
+    guides.set(layerId, {
+      id: layerId,
+      name,
+      start: 0,
+      duration: comp.duration,
+      hidden: true,
+      content: {
+        kind: "shape",
+        shape: "path",
+        fill: clear,
+        stroke: white,
+        strokeWidth: 1,
+        radius: 0,
+        groups: [group],
+      },
+      transform: {
+        ...transform,
+        width: scalar(width),
+        height: scalar(height),
+        opacity: scalar(1),
+      },
+    });
+    return path(layerId);
+  }
   function path(layerId, options = {}) {
     const {
       compositionId: source = compositionId,
@@ -902,7 +1118,9 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       geometryOnly = true,
       strokeIndex,
     } = options;
-    const layer = doc.compositions[source]?.layers[layerId];
+    const layer =
+      doc.compositions[source]?.layers[layerId] ??
+      (source === compositionId ? guides.get(layerId) : undefined);
     check(
       layer &&
         [!!groupId, maskIndex !== -1, !!maskId].filter(Boolean).length <= 1,
@@ -1006,6 +1224,101 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       radius: shape === "rectangle" ? radius : undefined,
     }).repeat({ count: columns * rows, columns, stepX, stepY });
   }
+  let sceneFields;
+  function scene(key, options) {
+    check(
+      !sceneFields &&
+        typeof key === "string" &&
+        /^[A-Za-z][a-zA-Z0-9_]{0,47}$/.test(key),
+      "Choose one short scene identifier per rig",
+    );
+    sceneFields = { ["themesWorld_" + key]: 1 };
+    if (options === undefined) return;
+    const {
+      yaw = 0,
+      pitch = 0,
+      roll = 0,
+      zoom = 1,
+      focal = 0,
+      target = [width / 2, height / 2, 0],
+      pan = [0, 0],
+      light = [-0.45, -0.65, 0.65],
+      shadow = 0.5,
+      softness = 1,
+      bias = 1,
+      ...extra
+    } = options;
+    check(
+      !Object.keys(extra).length,
+      "Unknown scene option " + Object.keys(extra).join(", "),
+    );
+    check(
+      Array.isArray(target) &&
+        target.length === 3 &&
+        Array.isArray(pan) &&
+        pan.length === 2 &&
+        Array.isArray(light) &&
+        light.length === 3,
+      "Use XYZ target, XY pan and XYZ light",
+    );
+    const fields = {
+      scCamera: 1,
+      scYaw: yaw,
+      scPitch: pitch,
+      scRoll: roll,
+      scZoom: zoom,
+      scFocal: focal,
+      scX: target[0],
+      scY: target[1],
+      scZ: target[2],
+      scPanX: pan[0],
+      scPanY: pan[1],
+      scLX: light[0],
+      scLY: light[1],
+      scLZ: light[2],
+      scShadow: shadow,
+      scSoft: softness,
+      scBias: bias,
+    };
+    for (const [k, value] of Object.entries(fields))
+      sceneFields[k] =
+        value instanceof Port ? scalarName(value, -1e9, 1e9, k) : value;
+  }
+  // A straight, flat rectangular receiver. The rear face can be given depth.
+  function plane({
+    x = 0,
+    y = 0,
+    w = width,
+    h = height,
+    z = 0,
+    depth = 0.01,
+    color = white,
+    cast = false,
+    receive = true,
+    ambient = 1,
+  } = {}) {
+    check(
+      [x, y, w, h, depth].every(Number.isFinite) && w > 0 && h > 0 && depth > 0,
+      "Use a positive plane size and depth",
+    );
+    return node("curve", "polylineCurve", {
+      points: [
+        [x, y + h / 2],
+        [x + w, y + h / 2],
+      ],
+      closed: false,
+    }).sweep({
+      samples: Math.min(256, Math.max(2, Math.ceil(w / 32))),
+      radius: h / 2,
+      extrude: [0, 0, -depth],
+      color,
+      ambient,
+      gloss: 0,
+      z,
+      cast,
+      receive,
+    });
+  }
   function build(output, { animatePanel = false, index } = {}) {
     check(
       index === undefined ||
@@ -1014,6 +1327,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
           index <= comp.layerOrder.length),
       "Choose a layer index within the composition",
     );
+    if (sceneFields) output = output.capture(sceneFields);
     const outputNodeId = link(output, "instances");
     const reachable = new Set([outputNodeId]);
     for (const n of [...nodes].reverse())
@@ -1077,6 +1391,16 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       .map((c) => ({ ...c, targets: [{ layerId }] }));
     check(targets.length <= 32, "Expose at most 32 sliders");
     const operations = [
+      ...Array.from(guides.values())
+        .filter((layer) =>
+          active.some(
+            (n) =>
+              n.op === "pathSource" &&
+              n.params.compositionId === compositionId &&
+              n.params.layerId === layer.id,
+          ),
+        )
+        .map((layer) => ({ type: "putLayer", compositionId, layer })),
       { type: "putVisualProgram", program },
       {
         type: "putLayer",
@@ -1171,6 +1495,9 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
   return {
     bounds,
     circleTrack,
+    scene,
+    plane,
+    morphGuide,
     sightline,
     trace,
     path,

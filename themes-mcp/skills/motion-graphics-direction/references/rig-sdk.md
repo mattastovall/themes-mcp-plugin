@@ -9,6 +9,89 @@ In the checkout, run `bun run themes-rig` and import `rig, applyRig` from `scrip
 For keyed sliders use `r.build(output, {animatePanel:true})` and pass the entire result to `applyRig`. To verify a saved panel in the checkout import `evaluateRig`. Call `const {instances, diagnostics} = await evaluateRig(doc, rigId, tick)` before and after a `keyRig` edit. A raw evaluation of the ink layer misses owner overrides. Keep the panel and check the resolved bindings. For text and artwork also render an actual frame.
 
 
+## Share depth, cast shadows and animate a camera
+
+Use `r.scene("studio", options)` once on the camera rig and `r.scene("studio")` on each other rig in the **same composition**. Build each with a unique rig id. The scene takes only opaque sweeps and planes. They can intersect, move through each other and cast real directional shadows between layers. For one rig, call scene once and return `r.stack(wall, strand, other)`. Use the [offline renderer](rig-review.md) on the saved project.
+
+```js
+// After importing readRig, saveRig and rig as in rig-review.md.
+const base = readRig("Sketch.themes")
+const back = rig(base, {id:"paper", name:"Receiver"})
+back.scene("studio")
+const wall = back.plane({z:-90, color:[.9,.88,.84,1]})
+saveRig("Sketch.themes", base, back.build(wall), "Wall.themes")
+
+const doc = readRig("Wall.themes")
+const r = rig(doc, {id:"wire", name:"Studio"})
+const orbit = r.number("orbit", 0, -35, 35, [], "Camera yaw")
+const darkness = r.number("shade", .38, 0, 1, [], "Cast shadow")
+r.scene("studio", {yaw:orbit, pitch:"6*sin(time*1.57)", focal:1600,
+  zoom:1, light:[-.45,-.65,.85], shadow:darkness, softness:4})
+const cable = r.line([[180,170],[720,380]]).sweep({
+  radius:30, z:"45*sin(time*3.14)", color:[.02,.22,.88,1]})
+saveRig("Wall.themes", doc, r.build(cable), "Result.themes")
+```
+
+- The camera looks toward negative Z. Use degrees for scene yaw, pitch and roll. Sweep roll and orbit angle use radians. Aim at `target:[x,y,z]` (default composition center at Z=0), then `pan:[dx,dy]` in output pixels. Zoom is a positive multiplier. Focal 0 gives an orthographic view. For perspective, keep every rotated vertex below 98% of focal distance. Scene projection and light override local sweep settings. Animate numeric values with Fields expressions, controls or keys.
+- Light points toward the source in world coordinates. Move it sideways to read height from the shadow offset. Set shadow 0–1, softness 0–40 in world pixels and bias near 1. Increase bias for self-shadow speckles. Reduce it if contacts detach. Each sweep defaults to cast and receive. Use `cast:false` or `receive:false` selectively. A plane defaults to receive only and fills the comp at Z=0. Extend x, y, w and h past the frame for camera moves. Keep its Z behind the lowest back surface.
+- Keep the camera rig active throughout. The top active member composites the group. Put flat artwork, titles, masks, blend effects and overlays outside the group. Each unrelated scene or untagged rig has its own depth. Imported models and arbitrary footage do not share this pass.
+- Inspect the closest crossing, the widest camera angle and the return in reverse. Change yaw without changing any paths. Check parallax on all members, including the receiver. Render once with shadow zero and once with the light on the opposite side. A shadow should move across the receiver and disappear when the caster is hidden. Check held frames at full size before committing.
+
+## Sweep a real 3D tube, rope, knot or ribbon
+
+For solid moving guides, cables, depth crossings and shaded extrusions use **sweep**. The bundled renderer and matching Themes editor turn these live Fields stations into triangles with parallel-transport frames, normals, lighting and a shared per-pixel depth buffer. No mesh bake or browser code. Older runtimes only see the carrier points. Keep the review and project on the matching runtime.
+
+```js
+const radius = r.number("tubeRadius", 11, 2, 25, [], "Thickness");
+r.number("spin", 0, -10, 10, [[0,0],[1,6.283185]], "Spin");
+const rail = r.path("guide").frame(192); // or r.path(id,{maskIndex:0})
+const cables = [[.03,.22,.8,1],[1,.38,.02,1]].map((color,i) =>
+  rail.sweep({radius, color, orbit:"tubeRadius*1.12",
+    angle:"spin+12.56637*attr_u+"+i*Math.PI,
+    z:"45*sin(6.283185*attr_u)", light:[-.5,-.8,.5], ambient:.48})
+);
+const change = r.build(r.stack(...cables), {animatePanel:true});
+```
+
+- For a single strand use `curve.sweep({samples:200,radius:14,color:[1,0,0,1]})`. For a parametric XYZ spine use `r.dotGrid(220,1,{size:1}).capture({u:"index/219"}).map({x:...,y:...}).sweep({z:"...",radius:...})`. Use index/N for closed paths. All stations must stay in path order. Set `closed:true` on each closed sweep. Avoid a duplicate endpoint. Smooth the guide before sampling.
+- Radius, z, aspect, roll, orbit, angle, pitch, ink, ambient, gloss, focal and each light component accept numbers, Fields expressions or named scalar ports. Coordinates are pixels, +Z toward viewer, Y down. Angles are radians. Orbit offsets the entire tube around the guide. Roll rotates its cross-section. For ribbons use aspect 0.06 and roll. Sides 3–48 (20 default), cap "round", "flat" or "none". Use a single focal length per group, 0 orthographic or e.g. 1300 perspective about comp center. Keep geometry behind the camera plane.
+- Color is linear RGBA. For gradients map red, green, blue on stations before sweep and omit color. Use ambient 1 and gloss 0 for flat ink. For engraved rings set pitch in pixels of 3D path length and ink in 0–1. Keep opaque strokes together in one contiguous stack, with any background, type or shadows outside it. No depth sort. For depth across layers use the same scene name on each member.
+- Measure the centerline, width, orientation and which strand comes forward at each fold. A projected offset alone leaves depth ambiguous. Fit Z independently. Leave at least a diameter of separation at crossings. For a knot alternate high and low at successive visits, vary orbit angle separately from the spine height and close on whole turns. Check the exact same crossings before and after a reversal and inspect a thickness change.
+
+### Extrude a stroke in a fixed direction
+
+For a folded sheet or a stroke with a deep side wall use a single oblique rectangular solid. Keep the front edge coincident with its guide. Offset the rear edge by XYZ in composition pixels. Perspective makes the offset change across the image. Key the amount down to zero as it unwinds. Avoid a stack of thin strokes that leaves stripes at wide separations.
+
+```js
+const axis = r.path("edge").frame(220);
+r.number("amount",1,0,2,[],"Extrusion");
+const shared = {radius:6, focal:800, cap:"flat", ambient:1, gloss:0};
+const wall = axis.sweep({...shared, color:[.75,0,0,1],
+  extrude:["80*amount",0,"-160*amount"]});
+const edge = axis.sweep({...shared, z:.2, aspect:.02, color:[1,1,1,1]});
+const ink = r.stack(wall,edge);
+```
+
+An oblique section has four hard faces and flat or open ends. Supply the same focal length to both sweeps. Roll turns the width axis around the tangent. Use aspect on round or elliptical sections only.
+
+### Track an editable 3D spine from video
+
+Start with `r.path(id)` for existing paths, masks or guide groups. If a driver is missing, track its control vertices in composition pixels. Use `const rail = r.morphGuide("rail", [[0,[[30,60],[120,40],[210,60]]],[24,[[30,60],[120,110],[210,60]]]])` and then `rail.sweep({radius:12})`. Each pose is an absolute composition frame with matching point count and order. Each point is [x,y] or [x,y,inX,inY,outX,outY] with handle offsets in pixels. Pass `{closed:true}` as the third argument for a loop. The hidden shape layer is saved automatically when the graph uses it. Do not also pass it to saveRig. Set closed on the sweep too.
+
+Use reference frames before, at and after changes of direction. Interpolate the unwrapped rotation angle of a coiling path. Blending projected XY halfway through a half-turn can collapse the coil. Check the moving foreground separately from the background. For solid tubes, use measured center coordinates directly. A shading pass often has a screen offset that would shift the whole tube if applied to its centerline.
+
+### Bind several existing strands to an editable guide
+
+Keep an unmodified rest curve. Build a second curve from the visible, adjustable rail. On each **ordered** strand call `strand.bindGuide(rest, rail).sweep({radius:10})`. Each station carries its along-tangent and normal offset into the new frame. For example `{strength:0.5}` as the third argument applies half the displacement. The paths must have matching directions and starting seams. Use the same station order on both rails. Hide the rest guide, then bend the live one and verify every attached strand moves. Preserve attr_u before binding if your expressions use it. Binding replaces path attributes.
+
+### Contact, outlines and moving ribs
+
+Start with a plain sweep. Compare contact silhouettes against the source before adding detail. Use `contact:.8` for depth-based screen-space darkening where an upper fold passes over a lower one. Use `outline:1.5` for a thin dark rim in pixels. Both default to zero. Contact uses the visible depth buffer, so it cannot cast a shadow on another layer. Keep stacks contiguous. Use a broad offset low-opacity guide stroke behind the stack for a paper shadow.
+
+For beaded loops try `{closed:true, ribs:120, ridge:7, ink:.92, lineWidth:2, outline:1.5, contact:.7}`. Adjust **ribs** for a fixed count that travels with a stretching strand. **pitch** fixes spacing instead, rounding the count on closed paths. Choose one. Set **ridge** in pixels to bow each line around the tube toward or away from the viewer. Reverse its sign if the arcs face the wrong way. Use **lineWidth** for the width of the dark line at half intensity. This detail lives on the 3D surface. Overlaying painted disks can reintroduce end caps wherever the depth order reverses. Inspect the closing span at high zoom and play through the tightest reversal.
+
+For two winding strands first check whether one stays still. A stationary rail plus a second path moving around it calls for a single offset. For screen-space offsets use mapped X/Y and derive a companion Z field from the relative direction of the offset and tangent. For a rotating bundle in space use orbit and angle on a shared rail. Keep a real driver underneath any visible guide marks. A traced guide overlay that cannot steer the motion is only decoration.
+
 ## Animate round handles
 
 Use `const moved=r.circleTrack("handle",[[0,250,150,80],[20,260,170,54]])` for a flat ellipse. Each sample supplies composition frame, center X, center Y and diameter in pixels. Pass the returned layer in the last array of saveRig. This replaces position and size animation on the copy. Include the first pose and both ends of each hold. Times use the document rate. The source stays editable.

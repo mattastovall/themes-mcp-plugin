@@ -1,4 +1,4 @@
-// Offline .themes review for 2D rigs. This module only runs in its own Node
+// Offline .themes review for Fields rigs and 3D sweeps. This module only runs in its own Node
 // process. The editor provides the document reader, Fields evaluator and Skia.
 import { gunzipSync } from "node:zlib";
 import { mkdtemp, writeFile, readFile, rm, link } from "node:fs/promises";
@@ -301,7 +301,7 @@ async function render(api, input, output) {
     }
     return {
       output,
-      renderer: "Themes Skia 2D",
+      renderer: "Themes Skia + Fields",
       audio: false,
       frames: count,
       rate,
@@ -314,7 +314,7 @@ async function render(api, input, output) {
 async function main([input, output, ...rest]) {
   if (input === "--help")
     return console.log(
-      "node rig-render.mjs INPUT.themes OUTPUT.mp4 (silent 2D preview) or rig INPUT.themes [CHANGE.json OUTPUT.themes]",
+      "node rig-render.mjs INPUT.themes OUTPUT.mp4 (silent Fields preview) or rig INPUT.themes [CHANGE.json OUTPUT.themes]",
     );
   const api = await loadRuntime();
   if (input === "rig")
