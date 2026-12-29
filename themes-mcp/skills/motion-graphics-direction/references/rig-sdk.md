@@ -33,6 +33,23 @@ const result = r.build(cells, {animatePanel:true});
 - For **N marks with pinned ends**, fit N−1 gaps. On a straight rail, each gap begins at `attr_pathX-0.5*attr_pathTX*attr_pathScale` and the corresponding Y expression. Reset both scales for the markers and append the final endpoint once. Blend from uniform to weighted spacing by mixing `index/(N-1)` with `attr_spanStart` before interpolating between handles. This avoids a separate sum for each prefix.
 - `attr_spanStart` and `attr_spanEnd` are fractions of total length. `attr_pathScale` is the allocated width in pixels. On a bend the widths meet in arc length. Check the silhouettes at tight turns and at the closed seam. Test min/max weights and a changed guide after reopening.
 
+For a horizontal gradient across each cell, use square unit sprites and repeat the fitted row in place with `{count:steps, columns:steps, stepX:0, stepY:0}`. The cell index changes fastest. Capture `u` as `(floor(index/cellCount)+0.5)/steps` with numeric counts substituted. Offset each strip along the tangent by `(attr_u-0.5)*attr_pathScale`. Its width is the allocated width divided by steps plus a small measured overlap for antialiasing. For an ellipse multiply the height by `sqrt(4*attr_u*(1-attr_u))`. Test both ends of the color ramp, the widest cell and a subpixel joint. A strip layout approximates a continuous fill.
+
+## Bound a live driver before projecting it
+
+If a handle should stay within a circular range, limit the point used by the graph. Keep its original layer editable. Supply numbers or Fields expressions. A negative animated radius collapses to the center.
+
+```js
+const rim = r.path("rim");
+const pole = r.dotGrid(1,1,{size:1})
+  .atCenter(rim).capture({cx:"x",cy:"y"})
+  .field(rim).capture({rad:"attr_pathLength/6.283185307"})
+  .atCenter(r.path("pole"))
+  .clampRadius({centerX:"attr_cx", centerY:"attr_cy", radius:"attr_rad"});
+```
+
+For a wire sphere, apply this to both poles before deriving depth. Divide the centered coordinates by the radius, then use `sqrt(max(0,1-u*u-v*v))` for depth. Generate the wire samples and intersection marks with the same projection. Start each loop on the hidden side to avoid a chord across the visible face. A filtered curve needs at least two points. If an entire loop can disappear, keep valid geometry and hide its paint. Test a pole outside the rim, an edge-on pose, and a smaller rim on a saved copy.
+
 ## Aim and measure between live handles
 
 Repeat uses of a plain path and its center share geometry. Reuse a single handle variable for masked paths. When approaching 128 nodes, branch after the common measurements and vary only the final paint or offset.

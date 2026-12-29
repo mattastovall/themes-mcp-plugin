@@ -26,7 +26,7 @@ Keep anchor, travel, stagger and settle editable. Compare a weak transition with
 
 At 30 fps, reveal “LOCKED” as a bolt slides. Clear the last letter and click at contact on frame 90. Hold the mask through frame 121 even on rebound. Scrub back to verify.
 
-For fitted widths and gaps (fitIntervals), wave frequency, amplitude, intersections and soft masks see [rig SDK](references/rig-sdk.md). See [examples](examples/path-studies.mjs) and discover [path rigs](references/path-rigs.md) via `themes_animation_discover` category `preset`.
+For radial limits (clampRadius), fitted widths and gaps (fitIntervals), wave frequency, amplitude, intersections and soft masks see [rig SDK](references/rig-sdk.md). See [examples](examples/path-studies.mjs) and discover [path rigs](references/path-rigs.md) via `themes_animation_discover` category `preset`.
 
 ## Keep one object in view through a transformation
 

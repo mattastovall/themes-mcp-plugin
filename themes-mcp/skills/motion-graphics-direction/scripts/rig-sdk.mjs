@@ -635,6 +635,29 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         curve,
       });
     }
+    // Project live drivers onto the disk before deriving depth or filtering
+    // visible curves. Leave their editable source keys untouched.
+    clampRadius({ centerX, centerY, radius }) {
+      for (const v of [centerX, centerY, radius])
+        check(
+          Number.isFinite(v) || (typeof v === "string" && v.trim()),
+          "Use numbers or Fields expressions for the center and radius",
+        );
+      check(
+        typeof radius !== "number" || radius >= 0,
+        "Use a nonnegative radius",
+      );
+      const factor =
+        "max(0,attr_limitR)/max(0.000001,max(attr_limitR,distance(x,y,attr_limitX,attr_limitY)))";
+      return this.capture({
+        limitX: String(centerX),
+        limitY: String(centerY),
+        limitR: String(radius),
+      }).map({
+        x: "attr_limitX+(x-attr_limitX)*" + factor,
+        y: "attr_limitY+(y-attr_limitY)*" + factor,
+      });
+    }
     // A unit sprite represents one interval. The slide solver already
     // measures the rail and normalizes advances in source order each frame.
     fitIntervals(curve, { weight = 1, height = 1 } = {}) {
