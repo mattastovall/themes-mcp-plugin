@@ -110,7 +110,25 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     channels = {},
     refs = new WeakMap(),
     diameters = new WeakMap(),
+    strokeColors = new Map(),
     plainPaths = new Map();
+  // Wireframes often have dozens of paths but only two or three inks.
+  function strokeColor(value) {
+    if (value instanceof Port) {
+      link(value, "color");
+      return value;
+    }
+    check(
+      Array.isArray(value) &&
+        value.length === 4 &&
+        value.every(Number.isFinite),
+      "Use an RGBA array or a color port",
+    );
+    const key = value.join(",");
+    if (!strokeColors.has(key))
+      strokeColors.set(key, node("color", "color", { value }));
+    return strokeColors.get(key);
+  }
   function link(ref, kind) {
     const entry = refs.get(ref);
     check(
@@ -486,8 +504,8 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         curve: this,
         samples,
         strokeWidth,
-        fill: node("color", "color", { value: clear }),
-        stroke: node("color", "color", { value: color }),
+        fill: strokeColor(clear),
+        stroke: strokeColor(color),
       });
     }
     spring({ samples = 64, closed = false, ...options } = {}) {
@@ -511,6 +529,17 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         })
         .curve(closed);
     }
+  }
+  function expressions(fields) {
+    return Object.fromEntries(
+      Object.entries(fields).map(([name, value]) => {
+        check(
+          Number.isFinite(value) || (typeof value === "string" && value.trim()),
+          "Use a finite number or Fields expression for " + name,
+        );
+        return [name, String(value)];
+      }),
+    );
   }
   class Items extends Port {
     // Measure all influences at the same position and apply the result once.
@@ -605,6 +634,102 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         y: "y+attr_ny*attr_normalOffset",
       });
     }
+    // Repeat a sampled spine around its local normal. Keep depth unsorted
+    // until the caller has stacked every paint pass of every strand.
+    strands({
+      samples,
+      count = 2,
+      radius,
+      phase = 0,
+      depth = 0,
+      nx = "attr_nx",
+      ny = "attr_ny",
+    } = {}) {
+      check(
+        Number.isInteger(samples) &&
+          samples > 0 &&
+          Number.isInteger(count) &&
+          count >= 2 &&
+          count * samples <= 100000,
+        "Specify the samples per strand and at least two strands (100000 points total)",
+      );
+      for (const v of [radius, phase, depth, nx, ny])
+        check(
+          Number.isFinite(v) || (typeof v === "string" && v.trim()),
+          "Use numbers or Fields expressions for strand parameters",
+        );
+      return this.capture({
+        strandNX: String(nx),
+        strandNY: String(ny),
+        strandRadius: String(radius),
+        strandPhase: String(phase),
+        strandBase: String(depth),
+      })
+        .repeat({ count, columns: 1, stepX: 0, stepY: 0 })
+        .capture({ strand: "floor(index/" + samples + ")" })
+        .capture({
+          strandAngle: "attr_strandPhase+attr_strand*6.28318530718/" + count,
+        })
+        .capture({
+          front: "sin(attr_strandAngle)",
+          strandOffset:
+            "attr_strandRadius*cos(attr_strandAngle)/max(0.000001,distance(attr_strandNX,attr_strandNY,0,0))",
+        })
+        .capture({ depth: "attr_strandBase+attr_front" })
+        .map({
+          x: "x+attr_strandNX*attr_strandOffset",
+          y: "y+attr_strandNY*attr_strandOffset",
+        });
+    }
+    // Build an open seam instead of tracing the entire disk. Each mark
+    // follows the local tangent, independently of the direction of depth
+    // change. Use unit point sprites and sort with the tube after painting.
+    beadSeams({ points, diameter, lift = 0.44 } = {}) {
+      check(
+        Number.isInteger(points) && points > 0 && 7 * points <= 100000,
+        "Use the total strand point count (1–14285)",
+      );
+      for (const v of [diameter, lift])
+        check(
+          Number.isFinite(v) ? v >= 0 : typeof v === "string" && v.trim(),
+          "Use nonnegative numbers or Fields expressions for seam diameter and lift",
+        );
+      // The existing strand normal is (-dy,dx). Recover the heading by
+      // reducing each half-plane to a bounded half-angle slope.
+      return this.capture({
+        seamLen: "distance(attr_strandNX,attr_strandNY,0,0)+0.000001",
+        seamD: String(diameter),
+        seamZ: String(lift),
+      })
+        .capture({
+          seamSlope: "-attr_strandNX/(attr_seamLen+abs(attr_strandNY))",
+          seamWest: "ceil(clamp(-attr_strandNY,0,1))",
+        })
+        .capture({
+          seamAngle: "attr_seamSlope*(45+15.64*(1-abs(attr_seamSlope)))",
+        })
+        .repeat({ count: 7, columns: 1, stepX: 0, stepY: 0 })
+        .capture({
+          seamStep: "floor(index/" + points + ")-3",
+          depth: "attr_depth+attr_seamZ",
+        })
+        .capture({
+          seamX:
+            "(0.101-attr_seamStep*attr_seamStep*0.026)*attr_seamD/attr_seamLen",
+          seamY: "attr_seamStep*0.13*attr_seamD/attr_seamLen",
+        })
+        .map({
+          rotation:
+            "180*attr_seamWest+(1-2*attr_seamWest)*2*attr_seamAngle+attr_seamStep*18",
+          scaleX: "max(0.0001,attr_seamD*0.069)",
+          scaleY:
+            "max(0.0001,attr_seamD*(0.197+attr_seamStep*attr_seamStep*0.010))",
+          x: "x+attr_strandNY*attr_seamX+attr_strandNX*attr_seamY",
+          y: "y-attr_strandNX*attr_seamX+attr_strandNY*attr_seamY",
+          opacity:
+            "clamp(attr_seamD*10000,0,1)*clamp((attr_seamLen-0.000001)*10000,0,1)",
+        });
+    }
     sort(key, descending = false) {
       return node("instances", "sort", { source: this, key, descending });
     }
@@ -658,6 +783,55 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         y: "attr_limitY+(y-attr_limitY)*" + factor,
       });
     }
+    // Map a centered unit disk through the two displacement vectors
+    // (a,b) and (c,d). Eigenvectors of J Jᵀ give the projected ellipse.
+    affineDisk({ a = 1, b = 0, c = 0, d = 1, diameter = 1 } = {}) {
+      for (const v of [a, b, c, d, diameter])
+        check(
+          Number.isFinite(v) || (typeof v === "string" && v.trim()),
+          "Use numbers or Fields expressions for the disk projection",
+        );
+      check(
+        typeof diameter !== "number" || diameter >= 0,
+        "Use a nonnegative diameter",
+      );
+      // Fields has no atan2. Reduce the half angle to a slope in [-1,1]
+      // and approximate atan there, then restore the vertical quadrant.
+      const atan =
+        "attr_diskR*(0.999866+attr_diskZ*(-0.3302995+attr_diskZ*(0.180141+attr_diskZ*(-0.085133+0.0208351*attr_diskZ))))*57.29577951";
+      return this.capture({
+        diskA: String(a),
+        diskB: String(b),
+        diskC: String(c),
+        diskD: String(d),
+        diskSize: String(diameter),
+      })
+        .capture({
+          diskXX: "attr_diskA*attr_diskA+attr_diskC*attr_diskC",
+          diskYY: "attr_diskB*attr_diskB+attr_diskD*attr_diskD",
+          diskXY: "attr_diskA*attr_diskB+attr_diskC*attr_diskD",
+          diskDet: "abs(attr_diskA*attr_diskD-attr_diskB*attr_diskC)",
+        })
+        .capture({
+          diskDiff: "attr_diskXX-attr_diskYY",
+          diskGap: "distance(attr_diskXX,2*attr_diskXY,attr_diskYY,0)",
+        })
+        .capture({
+          diskMajor: "sqrt((attr_diskXX+attr_diskYY+attr_diskGap)/2)",
+          diskR:
+            "2*attr_diskXY/max(0.000000001,attr_diskGap+abs(attr_diskDiff))",
+          diskFlip: "ceil(clamp(-attr_diskDiff,0,1))",
+          diskSign: "1-2*ceil(clamp(-attr_diskXY,0,1))",
+        })
+        .capture({ diskZ: "attr_diskR*attr_diskR" })
+        .map({
+          scaleX: "max(0.0001,attr_diskSize*attr_diskMajor)",
+          scaleY:
+            "max(0.0001,attr_diskSize*attr_diskDet/max(0.000000001,attr_diskMajor))",
+          rotation:
+            "90*attr_diskFlip*attr_diskSign+(1-2*attr_diskFlip)*" + atan,
+        });
+    }
     // A unit sprite represents one interval. The slide solver already
     // measures the rail and normalizes advances in source order each frame.
     fitIntervals(curve, { weight = 1, height = 1 } = {}) {
@@ -698,10 +872,16 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       return node("curve", "instancesToCurve", { source: this, closed });
     }
     map(fields) {
-      return node("instances", "map", { source: this, fields });
+      return node("instances", "map", {
+        source: this,
+        fields: expressions(fields),
+      });
     }
     capture(fields) {
-      return node("instances", "capture", { source: this, fields });
+      return node("instances", "capture", {
+        source: this,
+        fields: expressions(fields),
+      });
     }
     paint(fill, opacity = 1) {
       return node("instances", "paint", { source: this, fill, opacity });

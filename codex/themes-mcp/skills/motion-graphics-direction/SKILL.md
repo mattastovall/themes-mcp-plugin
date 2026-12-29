@@ -1,6 +1,6 @@
 ---
 name: motion-graphics-direction
-description: Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
+description: Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, wireframes, projected dot grids, braided strands, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
 ---
 For editable .themes rigs use [rig SDK](references/rig-sdk.md). For reference matches [render, inspect and revise](references/rig-review.md). Checkout: `bun run themes-rig`. For new browser animations and 3D use `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). For generated assets use themes_list_models. For source-led movement read image-video-production.
 # Choreograph graphic layers
@@ -26,7 +26,7 @@ Keep anchor, travel, stagger and settle editable. Compare a weak transition with
 
 At 30 fps, reveal “LOCKED” as a bolt slides. Clear the last letter and click at contact on frame 90. Hold the mask through frame 121 even on rebound. Scrub back to verify.
 
-For radial limits (clampRadius), fitted widths and gaps (fitIntervals), wave frequency, amplitude, intersections and soft masks see [rig SDK](references/rig-sdk.md). See [examples](examples/path-studies.mjs) and discover [path rigs](references/path-rigs.md) via `themes_animation_discover` category `preset`.
+For projected circles (affineDisk), braids and knots (strands), wire meshes (stroke), radial limits (clampRadius), fitted widths and gaps (fitIntervals), wave frequency, amplitude, intersections and soft masks see [rig SDK](references/rig-sdk.md). See [examples](examples/path-studies.mjs) and discover [path rigs](references/path-rigs.md) via `themes_animation_discover` category `preset`.
 
 ## Keep one object in view through a transformation
 

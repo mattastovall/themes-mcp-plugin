@@ -44,6 +44,14 @@ To compare an existing movie without rendering again, import compareRig from the
 
 In the handoff distinguish actual viewed frames, full-speed playback and editor interaction. Identify which correction worked, the remaining discrepancy and the best editable file. Keep the comparison available for review.
 
+## Verify a saved control in the editor
+
+When the editor is available, open a disposable copy, select the rig layer and open Motion rigs. Pause at a frame with a visible response. Drag the numeric value horizontally and hold it. Compare the canvas before, during and after release. Alt gives finer movement. Check the numeric value and the picture independently. A label can move while the canvas stays frozen.
+
+Undo once, then repeat the drag and press Escape before releasing. Both should restore the starting image. Make a fresh edit, save and reopen, and check the same frame and nearby keys. Report which controls you actually dragged. If only the offline renderer is available, verify changed project copies through it and identify editor interaction as untested.
+
+For dense geometry compare separate crops of a crossing, the outer silhouette and a stationary patch. Background changes can dominate a whole-frame difference. Check adjacent frames on both sides of the largest discrepancy, including reverse playback. Preserve the first render and the revision even if the new shading gets worse.
+
 ## When the render disagrees with the geometry
 
 - Missing handles or labels can be a paint order issue. For a ring behind its controls use `r.build(ink, {index: 0, animatePanel: true})`. Confirm that each dot stays visible on the painted stroke.

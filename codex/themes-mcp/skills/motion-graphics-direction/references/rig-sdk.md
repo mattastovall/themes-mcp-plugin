@@ -35,6 +35,57 @@ const result = r.build(cells, {animatePanel:true});
 
 For a horizontal gradient across each cell, use square unit sprites and repeat the fitted row in place with `{count:steps, columns:steps, stepX:0, stepY:0}`. The cell index changes fastest. Capture `u` as `(floor(index/cellCount)+0.5)/steps` with numeric counts substituted. Offset each strip along the tangent by `(attr_u-0.5)*attr_pathScale`. Its width is the allocated width divided by steps plus a small measured overlap for antialiasing. For an ellipse multiply the height by `sqrt(4*attr_u*(1-attr_u))`. Test both ends of the color ramp, the widest cell and a subpixel joint. A strip layout approximates a continuous fill.
 
+## Project dots and wire meshes
+
+Use one coordinate system for the guide and the point where you measure falloff. A screen-space rectangle crossing a tilted card stays rectangular on screen. For a mask painted onto the card, measure in card coordinates before projecting. Check the near and far rows separately.
+
+A circle becomes an ellipse under a local transform. Start with centered unit dots. After projecting their centers, supply the screen displacement per unit along each local axis, (a,b) and (c,d), in Canvas order. These can be expressions. For perspective they vary by row and column. For example, with u and v in card space and positive perspective denominator:
+
+```js
+const projected = r.dotGrid(9, 9, {size:1})
+  .capture({u:"index-9*floor(index/9)-4", v:"floor(index/9)-4"})
+  .capture({z:"1/(1-0.08*attr_v)"})
+  .map({x:"480+50*attr_u*attr_z", y:"230+28*attr_v*attr_z"})
+  .affineDisk({a:"50*attr_z", b:0, c:"4*attr_u*attr_z*attr_z",
+               d:"28*attr_z*attr_z", diameter:0.6});
+```
+
+This replaces rotation and both scales while retaining each center. The projection is local, so large dots near a vanishing point can still drift. Keep the denominator away from zero. For a true disappearance also set opacity to zero. The minimum axis scale is 0.0001.
+
+For wireframes compute positions and visibility once on a shared grid. Capture a row number before filtering. Use `grid.range("row", i, i).curve().stroke(2, rgba, samples)` for each contiguous line and stack the results. Repeated RGBA values share nodes within a rig. Split disjoint visible runs so a stroke cannot bridge hidden points. Test near tangency and give an entirely hidden row two distinct offscreen samples if it would otherwise collapse.
+
+## Weave strands along a spine
+
+```js
+const n = 96;
+const strands = r.path("guide").frame(n).strands({
+  samples:n, count:4, radius:12,
+  phase:"attr_u*6.2831853+time*0.8",
+  depth:"3*sin(attr_u*18.849556)"
+});
+const ink = r.stack(
+  strands.map({scaleX:16,scaleY:16}).paint([0.04,0.03,0.02,1]),
+  strands.map({scaleX:12,scaleY:12}).paint([0.85,0.8,0.72,1])
+).sort("depth");
+```
+
+Use the actual point count before repeat for `samples`. Phase is in radians and radius in pixels. A custom spine can pass `nx:"-attr_dy", ny:"attr_dx"` from a captured tangent. A zero normal holds the center. Each point retains `attr_strand` (zero based), `attr_strandAngle`, `attr_front` (−1 to 1) and `attr_depth` (base depth plus front). Choose the sign from a real crossing. A base depth difference greater than two keeps the front bundle clear of the rear one.
+
+For tightly packed beads the painter can expose a full circle where depth reverses. Draw the body as a continuous tube and add open seams in its local tangent frame. Use unit sprites from `strands`. Pass the number of points across **all** strands before any filter. For a four-strand trefoil use a base depth such as `2.3*sin(3*attr_u*6.2831853+phase)`. Align its extrema to the actual crossings.
+
+```js
+const rim = strands.map({scaleX:30, scaleY:30})
+  .paint([0.03,0.02,0.02,1]).capture({depth:"attr_depth-0.54"});
+const body = strands.map({scaleX:25, scaleY:25}).paint([0.78,0.72,0.65,1]);
+const seams = strands.beadSeams({points:4*n, diameter:30, lift:0.44})
+  .paint([0.03,0.02,0.02,1]);
+const tube = r.stack(rim,body,seams).sort("depth");
+```
+
+Each seam uses seven short oval sprites. Keep the rim behind nearby faces and lift the seam above them. At crossings leave more depth between the bundles than the combined offsets plus the two strand radii in depth units. Check thickness extremes and twist in both directions. Use a small offset shadow between the two bundles for contact, separate from the shadow on the paper. Start at low density when tuning. A high instance count can slow interactive preview.
+
+Paint cast shadows first. Sort all bead outlines, faces and highlights together, once. Keep equal-depth passes in drawing order. For a closed path, match the end phase and avoid double painting the seam. Inspect a full turn for isolated round caps where depth reverses. Adjust phase or the shared depth profile if caps march over a crossing. Preserve shading at the back of the tube even when the front looks too dark.
+
 ## Bound a live driver before projecting it
 
 If a handle should stay within a circular range, limit the point used by the graph. Keep its original layer editable. Supply numbers or Fields expressions. A negative animated radius collapses to the center.
