@@ -278,12 +278,11 @@ button.primary:hover:not(:disabled) {
   flex: 1;
   border-radius: 0;
   color: var(--color-07);
-  border-bottom: 2px solid transparent;
 }
 .tabs button[aria-pressed="true"] {
   background: transparent;
   color: var(--color-11);
-  border-color: currentColor;
+  font-weight: 600;
 }
 .scope {
   justify-content: space-between;

@@ -11,9 +11,13 @@ Review before previews and after revisions. Inspection grants no permission to e
 2. Inspect overview images and motionSheet together. Before paid review check joins via get_sync_window or separate get_frames, get_audio and get_timeline. Report missing sound. Distinguish Gemini listening from measurements.
 
 3. Include detail around each key join in the review request itself. Earlier frame pulls do not transfer. Reject criteria or repairs that add requirements. For ambiguous intent, report the alternatives conditionally.
-4. Show owned results once with `themes_present_video_review`, even without paid analysis. Report limitations and actual charges.
+4. Lead previews and revisions with the inline review player. Use themes_present for saved HTTPS videos. In Codex use Visualize with `node scripts/edit-update.mjs --video FILE NEW_PRIVATE_DIRECTORY --inline` in themes-mcp for local movies. Show the inline player for direct feedback. Fall back to its board. Keep the MP4 secondary. Report limitations and charges.
 
 In Codex functions.exec play the WAV separately via `for (const block of r.content) if (block.type==="audio") audio(block)`. If omitted try get_audio directly. Count only new charges.
+
+## Show the edit as it develops
+
+For longer edits report the first useful finding and first reviewed change with time, effect and next check. Keep labels stable and blind tests blind. Link the [reviewed moment](../themes-mcp/references/video-observation.md#share-a-local-edit-update) when allowed. Otherwise describe the check.
 
 ## Find the tools
 
@@ -97,22 +101,8 @@ For formal repair review use phase verify_repair with the new whole video, its p
 
 ## Present the result
 
-Call `themes_present_video_review` once with threadId and videos. Include each source, sourceSha256, label and optional focusMs. For completed Gemini results set reviewRequestId to results[i].requestId for that thread and revision. For direct review supply your full critique input under critique. Omit both for ungraded measurements. Never invent a pass. Default inline or set displayMode to fullscreen for a side panel. Placement varies. Try discovery if missing. If display fails give timed findings in text. Never expose playback URLs or upload local files for display.
+For inspection reports call `themes_present_video_review` once with threadId and videos (source, sourceSha256, label, optional focusMs). Pass reviewRequestId from the matching completed Gemini result or your full critique under critique. Omit both for measurements. Never invent a pass. Default inline, displayMode fullscreen for a panel where supported. Discover missing tools. On failure give timed findings. Protect playback URLs.
 
 ## Offline inspection
 
-Set S to the installed `skills/themes-mcp/scripts` path. Use a private directory per revision, Node 22+, FFmpeg and ffprobe. Browser speech needs Chrome and playwright-core. Skip both speech commands unless authorized to prepare verified assets online for local use.
-
-```sh
-node "$S/transcribe-browser.mjs" whisper --prepare
-node "$S/transcribe-browser.mjs" whisper movie.mp4 review
-node "$S/observe-video.mjs" movie.mp4 review overview
-# Interactive graph via uv or THEMES_MOTION_PYTHON with OpenCV and NumPy
-node "$S/observe-video.mjs" movie.mp4 review motion_sheet
-node "$S/observe-video.mjs" movie.mp4 review get_transcript 1250 2450
-node "$S/observe-video.mjs" movie.mp4 review get_timeline 1250 2450 1800
-node "$S/observe-video.mjs" movie.mp4 review get_frames 1550 2050 24 640
-node "$S/observe-video.mjs" movie.mp4 review get_audio 1250 2450
-```
-
-Inspect images and SVG. Play the WAV and movie. Browser Whisper Tiny estimates English words. Substitute sano in both commands for rough English chunks. Use WebAssembly and verify noisy speech. Flag gaps and request missing evidence. Never upload private files as a fallback.
+Use [local commands](../themes-mcp/references/video-observation.md#work-locally) from skills/themes-mcp with Node 22+, FFmpeg and ffprobe. Run `node scripts/observe-video.mjs movie.mp4 review overview` per revision. Inspect images and SVG and play WAV and movie. Browser speech requires approval for online setup. Verify draft transcripts by ear. Never upload private video for display.

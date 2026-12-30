@@ -10,6 +10,8 @@ For source timing, repeated exposures and abrupt changes, use [frame keys and ho
 
 # Editable Themes animation
 
+For original pixel effects, new geometry or cached simulations, use [programmable effects](../motion-graphics-direction/references/programmable-effects.md). Try native primitives first, then compile, render, compare and revise the editable effect before saving.
+
 Use this for an editable .themes file (THEMES01, adcut-composition/v1). Start with the [native build and review loop](../motion-graphics-direction/references/rig-review.md). Read the [rig SDK](../motion-graphics-direction/references/rig-sdk.md) before choosing the graph. Both work from the installed plugin. For any reference, [inspect changing properties](../motion-graphics-direction/references/rig-review.md#inspect-changing-properties) before building. Compare the main shape, smaller moving details and timing separately. Reopen, render and check the worst frames again after the edit.
 
 Set S to the adjacent motion-graphics-direction folder. Import readRig and saveRig from [rig-review.mjs](../motion-graphics-direction/scripts/rig-review.mjs) and rig from [rig-sdk.mjs](../motion-graphics-direction/scripts/rig-sdk.mjs). Try readRig on the supplied sketch first. The plugin includes the offline renderer for 2D rigs and 3D sweeps. Use the linked scripts directly with Node 20+, ffmpeg and ffprobe. No separate themes-render command is needed.

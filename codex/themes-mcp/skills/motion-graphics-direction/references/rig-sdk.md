@@ -1,5 +1,7 @@
 # How to construct a motion rig
 
+Use [programmable effects](programmable-effects.md) for custom SkSL, multipass sampling, procedural geometry, Python frame caches and a searchable local template library.
+
 **Working from a reference or outside the checkout?** Follow [render, inspect and revise](rig-review.md) for installed-plugin project I/O, native playback and a visual comparison after each change.
 
 Use the [local JS module](../scripts/rig-sdk.mjs) and [six executable studies](../examples/rig-studies.mjs) from this skill. Node or Bun can import the module directly. The result is ordinary editable Themes Fields JSON. A saved cut needs no JS callback. Check the target runtime with `themes_animation_discover` for each unfamiliar field, its units, inputs and limits. The [path rig notes](path-rigs.md) explain guide selection and named shortcuts.

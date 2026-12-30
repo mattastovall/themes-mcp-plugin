@@ -183,9 +183,7 @@ export function findRecurrence(rows, properties, side = "reference") {
   const strength = (p) => (p[side]?.range ?? 0) / (p.tolerance || 1);
   const requested = properties.filter((p) => p.requested);
   const ranked = (requested.length ? requested : [...properties]).sort(
-    (a, b) =>
-      strength(b) - strength(a) ||
-      a.key.localeCompare(b.key),
+    (a, b) => strength(b) - strength(a) || a.key.localeCompare(b.key),
   );
   for (const p of ranked) {
     const s = p[side];
@@ -244,6 +242,52 @@ export function findRecurrence(rows, properties, side = "reference") {
     };
   }
   return null;
+}
+
+// Repeating occupancy or brightness can conceal a change of identity,
+// orientation or color. Test the already decoded crop at the proposed lag
+// and its multiples. Compare all candidates on the same exposure pairs.
+export function checkPictureReturn(
+  rows,
+  interval,
+  bytes,
+  { width, height, panes = 1, pane = 0 },
+) {
+  const lag = interval.samples;
+  const maxLag = Math.floor((2 * rows.length) / 3);
+  const count = Math.min(4, Math.floor(maxLag / lag));
+  const pairs = rows.length - count * lag;
+  const rowSize = width * panes * 3,
+    size = height * rowSize;
+  const candidates = [];
+  for (let k = 1; k <= count; k++) {
+    const step = k * lag,
+      delta = step * size;
+    let total = 0;
+    for (let i = 0; i < pairs; i++) {
+      for (let y = 0; y < height; y++) {
+        const start = i * size + y * rowSize + pane * width * 3;
+        for (let j = start; j < start + width * 3; j++)
+          total += Math.abs(bytes[j] - bytes[j + delta]);
+      }
+    }
+    candidates.push({
+      samples: step,
+      to: rows[step].index,
+      ms: rows[step].ms - rows[0].ms,
+      meanRgbError:
+        Math.round((100 * total) / (pairs * width * height * 3)) / 100,
+    });
+  }
+  const first = candidates[0];
+  const closer = candidates
+    .slice(1)
+    .find(
+      (c) =>
+        c.meanRgbError < first.meanRgbError * 0.55 &&
+        first.meanRgbError - c.meanRgbError > 2,
+    );
+  return { pairs, candidates, closer: closer?.to ?? null };
 }
 
 export function inspectMotion(file, options = {}) {
@@ -476,9 +520,29 @@ export function inspectMotion(file, options = {}) {
         render: recurrence.render?.ms ?? null,
       });
   }
+  for (const [pane, side] of ["reference", "render"].entries()) {
+    const interval = recurrence[side];
+    if (!interval) continue;
+    interval.picture = checkPictureReturn(rows[pane], interval, bytes, {
+      width: w,
+      height: h,
+      panes,
+      pane,
+    });
+    if (interval.picture.closer != null)
+      findings.unshift({
+        key: "recurrence." + side,
+        status: "check longer picture return",
+        at: {
+          index: interval.picture.closer,
+          ms: rows[pane].find((row) => row.index === interval.picture.closer)
+            .ms,
+        },
+      });
+  }
   const returns = Object.values(recurrence)
     .filter(Boolean)
-    .flatMap((r) => [r.from, r.to]);
+    .flatMap((r) => [r.from, r.to, r.picture.closer].filter((i) => i != null));
   const energy = (key) => rows[0].reduce((s, row) => s + row.values[key], 0);
   const scanAxis = direction
     ? ["height", "y", "changeY", "detailY"].includes(direction)

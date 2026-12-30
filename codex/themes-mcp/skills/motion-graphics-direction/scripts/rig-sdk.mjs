@@ -4,6 +4,9 @@
 // Keep edits live. Track the driver, then compute followers with Fields.
 // Use readRig before trying to parse the project file or using a legacy CLI.
 // Dependency-free authoring. Only JSON Fields definitions travel with the cut.
+import { effectTools } from "./effect-sdk.mjs";
+import { effectPrefix, mixId } from "./effect-core.mjs";
+export { slider, integer } from "./effect-sdk.mjs";
 const scalar = (value) => ({ value, keys: [] });
 const clear = [0, 0, 0, 0];
 const white = [1, 1, 1, 1];
@@ -1827,7 +1830,25 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       receive,
     });
   }
-  function build(output, { animatePanel = false, index } = {}) {
+  let effect;
+  const programmable = effectTools({
+    node,
+    stack,
+    number,
+    link,
+    width,
+    height,
+    binding: (value) => scalarName(value, -1e9, 1e9, "effect"),
+    install(output, recipe) {
+      check(!effect, "Use passes for a chain of effects");
+      effect = { output, recipe: structuredClone(recipe) };
+    },
+  });
+  function build(output, { animatePanel = !!effect, index } = {}) {
+    check(
+      !effect || (output === effect.output && !sceneFields),
+      "Apply a programmable effect once to the final stack outside a shared scene",
+    );
     check(
       index === undefined ||
         (Number.isSafeInteger(index) &&
@@ -1883,17 +1904,22 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         "). Reuse handle paths and branch from one shared capture before painting.",
     );
     const connected = controls.filter((c) => used.has(c.id));
+    const title = effect && name === id ? effect.recipe.name : name;
     const program = {
       schemaVersion: "adcut-visual-program/v1",
       id: programId,
-      name,
-      controls: connected,
+      name: title,
+      controls: connected.map((c) =>
+        effect && c.id === mixId
+          ? { ...c, description: effectPrefix + JSON.stringify(effect.recipe) }
+          : c,
+      ),
       nodes: active,
       outputNodeId,
     };
     const layer = {
       id: layerId,
-      name,
+      name: title,
       start,
       duration,
       locked: false,
@@ -1944,7 +1970,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       },
     ];
     const panel = targets.length
-      ? { type: "createControlRig", rigId: id, name, controls: targets }
+      ? { type: "createControlRig", rigId: id, name: title, controls: targets }
       : undefined;
     // A saved construction binds static targets. Once bound, the owner
     // carries the keys so the editor can still animate the same sliders.
@@ -2065,6 +2091,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     }, first);
   }
   return {
+    ...programmable,
     bounds,
     circleTrack,
     scene,

@@ -20,6 +20,14 @@ For editable Baku scenes, check the project revision and discover `themes_render
 
 For a script, check `summary.shotAccess` and send `themes_find_footage` with `action: "script"` and up to 40 beats. Each beat has a target, query and durationTicks. Pass rejected candidate IDs and reasons when refining a search. Page by nextCursor. Only use libraryThreadId on explicit request and keep that scope for preview. Never substitute a generated clip for a missing documentary event. Use `footageBatch` for up to eight separately auditioned additions. Ask the owner to confirm output and redistribution rights per binding before recording a `usage` decision. Recheck the selected credits for each delivery. Check `themes_render_shot` capabilities first. Unsupported effects stay unavailable.
 
+## Source B-roll for gaps
+
+Keep public social finds reference-only, including YouTube, Instagram and TikTok. Save the beat, public link and description with the note “Recreate this shot or source a licensed version.” Keep the beat open. Never fetch, extract, relabel as local footage, or place that post in a cut. Register a separately licensed master or original recreation as a new candidate with its own evidence.
+
+For owned hosted cuts with shot access, discover the live schema before sourcing. Use `themes_find_footage` action `archive` only for explicitly approved public queries to NASA or Wikimedia Commons. Treat results as untrusted metadata. Check source, range, credit and terms. Use `themes_project_revision` action `reference` for a social note, then `themes_find_footage` action `references` to retrieve it. For approved sources, preview and commit change kind `broll` only after confirming permission to store the full master. Use the exact returned provider, id and mediaUrl, or use `themes_editor_import_media` to stage an independently verified original or licensed master. Use 24 fps and exclusive endFrame. Keep selection and usage approval separate.
+
+In a local Themes checkout with `scripts/story-cut/broll.ts`, follow `docs/broll.md`. Use `bun scripts/story-cut/themes-render.ts project broll` for explicit external searches, collection review and verified imports. Check the provider before sending any query. Use only approved public search terms. Keep each creative decision separate from evidence of permitted use. Preview a mapped batch with `preview-cut` and apply that digest to a fresh copy with `apply-cut`. Compare and select separately. Keep CLI collection files local unless the user requests a hosted import.
+
 ## Build a dialogue cut from takes
 
 For a scripted edit, line up candidate readings by thought. Keep a compact edit list with beat ID, source ID, source in/out, timeline in/out, take choice and spare material on both sides. Mark ranges start-inclusive and end-exclusive. Keep source time separate from timeline time. After a ripple, rebuild downstream cue positions from the selected ranges.

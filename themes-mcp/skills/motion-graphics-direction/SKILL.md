@@ -1,6 +1,6 @@
 ---
 name: motion-graphics-direction
-description: Distort text and vectors, smear ink and distress film. Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, wireframes, projected dot grids, braided strands, 3D path extrusion, swept tubes, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
+description: Write SkSL shaders and procedural geometry. Distort text and vectors, smear ink and distress film. Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, wireframes, projected dot grids, braided strands, 3D path extrusion, swept tubes, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
 ---
 **[2D Canvas export](../themes-mcp/references/canvas-render.md).** For silent SDK Canvas scenes use `node ../themes-mcp/scripts/canvas-render.mjs scene.html new.mp4` from this skill with Playwright and FFmpeg. This renders the editable scene offline. Do not assume a resolvable `canvas` has a working native binding. For Node-only drawing use the isolated, tested `--node` path in the guide.
 **[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates. Complete safe independent work before yielding. In Codex paste the picker’s contentReference verbatim on its own line in the final reply. Never link the fragment as a file.
@@ -15,6 +15,8 @@ For source timing, repeated exposures and abrupt changes, use [frame keys and ho
 
 For editable .themes rigs including 3D path extrusion use [rig SDK](references/rig-sdk.md). For reference matches [render, inspect and revise](references/rig-review.md). Checkout: `bun run themes-rig`. For new browser animations and 3D use `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). For generated assets use themes_list_models. For source-led movement read image-video-production.
 # Choreograph graphic layers
+
+When native effects fall short, identify the missing operation and follow [programmable effects](references/programmable-effects.md). Use procedural geometry for motion, SkSL for pixels or an explicitly regenerated Python source for simulation. Keep inputs editable, compare the rendered result with the reference, revise and reopen the selected project.
 
 Choose the first readable frame and the last frame that must remain still. Work backward to the entrance. Give each graphic a reason to move, an anchor and an exit relationship to the next shot.
 

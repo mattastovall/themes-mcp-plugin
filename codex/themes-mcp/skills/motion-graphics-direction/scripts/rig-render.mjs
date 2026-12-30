@@ -5,12 +5,13 @@ import { gunzipSync } from "node:zlib";
 import { mkdtemp, writeFile, readFile, rm, link } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { existsSync, realpathSync } from "node:fs";
+import { pathToFileURL, fileURLToPath } from "node:url";
 import { spawn } from "node:child_process";
 import { pipeline } from "node:stream/promises";
 import { once } from "node:events";
 
-async function loadRuntime() {
+export async function loadRuntime() {
   const bytes = gunzipSync(
     await readFile(new URL("./rig-runtime.mjs.gz", import.meta.url)),
   );
@@ -86,11 +87,40 @@ const unsupported = (what) => {
   );
 };
 
-async function* frames(api, doc, comp, count, media, selected, samples) {
-  globalThis.OffscreenCanvas = Surface;
-  globalThis.ImageData = Pixels;
+// Parallel auditions in one Node process share these two host adapters.
+let users = 0,
+  prior;
+export async function* frames(...args) {
+  if (users++ === 0) {
+    prior = [globalThis.OffscreenCanvas, globalThis.ImageData];
+    globalThis.OffscreenCanvas = Surface;
+    globalThis.ImageData = Pixels;
+  }
+  try {
+    yield* renderFrames(...args);
+  } finally {
+    if (--users === 0) {
+      for (const [i, name] of ["OffscreenCanvas", "ImageData"].entries()) {
+        if (prior[i] === undefined) delete globalThis[name];
+        else globalThis[name] = prior[i];
+      }
+    }
+  }
+}
+async function* renderFrames(
+  api,
+  doc,
+  comp,
+  count,
+  media,
+  selected,
+  samples,
+  options = {},
+) {
   const raster = await api.Rasterizer.create(),
     k = raster.kit;
+  raster.strictEffects = !!options.strict;
+  raster.onEffectSource = options.onEffectSource;
   const { width, height, fps } = comp;
   const surface = k.MakeSurface(width, height);
   if (!surface) throw Error("Could not allocate review surface");
@@ -107,10 +137,9 @@ async function* frames(api, doc, comp, count, media, selected, samples) {
   // These software surfaces already hold the exact RGBA bytes.
   k.MakeImageFromCanvasImageSource = ({ width, height, data }) =>
     k.MakeImage({ ...info, width, height }, data, 4 * width);
-  const srgb = (v) =>
-    v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055;
-  const [red, green, blue, alpha] = comp.background;
-  const background = k.Color4f(srgb(red), srgb(green), srgb(blue), alpha);
+  // The editor clears to the composition RGBA directly. Only Fields paint
+  // colors are converted from linear to sRGB inside the shared rasterizer.
+  const background = k.Color4f(...comp.background);
   try {
     const images = new Map();
     let budget = 32 * 1024 * 1024;
@@ -146,6 +175,7 @@ async function* frames(api, doc, comp, count, media, selected, samples) {
     }
     for (let i = 0; i < (selected?.length ?? count); i++) {
       const n = selected?.[i] ?? i;
+      const started = performance.now();
       const tick = Math.floor(
         (n * doc.ticksPerSecond * fps.denominator) / fps.numerator,
       );
@@ -237,6 +267,7 @@ async function* frames(api, doc, comp, count, media, selected, samples) {
       if (selected)
         samples.push({
           frame: n,
+          renderMs: performance.now() - started,
           sha256: createHash("sha256").update(rgba).digest("hex"),
         });
       yield rgba;
@@ -247,8 +278,12 @@ async function* frames(api, doc, comp, count, media, selected, samples) {
     raster.dispose();
   }
 }
-async function render(api, input, output, selected) {
-  const { document: doc, graph, media } = await api.readProject(input);
+export async function render(api, input, output, selected, options = {}) {
+  const {
+    document: doc,
+    graph,
+    media,
+  } = options.project ?? (await api.readProject(input));
   if (graph) unsupported("Project choices");
   const comp = doc.compositions[doc.rootCompositionId];
   const { width, height, fps, duration } = comp;
@@ -306,7 +341,7 @@ async function render(api, input, output, selected) {
     try {
       const [, [code]] = await Promise.all([
         pipeline(
-          frames(api, doc, comp, count, media, selected, samples),
+          frames(api, doc, comp, count, media, selected, samples, options),
           child.stdin,
         ),
         done,
@@ -350,15 +385,21 @@ async function main([input, output, ...rest]) {
     throw Error("Use --help");
   console.log(JSON.stringify(await render(api, input, output, selected)));
 }
-main(process.argv.slice(2)).catch((error) => {
-  const hint = {
-    visual_instance_budget:
-      "Limit each stream to 256 vectors/images or 100000 sprites. Count repeated artwork before stacking. Use dotGrid for particles or built-in dust.",
-    visual_vertex_budget:
-      "Limit the output to 4096 vertices including holes. Reduce samples or repeat one painted layer with r.layer(id).",
-    visual_collection_identity:
-      "Check repeated source IDs before sorting. Combine related paths in a single source first.",
-  }[error.message];
-  console.error(error.message, hint ?? "");
-  process.exitCode = 1;
-});
+if (
+  process.argv[1] &&
+  !process.argv[1].startsWith("-") &&
+  existsSync(process.argv[1]) &&
+  realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1])
+)
+  main(process.argv.slice(2)).catch((error) => {
+    const hint = {
+      visual_instance_budget:
+        "Limit each stream to 256 vectors/images or 100000 sprites. Count repeated artwork before stacking. Use dotGrid for particles or built-in dust.",
+      visual_vertex_budget:
+        "Limit the output to 4096 vertices including holes. Reduce samples or repeat one painted layer with r.layer(id).",
+      visual_collection_identity:
+        "Check repeated source IDs before sorting. Combine related paths in a single source first.",
+    }[error.message];
+    console.error(error.message, hint ?? "");
+    process.exitCode = 1;
+  });
