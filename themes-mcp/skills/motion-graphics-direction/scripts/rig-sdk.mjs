@@ -1233,6 +1233,91 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
           "attr_localTime/" + period + "-floor(attr_localTime/" + period + ")",
       });
     }
+    // Deform a row of adjacent shapes by moving each shared boundary once.
+    // Ink bounds are measured before fitting. Endpoints stay pinned and
+    // neighboring slots cannot invert, even on a large negative delay.
+    stretchSpans({
+      edges,
+      widths,
+      bearings,
+      axis = "x",
+      gap = 0,
+      offset = 0,
+      clock = "time",
+      period,
+      delay = 0,
+      amplitude = 0,
+    } = {}) {
+      const n = widths?.length;
+      check(Array.isArray(widths) && n >= 2 && n <= 16, "Supply 2–16 widths");
+      const gaps = Array.isArray(gap) ? gap : Array(n + 1).fill(gap);
+      const inset = (i) => (gaps[i] + gaps[i + 1]) / 2;
+      check(
+        widths.every((v) => Number.isFinite(v) && v > 0) &&
+          Array.isArray(edges) &&
+          edges.length === n + 1 &&
+          edges.every(Number.isFinite) &&
+          gaps.length === n + 1 &&
+          gaps.every((v) => Number.isFinite(v) && v >= 0) &&
+          widths.every((_, i) => edges[i + 1] - edges[i] > inset(i)) &&
+          (bearings == null ||
+            (Array.isArray(bearings) &&
+              bearings.length === n &&
+              bearings.every(Number.isFinite))) &&
+          (axis === "x" || axis === "y") &&
+          Number.isFinite(period) &&
+          period > 0,
+        "Supply 2–16 positive widths, increasing edges, optional bearings, a valid gap, axis and positive period",
+      );
+      const scalar = (v) =>
+        v instanceof Port ? scalarName(v, -1e6, 1e6, "stretchSpans") : v;
+      const at = (values) =>
+        values
+          .map((v, i) => "(" + v + ")*max(0,1-abs(index-" + i + "))")
+          .join("+");
+      const limits = edges.map((edge, i) =>
+        !i || i === n
+          ? 0
+          : 0.47 *
+            Math.min(
+              edge - edges[i - 1] - inset(i - 1),
+              edges[i + 1] - edge - inset(i),
+            ),
+      );
+      const slots = this.capture({
+        spanPad: at(gaps.slice(0, -1).map((v) => v * 0.5)),
+        spanGap: at(widths.map((_, i) => inset(i))),
+        spanWidth: at(widths),
+        spanBearing: bearings ? at(bearings) : 0,
+        spanA: at(edges.slice(0, -1)),
+        spanB: at(edges.slice(1)),
+        spanLimitA: at(limits.slice(0, -1)),
+        spanLimitB: at(limits.slice(1)),
+        spanAmplitude: scalar(amplitude),
+        spanDelay: scalar(delay),
+        spanClock: scalar(clock),
+        spanOffset: scalar(offset),
+      });
+      const boundary = (side, rank) => {
+        const limit = "attr_spanLimit" + side;
+        const phase = `attr_spanClock-max(0,attr_spanDelay)*(${rank})-max(0,-attr_spanDelay)*(${n}-(${rank}))`;
+        return `attr_span${side}+clamp(attr_spanAmplitude,-${limit},${limit})*sin(6.283185307179586*(${phase})/${period})`;
+      };
+      return slots
+        .capture({
+          spanLeft: boundary("A", "index"),
+          spanRight: boundary("B", "index+1"),
+        })
+        .capture({
+          spanScale:
+            "(attr_spanRight-attr_spanLeft-attr_spanGap)/max(0.00001,attr_spanWidth)",
+        })
+        .map({
+          [axis]:
+            "attr_spanOffset+attr_spanLeft+attr_spanPad-attr_spanBearing*attr_spanScale",
+          [axis === "x" ? "scaleX" : "scaleY"]: "attr_spanScale",
+        });
+    }
     // One uniform pass per ink layer. Capture only supplied values so
     // ordinary drawings pay no cost and unused controls are pruned.
     distort(options = {}) {

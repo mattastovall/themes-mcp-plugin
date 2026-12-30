@@ -54,6 +54,22 @@ const letters = r.text("MOVE", 160, {tracking:12})
 
 Use the actual frame rate. Here 52 is an approximate half advance in pixels. Measure the actual ink bounds for proportional type. The origin is at the left. An explicit scaleX replaces the fitted scale. Verify indices with a temporary index-based vertical offset, especially for spaces and ligatures. For tight lettering, move the boundary between two letters once and use it as the right edge of one and the left edge of the next. Divide each available span minus its gap by the unscaled ink width and subtract the scaled left bearing from the target x. Keep the two outer boundaries fixed. Check the thinnest letter, the direction of travel and the reopened spelling at the peak. Compare against a zero-delay render with identical ink settings.
 
+### Stretch adjacent shapes
+
+Use `stretchSpans` when one interval expands as the next contracts. Follow the two edges of each mark in consecutive frames. Equal displacement means translation. Changes in their separation indicate stretch. If only the fringe moves, measure the sharp core again before deforming it.
+
+```js
+const row = r.grid(4, 1, { w: 80, h: 60 }).stretchSpans({
+  widths: [80, 80, 80, 80], edges: [0, 90, 180, 270, 360],
+  gap: [8, 8, 24, 8, 8], offset: 300,
+  clock: "time*24", period: 24, delay: -1.5, amplitude: 30,
+});
+```
+
+Supply 2–16 instances in index order. Use one unscaled visible width per instance, optional `bearings` from each local origin to its first painted pixel, and one extra edge. For vertical travel use `axis: "y"` and measure heights. Each shared edge reserves half its gap on each side. The first and last edges stay fixed relative to the offset. Amplitude is limited by the narrower adjacent slot. Pass uniform controls for amplitude, delay, offset or clock. Set the clock to the actual frame rate for delays in frames. Negative delay starts at the high-index end. Verify both directions and zero delay.
+
+For live type, render an index probe before entering widths. A space may occupy no painted instance. In that case leave it in the text and reserve its distance with a wider gap. Remeasure after changing words or fonts. Compare the dry forms at the crest and return before adding trails.
+
 ### Directional ink trails
 
 Watch which end resolves first, when the direction changes and how much ink survives between stems. Time the pull independently of the color boundary. A receding color can cross a trail that still moves the other way. Fit the new wording first. Compare an early pass, the strongest pull, both turns, a repeated frame and the cleanest pose.
@@ -183,6 +199,7 @@ const cable = r.line([[180,170],[720,380]]).sweep({
 saveRig("Wall.themes", doc, r.build(cable), "Result.themes")
 ```
 
+- For a projected grid, fit the corners first, then check the small marks independently in the same frames. Use x right and y down. Apply yaw, pitch, then roll. Positive yaw brings the right side closer, positive pitch brings the bottom closer, and positive roll is clockwise. With positive focal length the scale is `zoom * focal / (focal - z)` after rotation. Fit repeating row offsets, sizes and directions in the plane before projection. For a sweep use four RGBA channels or a color port.
 - The camera looks toward negative Z. Use degrees for scene yaw, pitch and roll. Sweep roll and orbit angle use radians. Aim at `target:[x,y,z]` (default composition center at Z=0), then `pan:[dx,dy]` in output pixels. Zoom is a positive multiplier. Focal 0 gives an orthographic view. For perspective, keep every rotated vertex below 98% of focal distance. Scene projection and light override local sweep settings. Animate numeric values with Fields expressions, controls or keys.
 - Light points toward the source in world coordinates. Move it sideways to read height from the shadow offset. Set shadow 0–1, softness 0–40 in world pixels and bias near 1. Increase bias for self-shadow speckles. Reduce it if contacts detach. Each sweep defaults to cast and receive. Use `cast:false` or `receive:false` selectively. A plane defaults to receive only and fills the comp at Z=0. Extend x, y, w and h past the frame for camera moves. Keep its Z behind the lowest back surface.
 - Keep the camera rig active throughout. The top active member composites the group. Put flat artwork, titles, masks, blend effects and overlays outside the group. Each unrelated scene or untagged rig has its own depth. Imported models and arbitrary footage do not share this pass.

@@ -630,11 +630,12 @@ export function sequenceTiming(rows, keys, configs) {
 }
 
 // A compact list for overviews. Keep per-sample values in the private trace.
-export function propertyOverview({ properties, inspect, coverage, local }) {
+export function propertyOverview({ properties, inspect, coverage, local, layers }) {
   return {
     coverage,
     inspect,
     local,
+    layers,
     signals: properties.slice(0, 8).map(({ key, reference: r }) => ({
       key,
       unit: r.unit,

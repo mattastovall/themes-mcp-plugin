@@ -4,6 +4,174 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { measureFrame, analyzeProperties } from "./motion-properties.mjs";
 
+import { connectedRegions } from "./rig-measure.mjs";
+
+// Compare colored details independently. A large carrier can otherwise hide
+// movement of much smaller marks on its surface. Classes are shared across
+// panes and time. They describe pixels, never object identities.
+const classes = [
+  "",
+  "red",
+  "green",
+  "yellow",
+  "blue",
+  "magenta",
+  "cyan",
+  "light",
+  "dark",
+];
+function classify(rgb, bg, target) {
+  const labels = new Uint8Array(rgb.length / 3);
+  const brightBackdrop = bg && Math.max(...bg) >= 130;
+  for (let j = 0, i = 0; i < rgb.length; j++, i += 3) {
+    const r = rgb[i],
+      g = rgb[i + 1],
+      b = rgb[i + 2];
+    if (target) {
+      const [x, y, z] = target.color;
+      if ((r - x) ** 2 + (g - y) ** 2 + (b - z) ** 2 <= target.radius ** 2)
+        labels[j] = 1;
+      continue;
+    }
+    if (
+      bg &&
+      Math.max(Math.abs(r - bg[0]), Math.abs(g - bg[1]), Math.abs(b - bg[2])) <
+        35
+    )
+      continue;
+    const hi = Math.max(r, g, b),
+      lo = Math.min(r, g, b),
+      mid = (hi + lo) / 2;
+    if (hi - lo < 40) {
+      if (hi > 140) labels[j] = 7;
+      else if (brightBackdrop && hi < 96) labels[j] = 8;
+    } else if (hi >= 64)
+      labels[j] = (r > mid ? 1 : 0) + (g > mid ? 2 : 0) + (b > mid ? 4 : 0);
+  }
+  return labels;
+}
+
+// Only use gap filling to diagnose counts. Keep areas, centers and overlap
+// on the original pixels. Never carry bridges across a row or another gap.
+function bridgedCount(data, k, w, h, gap, minimum) {
+  const mask = new Uint8Array(data.length);
+  for (let i = 0; i < data.length; i++) {
+    if (data[i] !== k) continue;
+    mask[i] = 1;
+    for (const step of [1, w]) {
+      const limit = step === 1 ? w - 1 - (i % w) : h - 1 - Math.floor(i / w);
+      for (let d = 1; d <= Math.min(gap + 1, limit); d++) {
+        if (data[i + d * step] !== k) continue;
+        for (let j = 1; j < d; j++) mask[i + j * step] = 1;
+        break;
+      }
+    }
+  }
+  return connectedRegions(w, h, (_x, _y, i) => mask[i], minimum).length;
+}
+
+function compareLayers(labels, w, h, target, bridge) {
+  const n = w * h,
+    [a, b] = labels;
+  const hist = labels.map(() => new Uint32Array(classes.length));
+  const both = new Uint32Array(classes.length);
+  for (let i = 0; i < n; i++) {
+    hist[0][a[i]]++;
+    if (b) {
+      hist[1][b[i]]++;
+      if (a[i] === b[i]) both[a[i]]++;
+    }
+  }
+  const layers = {};
+  for (let k = 1; k < classes.length; k++) {
+    const union = hist[0][k] + (hist[1]?.[k] ?? 0) - both[k];
+    if (union < Math.max(8, n * 0.0008)) continue;
+    const parts = labels.map((data, pane) => {
+      const pixels = hist[pane][k];
+      const countCheck = bridge
+        ? {
+            bridgedCount: pixels
+              ? bridgedCount(data, k, w, h, bridge, Math.max(4, n * 0.00012))
+              : 0,
+          }
+        : {};
+      if (!pixels) return { area: 0, count: 0, ...countCheck };
+      const regions = connectedRegions(
+        w,
+        h,
+        (_x, _y, j) => data[j] === k,
+        Math.max(4, n * 0.00012),
+      );
+      const total = regions.reduce((s, c) => s + c.area, 0);
+      const center = (axis) =>
+        regions.reduce((s, c) => s + c[axis] * c.area, 0) / total;
+      return {
+        area: pixels / n,
+        count: regions.length,
+        ...countCheck,
+        ...(total ? { x: center("x") / w, y: center("y") / h } : {}),
+      };
+    });
+    layers[target ? "target" : classes[k]] = {
+      reference: parts[0],
+      render: parts[1],
+      overlap: b ? both[k] / union : undefined,
+    };
+  }
+  return layers;
+}
+function layerSummary(rows) {
+  const names = new Set(rows.flatMap((r) => Object.keys(r.layers)));
+  const result = [];
+  for (const name of names) {
+    const valid = rows.filter((r) => r.layers[name]);
+    const area = (r) =>
+      Math.max(r.layers[name].reference.area, r.layers[name].render?.area ?? 0);
+    const peak = valid.reduce((a, b) => (area(a) >= area(b) ? a : b));
+    // Preserve short, visible flashes and explicitly targeted events.
+    if (
+      name !== "target" &&
+      area(peak) < 0.01 &&
+      valid.length < Math.min(rows.length, Math.max(3, rows.length * 0.05))
+    )
+      continue;
+    const counts = valid.map((r) => r.layers[name].reference.count);
+    const summary = {
+      name,
+      samples: valid.length,
+      peakArea: area(peak),
+      peakFrame: peak.index,
+      peakMs: peak.ms,
+      countRange: [Math.min(...counts), Math.max(...counts)],
+    };
+    if (valid[0].layers[name].render) {
+      const overlap = (r) => r.layers[name].overlap;
+      const countErrors = (key) =>
+        valid.filter(
+          (r) => r.layers[name].reference[key] !== r.layers[name].render[key],
+        );
+      const errors = countErrors("count");
+      summary.countDisagreements = errors.length;
+      if (errors.length) summary.firstCountDifference = errors[0].index;
+      if (valid[0].layers[name].reference.bridgedCount !== undefined)
+        summary.bridgedDisagreements = countErrors("bridgedCount").length;
+      // Keep the smallest marks in the trace but avoid selecting a nearly
+      // invisible fringe as the representative disagreement.
+      const clear = valid.filter((r) => area(r) >= summary.peakArea * 0.1);
+      const worst = clear.reduce((a, b) => (overlap(a) <= overlap(b) ? a : b));
+      summary.meanOverlap =
+        valid.reduce((s, r) => s + overlap(r), 0) / valid.length;
+      summary.worstVisible = {
+        index: worst.index,
+        ms: worst.ms,
+        ...worst.layers[name],
+      };
+    }
+    result.push(summary);
+  }
+  return result.sort((a, b) => b.peakArea - a.peakArea);
+}
+
 export function inspectMotion(file, options = {}) {
   const {
     panes = 1,
@@ -11,7 +179,10 @@ export function inspectMotion(file, options = {}) {
     frames,
     edge = 224,
     box = [0, 0, 1, 1],
+    bridge = 0,
   } = options;
+  if (!Number.isInteger(bridge) || bridge < 0 || bridge > 4)
+    throw Error("Use bridge from 0 to 4 analysis pixels");
   if (
     ![1, 2].includes(panes) ||
     !Number.isSafeInteger(startFrame) ||
@@ -155,7 +326,8 @@ export function inspectMotion(file, options = {}) {
   const truncated = times.length > maxFrames;
   const previous = [];
   const rows = Array.from({ length: panes }, () => []);
-  for (let i = 0; i < Math.min(times.length, maxFrames); i++)
+  for (let i = 0; i < Math.min(times.length, maxFrames); i++) {
+    const labels = [];
     for (let k = 0; k < panes; k++) {
       let rgb = bytes.subarray(i * size, (i + 1) * size);
       if (panes === 2) {
@@ -180,8 +352,12 @@ export function inspectMotion(file, options = {}) {
           options,
         ),
       );
+      labels.push(classify(rgb, rows[k][i].background, options.target));
       previous[k] = rgb;
     }
+    rows[0][i].layers = compareLayers(labels, w, h, options.target, bridge);
+  }
+  const layers = layerSummary(rows[0]);
   const { properties, timing, local, findings, inspect } = analyzeProperties(
     rows[0],
     rows[1],
@@ -220,12 +396,21 @@ export function inspectMotion(file, options = {}) {
       ? "y"
       : "x";
   return {
-    coverage,
+    coverage: { ...coverage, bridge },
     properties,
     timing,
     local,
     findings,
-    inspect,
+    layers,
+    inspect: [
+      ...new Set([
+        ...inspect.slice(0, 8),
+        ...layers.slice(0, 4).map((l) => l.worstVisible?.index ?? l.peakFrame),
+        ...inspect.slice(8),
+      ]),
+    ]
+      .slice(0, 12)
+      .sort((a, b) => a - b),
     scanAxis,
     rows,
   };
