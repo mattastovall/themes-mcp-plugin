@@ -1,3 +1,4 @@
+import { inlineResult } from "./inline-reference.mjs";
 // node edit-update.mjs update.json NEW_PRIVATE_DIRECTORY [--inline]
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
@@ -184,7 +185,7 @@ function inlinePreview(temp) {
   if (Buffer.byteLength(fragment) < 1000000) {
     const path = join(dir, "edit-update.html");
     writeFileSync(path, fragment, { flag: "wx", mode: 0o600 });
-    output.inline = path;
+    Object.assign(output, inlineResult(path));
     if (excerpt) output.excerpt = {start:inlineData.start, duration};
   } else {
     console.error("Preview exceeds the inline size limit. Use the local board.");

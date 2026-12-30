@@ -1,3 +1,4 @@
+import { inlineResult } from "./inline-reference.mjs";
 // node creative-choice.mjs NEW_INLINE.html question.json [question.json ...]
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
@@ -57,7 +58,7 @@ function build() {
     const html = template.replace("__QUESTIONS__", () => JSON.stringify(payload).replaceAll("<", "\\u003c"));
     if (Buffer.byteLength(html) >= 1_000_000) continue;
     writeFileSync(output, html, { flag: "wx", mode: 0o600 });
-    console.log(JSON.stringify({ inline: resolve(output) }));
+    console.log(JSON.stringify(inlineResult(resolve(output))));
     return;
   }
   throw Error("Use shorter excerpts or separate questions to fit the inline player");

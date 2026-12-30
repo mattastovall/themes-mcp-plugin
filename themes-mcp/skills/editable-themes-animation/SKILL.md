@@ -2,7 +2,7 @@
 name: editable-themes-animation
 description: Distort text and vectors, smear ink and distress film. Build or revise an editable Themes animation from a .themes file, sketch or reference video. Use the native rig SDK, render locally, compare actual frames and correct the result. Covers dots, shape layers, guides, masks, 3D path extrusion, knots, cables and live Fields.
 ---
-**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates.
+**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates. Complete safe independent work before yielding. In Codex paste the picker’s contentReference verbatim on its own line in the final reply. Never link the fragment as a file.
 For distressed film, smears, kinetic typography, wavy lettering or warped vector artwork, use [distort type and vectors](../motion-graphics-direction/references/rig-sdk.md#distort-type-and-vectors). Fit live text before warping, keep fractional fps and render the saved graph without an external finish.
 For source timing, repeated exposures and abrupt changes, use [frame keys and holds](../motion-graphics-direction/references/rig-sdk.md#frame-keys-and-holds). Inspect the timing comparison alongside the rendered poses.
 

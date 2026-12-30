@@ -2,7 +2,7 @@
 name: ai-image-production
 description: Create and edit still images in Themes. Start here for photos, illustrations, product shots, posters, covers, storyboards, keyframes and follow-up changes to an image. Restore the actual source before editing.
 ---
-**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates.
+**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates. Complete safe independent work before yielding. In Codex paste the picker’s contentReference verbatim on its own line in the final reply. Never link the fragment as a file.
 
 # Make or revise a still
 
