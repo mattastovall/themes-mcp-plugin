@@ -111,7 +111,7 @@ function contactSheet(pair, sheet, frames) {
       frames.map((f) => "eq(n," + f + ")").join("+") +
       "',scale=" +
       (cols === 1 ? 1120 : 760) +
-      ":-2,tile=" +
+      ":560:force_original_aspect_ratio=decrease,tile=" +
       cols +
       "x" +
       Math.ceil(frames.length / cols) +
@@ -152,6 +152,74 @@ function reviewPeaks(pair, fps) {
   return peaks;
 }
 
+// Compare temporal changes within each half of the synchronized movie. A
+// difference in spelling or paint can dominate the spatial error throughout
+// a shot, while one missed hold may be almost invisible in the peak ranking.
+function reviewTiming(pair, folder, fps) {
+  function deltas(x) {
+    const stats = ff([
+      "-i",
+      pair,
+      "-vf",
+      "crop=iw/2:ih:" +
+        x +
+        ":0,scale=320:-2,format=yuv444p,signalstats," +
+        "metadata=mode=print:key=lavfi.signalstats.YDIF:file=-",
+      "-f",
+      "null",
+      "-",
+    ]);
+    return Array.from(
+      stats.matchAll(/lavfi\.signalstats\.YDIF=([0-9.e+-]+)/gi),
+      ([, v]) => Number(v),
+    );
+  }
+  const reference = deltas("0"),
+    render = deltas("iw/2");
+  if (!reference.length || reference.length !== render.length)
+    throw Error("Incomplete motion comparison");
+  // Threshold each side independently. Values below the floor are often
+  // codec noise. Keep the raw measurements for subtle movement and grain.
+  function threshold(values) {
+    const sorted = values.slice().sort((a, b) => a - b);
+    return Math.max(0.12, sorted[Math.floor(sorted.length * 0.9)] * 0.08);
+  }
+  const a = threshold(reference),
+    b = threshold(render);
+  const misses = [],
+    extra = [];
+  const rows = ["frame,seconds,reference_luma_change,render_luma_change"];
+  for (let i = 0; i < reference.length; i++) {
+    rows.push([i, (i / fps).toFixed(6), reference[i], render[i]].join(","));
+    if (reference[i] > a && render[i] <= b) misses.push(i);
+    if (render[i] > b && reference[i] <= a) extra.push(i);
+  }
+  const csv = join(folder, "motion.csv");
+  writeFileSync(csv, rows.join("\n") + "\n", { flag: "wx", mode: 0o600 });
+  const strongest = (indices, values) =>
+    indices.reduce(
+      (best, i) => (best == null || values[i] > values[best] ? i : best),
+      null,
+    );
+  const peaks = [strongest(misses, reference), strongest(extra, render)].filter(
+    (v) => v !== null,
+  );
+  const frames = [...new Set(peaks.flatMap((i) => [i - 1, i, i + 1]))]
+    .filter((i) => i >= 0 && i < reference.length)
+    .sort((a, b) => a - b);
+  const sheet = frames.length ? join(folder, "timing.jpg") : null;
+  if (sheet) contactSheet(pair, sheet, frames);
+  return {
+    csv,
+    sheet,
+    frames,
+    referenceThreshold: a,
+    renderThreshold: b,
+    referenceOnly: misses.length,
+    renderOnly: extra.length,
+  };
+}
+
 export function compareRig(reference, movie, folder, indices = []) {
   const a = probe(reference),
     b = probe(movie);
@@ -178,10 +246,19 @@ export function compareRig(reference, movie, folder, indices = []) {
   mkdirSync(folder, { mode: 0o700 });
   const pair = join(folder, "comparison.mp4"),
     sheet = join(folder, "frames.jpg");
+  // The delivery canvas determines both panes. A fixed 16:9 fit shrinks
+  // square type and leaves a large empty strip between its two exposures.
+  const longEdge = Math.max(b.width, b.height);
+  const side = (n) => Math.max(2, 2 * Math.round((320 * n) / longEdge));
+  const size = side(b.width) + ":" + side(b.height);
   const fit =
     "setpts=PTS-STARTPTS,fps=" +
     b.rate +
-    ",scale=640:360:force_original_aspect_ratio=decrease,pad=640:360:(ow-iw)/2:(oh-ih)/2,setsar=1";
+    ",scale=" +
+    size +
+    ":force_original_aspect_ratio=decrease:force_divisible_by=2,pad=" +
+    size +
+    ":(ow-iw)/2:(oh-ih)/2,setsar=1";
   ff([
     "-i",
     reference,
@@ -215,6 +292,7 @@ export function compareRig(reference, movie, folder, indices = []) {
     pair,
     sheet,
     peaks,
+    timing: reviewTiming(pair, folder, b.fps),
     neighbors,
     closeups,
     reference: a,

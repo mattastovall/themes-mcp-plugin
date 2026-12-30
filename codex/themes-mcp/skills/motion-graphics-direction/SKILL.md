@@ -2,8 +2,8 @@
 name: motion-graphics-direction
 description: Distort text and vectors, smear ink and distress film. Choose and time motion graphics for product demos, kinetic type, elastic type, curve rigs, wireframes, projected dot grids, braided strands, 3D path extrusion, swept tubes, mask trim, path effector, path rigs, mask repeller, dynamic grid, sliding anchors, graph control, path springs, line-driven orientation, line orientation, titles, supers, diagrams, editable reveals, object transformations, morphs, wingbeats, flybys, musical accents and product lockups over moving footage.
 ---
-**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates.
 For distressed film, smears, kinetic typography, wavy lettering or warped vector artwork, use [distort type and vectors](references/rig-sdk.md#distort-type-and-vectors). Fit live text before warping, keep fractional fps and render the saved graph without an external finish.
+For source timing, repeated exposures and abrupt changes, use [frame keys and holds](references/rig-sdk.md#frame-keys-and-holds). Inspect the timing comparison alongside the rendered poses.
 
 For editable .themes rigs including 3D path extrusion use [rig SDK](references/rig-sdk.md). For reference matches [render, inspect and revise](references/rig-review.md). Checkout: `bun run themes-rig`. For new browser animations and 3D use `themes_sdk` (via `themes_access_catalog` and `themes_access_tool` on short lists). For generated assets use themes_list_models. For source-led movement read image-video-production.
 # Choreograph graphic layers

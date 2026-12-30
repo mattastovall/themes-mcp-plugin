@@ -18,7 +18,11 @@ const valid = (id) =>
 function keyedScalar(id, value, min, max, keys, duration) {
   const channel = scalar(value);
   let last = -1;
-  for (const [fraction, v] of keys) {
+  for (const [fraction, v, interpolation = "linear"] of keys) {
+    check(
+      interpolation === "linear" || interpolation === "hold",
+      "Choose linear or hold interpolation for " + id,
+    );
     const time = Math.round(fraction * duration);
     check(
       Number.isFinite(fraction) &&
@@ -30,7 +34,7 @@ function keyedScalar(id, value, min, max, keys, duration) {
         v <= max,
       "Invalid key for " + id,
     );
-    channel.keys.push({ time, value: v, interpolation: "linear" });
+    channel.keys.push({ time, value: v, interpolation });
     last = time;
   }
   return channel;
@@ -330,17 +334,31 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     // tangent spiral. Radius is a fraction of the full length, so scaling
     // the guide preserves turn count. Integrate the unit tangent in arc
     // space, with radius of curvature decreasing linearly per radian.
-    curl({ progress, radius = 0.12, taper = 0.65, side = 1, samples = 128 }) {
+    curl({
+      progress,
+      radius = 0.12,
+      taper = 0.65,
+      side = 1,
+      samples = 128,
+      turnRate = 1,
+      settleAlong = 0,
+      settleAcross = 0,
+      settleAngle = 2.3,
+    }) {
       const u = scalarName(progress, 0.001, 1);
       const scale = scalarName(radius, 0.02, 2);
       const decay = scalarName(taper, 0, 0.95);
+      const rate = scalarName(turnRate, 0.05, 4);
+      const along = scalarName(settleAlong, -1, 1);
+      const across = scalarName(settleAcross, -1, 1);
+      const angle = scalarName(settleAngle, 0.05, 32);
       check(side === 1 || side === -1, "Choose curl side 1 or -1");
       check(
         Number.isInteger(samples) && samples >= 8 && samples <= 256,
         "Use 8–256 curl samples",
       );
       const head = this.trim(0, progress, samples).frame(samples);
-      const tail = head
+      let tail = head
         .range("u", 0.999999, 1.000001)
         .repeat({ count: samples, columns: 1, stepX: 0, stepY: 0 })
         .capture({
@@ -357,6 +375,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         })
         .capture({
           angle:
+            (turnRate === 1 ? "" : rate + "*") +
             "2*attr_fraction*attr_lengthFull/max(0.000001,attr_outer+attr_inner)",
         })
         .capture({
@@ -364,11 +383,24 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
           across:
             "(attr_outer-attr_inner*cos(attr_angle)-attr_pitch*sin(attr_angle))*" +
             side,
-        })
-        .map({
-          x: "x+attr_pathTX*attr_along+attr_nx*attr_across",
-          y: "y+attr_pathTY*attr_along+attr_ny*attr_across",
         });
+      // Settle in the local frame, easing in with zero derivative at the
+      // tangent join. Keep the default length-preserving graph unchanged.
+      if (settleAlong !== 0 || settleAcross !== 0) {
+        tail = tail
+          .capture({
+            coilShift:
+              "attr_lengthFull*smooth(clamp(attr_angle/" + angle + ",0,1))",
+          })
+          .capture({
+            along: "attr_along+attr_coilShift*(" + along + ")",
+            across: "attr_across+attr_coilShift*(" + across + ")",
+          });
+      }
+      tail = tail.map({
+        x: "x+attr_pathTX*attr_along+attr_nx*attr_across",
+        y: "y+attr_pathTY*attr_along+attr_ny*attr_across",
+      });
       return stack(head, tail).curve();
     }
     roll({ restLength, heading = 0, side = "auto", dx = 0, dy = 0 }) {
@@ -1148,6 +1180,20 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       fields.fxExposure ??= `floor(time*${fps.numerator}/${fps.denominator}+0.5)`;
       return this.capture(fields);
     }
+    // Centered scaling of an unrotated unit-scale rectangle/ellipse.
+    // The field samples its center, while map() positions its corner.
+    scaleFromCenter(width, height, scaleX, scaleY = scaleX) {
+      check(
+        [width, height].every((v) => Number.isFinite(v) && v > 0),
+        "Supply positive unscaled dimensions",
+      );
+      const factors = expressions({ scaleX, scaleY });
+      return this.map({
+        x: "x+" + width / 2 + "*(1-(" + factors.scaleX + "))",
+        y: "y+" + height / 2 + "*(1-(" + factors.scaleY + "))",
+        ...factors,
+      });
+    }
     map(fields) {
       return node("instances", "map", {
         source: this,
@@ -1169,7 +1215,11 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
   }
   // New tracked rails are data in the document, never a mutation of the
   // input sketch. Keys use absolute composition frames and pixel handles.
-  function morphGuide(layerId, poses, { closed = false, name = layerId } = {}) {
+  function morphGuide(
+    layerId,
+    poses,
+    { closed = false, name = layerId, interpolation = "linear", maxError } = {},
+  ) {
     check(
       valid(layerId) &&
         !comp.layers[layerId] &&
@@ -1186,7 +1236,19 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       "Provide guide samples",
     );
     let last = -1;
-    const keys = poses.map(([frame, points]) => {
+    // Path morphs interpolate linearly. Pin the last visible frame of a
+    // held segment to the outgoing pose, including its Bezier handles.
+    const samples = [];
+    for (const [i, [frame, points, mode = interpolation]] of poses.entries()) {
+      check(
+        mode === "linear" || mode === "hold",
+        "Choose linear or hold interpolation",
+      );
+      samples.push([frame, points]);
+      const next = poses[i + 1]?.[0];
+      if (mode === "hold" && next > frame + 1) samples.push([next - 1, points]);
+    }
+    let keys = samples.map(([frame, points]) => {
       const time = tick(frame);
       check(
         Number.isSafeInteger(frame) &&
@@ -1217,6 +1279,88 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         }),
       };
     });
+    if (keys.length > 128) {
+      // Preserve the two ends of each plateau. Equal positions alone are
+      // insufficient because the tangent handles may still be moving.
+      const signatures = keys.map((key) => JSON.stringify(key.vertices));
+      keys = keys.filter(
+        (_, i) =>
+          signatures[i] !== signatures[i - 1] ||
+          signatures[i] !== signatures[i + 1],
+      );
+    }
+    // Opt in to spatial simplification with an explicit pixel tolerance.
+    // A Bezier segment lies inside its control hull. Checking both handle
+    // endpoints as well as the anchors bounds every point at the same u.
+    if (maxError !== undefined) {
+      check(
+        Number.isFinite(maxError) && maxError >= 0,
+        "Use a pixel tolerance",
+      );
+      check(
+        poses.every(([, , mode = interpolation]) => mode === "linear"),
+        "Do not simplify across held guide poses",
+      );
+      const selected = new Set([0, keys.length - 1]);
+      const spans = [];
+      function inspect(a, b) {
+        if (b <= a + 1) return;
+        let error = maxError,
+          at;
+        for (let i = a + 1; i < b; i++) {
+          const t =
+            (keys[i].time - keys[a].time) / (keys[b].time - keys[a].time);
+          for (let j = 0; j < count; j++) {
+            const delta = (k) =>
+              keys[i].vertices[j][k] -
+              ((1 - t) * keys[a].vertices[j][k] + t * keys[b].vertices[j][k]);
+            const x = delta("x"),
+              y = delta("y");
+            const distance = (dx, dy) => Math.hypot(width * dx, height * dy);
+            const e = Math.max(
+              distance(x, y),
+              distance(x + delta("inX"), y + delta("inY")),
+              distance(x + delta("outX"), y + delta("outY")),
+            );
+            if (e > error) {
+              error = e;
+              at = i;
+            }
+          }
+        }
+        if (at !== undefined) spans.push({ a, b, at, error });
+      }
+      inspect(0, keys.length - 1);
+      while (spans.length && selected.size < 128) {
+        spans.sort((a, b) => a.error - b.error);
+        const { a, at, b } = spans.pop();
+        selected.add(at);
+        inspect(a, at);
+        inspect(at, b);
+      }
+      if (spans.length) {
+        const peak = Math.max(...spans.map((s) => s.error));
+        throw Error(
+          "Guide " +
+            layerId +
+            " still differs by " +
+            peak.toFixed(3) +
+            " px at 128 keys. Split the motion or review a larger maxError.",
+        );
+      }
+      keys = keys.filter((_, i) => selected.has(i));
+    }
+    if (keys.length > 128) {
+      check(
+        keys.length <= 128,
+        "Guide " +
+          layerId +
+          " needs " +
+          keys.length +
+          " morph keys after removing duplicate poses. The limit is 128. " +
+          "Keep the turns and hold boundaries, then simplify continuous motion.",
+      );
+    }
     const transform = {
       x: scalar(0),
       y: scalar(0),
@@ -1715,6 +1859,14 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       layoutId: wrap ? undefined : `themes-line:${width}:${tracking}`,
     });
   }
+  function frameFraction(frame) {
+    const elapsed = tick(frame) - start;
+    check(
+      Number.isSafeInteger(frame) && elapsed >= 0 && elapsed <= duration,
+      "Choose a frame in this rig",
+    );
+    return elapsed / duration;
+  }
   function stack(first, ...others) {
     link(first, "instances");
     return others.reduce((a, b) => {
@@ -1737,13 +1889,23 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     build,
     node,
     text,
-    frameFraction(frame) {
-      const elapsed = tick(frame) - start;
-      check(
-        Number.isSafeInteger(frame) && elapsed >= 0 && elapsed <= duration,
-        "Choose a frame in this rig",
-      );
-      return elapsed / duration;
+    frameFraction,
+    // Absolute composition frames. Keep holds as native key interpolation
+    // so an edit to one exposure also updates the last frame of the hold.
+    frameKeys(samples, interpolation = "linear") {
+      check(Array.isArray(samples) && samples.length, "Supply frame samples");
+      let last = -1;
+      return samples.map(([frame, value, mode = interpolation]) => {
+        const fraction = frameFraction(frame);
+        check(
+          frame > last &&
+            Number.isFinite(value) &&
+            (mode === "linear" || mode === "hold"),
+          "Use increasing frames, finite values and linear or hold interpolation",
+        );
+        last = frame;
+        return [fraction, value, mode];
+      });
     },
     line: (points, closed = false) =>
       node("curve", "polylineCurve", { points, closed }),

@@ -39,11 +39,53 @@ All numeric settings take numbers, named scalar controls or Fields expressions. 
 - `roughness` jitters individual samples in pixels, `tear` displaces occasional rows in pixels. `grain` and vertical `streak` affect the ink, `dust` covers the film plane, each 0–1. `scratches` counts broken vertical lines (0–32). Seed fixes the pattern. By default noise changes every frame. To hold exposures drive `exposure` and motion from the same source-frame control.
 - Keep the original rational fps. Use `[r.frameFraction(12), value]` for a key on absolute frame 12, including rigs with a nonzero start. Pass the complete build with animatePanel enabled. Reopen and test a control. Compare the source, first and revision at equal frame indices, including holds and reverse seeks. Check thin lines, extreme deformation, letter collisions and smear outside the silhouette. Older editor builds lack this pass.
 
+### Frame keys and holds
+
+Separate the file frame rate from the changes in the artwork. A 59.94 fps recording can show an irregular sequence of two or three identical poses. Retain the file rate. Measure the frame where each new pose first appears. Follow one visible driver through those changes, then evaluate all its followers from that driver. Keep expressions that should freeze off the continuous `time` clock.
+
+```js
+// Absolute composition frames. Use the first visible frame of each pose.
+// The value stays at 0 through frame 4, jumps to 1 at 5, then ramps to 2 at 10.
+const keys = r.frameKeys([[0, 0], [5, 1, "linear"], [10, 2]], "hold");
+const pose = r.number("pose", 0, 0, 2, keys, "Pose");
+const moving = r.text("Move", 110).map({ x: "x+80+pose*60", y: "y+90" });
+const ink = moving.distort({ grain: .4, seed: 4, exposure: pose });
+const result = r.build(ink, { animatePanel: true });
+```
+
+`r.frameKeys(samples, mode)` converts absolute frame numbers to the rig's local fractions using the exporter clock, including a nonzero start frame. Modes are `"linear"` (default) and `"hold"`. A third item on a sample overrides the outgoing interpolation. Pass the returned keys to `r.number` or replace an entire saved track with `keyRig(doc, id, {pose: keys})`. Use increasing frames. Preserve the end of a ramp before a pause, then use one hold key at that boundary. Inspect the two neighbors of every change and reverse seek to a held pose. During a pause the uncompressed frame hashes should repeat if every layer holds.
+
+On an animated Bézier or mask, use `r.morphGuide("rail", poses, {interpolation:"hold"})` with the same frame numbers as the scalar tracks. Use `[frame, points, "linear"]` for an individual outgoing glide. The editor interpolates path vertices, so the builder inserts the matching pose on the last displayed frame before a jump. Edit both copies when adjusting a held section directly in the editor. An adjacent change needs no extra pose. Only hold the driver if the artwork actually pauses. Retain the original easing during continuous motion.
+
+The native limit is 128 morph keys per path, including inserted hold boundaries. For longer tracks the builder removes identical interior poses of a continuous hold. It compares all anchors and tangent handles, keeps both boundaries and rejects tracks that still exceed the budget. Fit continuous motion with fewer guide poses and measure the in-between frames. A signed-distance field can change abruptly at a small mask, so inspect the first and last visible marks.
+
+To fit a densely tracked, continuously moving guide, supply `maxError` in composition pixels, for example `r.morphGuide("window", poses, {closed:true, maxError:1})`. The SDK inserts poses at the largest interpolation errors, checking anchors and absolute Bézier handle endpoints at the original sample times. If the 128-key limit prevents that accuracy, the error reports the remaining deviation. Check the visible cells near the edge before accepting a looser tolerance. Use separate sections for held poses. Omit `maxError` to retain the authored timing.
+
+### Winding a gradient stroke
+
+Start with `guide.curl({progress, radius, taper, side:-1})`. Progress is the released fraction from .001 to 1. Keep the native guide live and paint the gradient by normalized arc distance after winding. If the open stroke matches but a tight coil hides the wrong end, adjust these optional controls independently.
+
+```js
+const along = r.number("slip", 0, -.1, .1, [], "Along guide");
+const across = r.number("lift", 0, -.1, .1, [], "Across guide");
+const rate = r.number("turns", 1, .6, 1.5, [], "Winding rate");
+const wound = guide.curl({
+  progress, radius, taper, side: -1, samples: 160,
+  turnRate: rate, settleAlong: along, settleAcross: across, settleAngle: 2.3
+});
+```
+
+Offsets are signed fractions of the full guide length in its local tangent and normal directions. They ease in from zero at the join over `settleAngle` radians of winding. Rate multiplies the turn angle. These artistic adjustments can change the painted length. For a length constraint keep rate at 1 and both offsets at 0. Compare the joint, outer diameter, inner tip, color order and exposed root at the tightest roll. Then move a handle, release fully and scrub back.
+
 ### Keep a moving assembly editable
 
 - Paint first and then map opacity. `.paint(fill)` resets opacity to one. For marks at the crossings of a rotating grid use the same pivot, angle and line length for each line and its marks. Intersect each column with the row and hide the mark after it leaves either finite segment. Test the first and last count change.
 - The vector and image instance limit is 256 per stream, including intermediate copies. The final path limit is 4,096 vertices including holes. Count all repeats, glyphs, outline passes and marks before rendering. Use dotGrid for sprites. The SDK catches oversized static grid stacks. Still render the result to check data-dependent counts and shaped glyphs. For film wear prefer built-in dust and scratches. For many echoes of the same word, group paths on one source shape, hide the source paint, and use `r.layer(id).repeat({count:20,stepX:0,stepY:0})` before placing the copies along the guide. Paint far copies first and put the solid face last. For custom outlined letters keep counters as holes. Check a single source in the renderer before multiplying it. Use `.distort` once at the end for a shared warp.
 - If a frame must hold, use one keyed exposure clock for every moving layer, including separate dust or crease layers. Verify the hashes from `rig-render.mjs --frames` for both frames. A nearly identical MP4 frame can hide a moving fleck.
+
+- **Revealing a pattern inside a mask.** Sample the field at each shape’s center before changing scale. Check whether a primitive starts at its corner or its center. Map animated positions before `.field(mask)`, then drive both scale axes from inward distance with a clamped falloff. Paint first and map opacity last. For a four-corner diamond made with a closed equal-edge polyline, use five samples in `.stroke(0, [0,0,0,0], 5)`. The closing sample repeats the first point. Four samples make a triangle. For an axis-aligned unit-scale rectangle positioned by its top-left corner, call `.field(mask).scaleFromCenter(49, 64, "max(.0001,clamp(-attr_pathSigned/40,0,1))")` with its unscaled width and height. This compensates the corner while the mark shrinks about the sampled center. An optional fourth argument sets vertical scale separately. Paths drawn around their origin can use scaleX and scaleY directly.
+- **Separating glyphs.** Inspect a highly staggered pose and a changed word at 4×. Check the space between neighboring letters, especially overhanging letters, dots and descenders. If an isolated streak travels with the wrong letter, try slight positive tracking while retaining the fitted width. Recheck the letter centers. For stubborn pairs isolate the offending run or use separate artwork. Do not erase marks in the exported movie.
+- **Distressed titles.** Inspect the incoming edge and outgoing edge separately. Anchor both to the same held clock as grain. If the gaps in mixed case leave a moving trail too thin, place a faint strip at cap height beneath the text inside the treated stream. Key its opacity to the smear and retain open counters. A single ink interval cannot show a returning band on both sides at once.
 
 ## Shade a solid in space
 
