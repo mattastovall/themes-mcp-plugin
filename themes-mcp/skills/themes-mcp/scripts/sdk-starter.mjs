@@ -15,4 +15,10 @@ const scene = new URL(id + ".js", base);
 if (!existsSync(source) || !existsSync(scene)) throw Error("Missing bundled starter. Use the exact selected.offline URL.");
 if (!readFileSync(source).includes(readFileSync(scene))) throw Error("Bundled scene and player differ");
 copyFileSync(source, output, constants.COPYFILE_EXCL);
-console.log(JSON.stringify({ id, version, source, editable:resolve(output) }));
+const editable = resolve(output);
+const canvas = readFileSync(scene, "utf8").match(/engine["']?:\s*["']canvas["']/);
+const render = fileURLToPath(new URL("./canvas-render.mjs", import.meta.url));
+console.log(JSON.stringify({ id, version, source, editable,
+  ...(canvas && { silentCanvasExport: [process.execPath, render, editable, "NEW.mp4"],
+    note: "After editing, run this argument list from a project with Playwright and FFmpeg. No native canvas module required." })
+}));
