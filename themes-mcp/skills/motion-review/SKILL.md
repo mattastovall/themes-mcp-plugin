@@ -2,6 +2,8 @@
 name: motion-review
 description: Review filmed motion, choreography, camera, contact, type and pacing before previews and after repairs. Check transformation continuity, wing articulation, flybys and music sync. Read a motion sheet or dope sheet for momentum and rhythm. Compare anonymous edits.
 ---
+**Native timeline first.** When the user wants to open or tweak a sequence, drag keyframes, edit layers or adjust easing curves, follow [native timeline routing](../themes-mcp/references/native-timeline.md) before review, sliders or SDK examples. For saved cuts use `themes_editor_open` with `view: "timeline"`. For local sources build or reopen a complete editable `.themes` project. Never substitute a custom HTML timeline. Animation imports require complete native conversion. Preserve every layer, live editable text, source motion, keyframes and matching easing curves. Reopen, test edits and compare with the original. Treat baked substitutes and unmatched motion as unfinished.
+
 # Review the move
 
 For longer work, [show the edit as it develops](../video-review/SKILL.md#show-the-edit-as-it-develops). Once a pass is ready to preview, link directly to the move being checked. For a local comparison use the same source window before and after the repair.

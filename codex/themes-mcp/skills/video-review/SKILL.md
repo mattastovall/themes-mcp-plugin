@@ -2,6 +2,8 @@
 name: video-review
 description: Inspect, transcribe, critique or compare videos and rendered edits in Themes. Use for ad QC, Gemini rubric review, Whisper dialogue, waveform and picture sync, shot search, continuity, motion sheet analysis, pacing, brand fit, repair verification and final playback.
 ---
+**Native timeline first.** When the user wants to open or tweak a sequence, drag keyframes, edit layers or adjust easing curves, follow [native timeline routing](../themes-mcp/references/native-timeline.md) before review, sliders or SDK examples. For saved cuts use `themes_editor_open` with `view: "timeline"`. For local sources build or reopen a complete editable `.themes` project. Never substitute a custom HTML timeline. Animation imports require complete native conversion. Preserve every layer, live editable text, source motion, keyframes and matching easing curves. Reopen, test edits and compare with the original. Treat baked substitutes and unmatched motion as unfinished.
+
 
 # Review the rendered video
 

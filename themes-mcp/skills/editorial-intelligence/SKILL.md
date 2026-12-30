@@ -2,6 +2,8 @@
 name: editorial-intelligence
 description: Edit existing footage in Themes. Select takes, tighten dialogue, place B-roll and direct match cuts, sound bridges, reaction timing, alternative trims and parallel action.
 ---
+**Native timeline first.** When the user wants to open or tweak a sequence, drag keyframes, edit layers or adjust easing curves, follow [native timeline routing](../themes-mcp/references/native-timeline.md) before review, sliders or SDK examples. For saved cuts use `themes_editor_open` with `view: "timeline"`. For local sources build or reopen a complete editable `.themes` project. Never substitute a custom HTML timeline. Animation imports require complete native conversion. Preserve every layer, live editable text, source motion, keyframes and matching easing curves. Reopen, test edits and compare with the original. Treat baked substitutes and unmatched motion as unfinished.
+
 
 # Choose the relationship across the cut
 

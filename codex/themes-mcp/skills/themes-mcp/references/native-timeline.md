@@ -1,0 +1,40 @@
+# Open the native timeline
+
+An edit request takes priority over an earlier review, even inside timecoded feedback. Keep the whole requested sequence. A playhead or selection only sets focus. Review-only requests keep the review player.
+
+1. Resolve the original project, version and source files. Check existing receipts and local .themes files, including hidden working directories beside the current render. For a local review trace the manifest to its source folder and search its parent for sibling projects. Verify the source revision and duration before reusing an archive. For hosted work use themes_search_threads, themes_list_story_cuts and themes_get_story_cut. A local render does not establish whether a cut exists. A failed lookup is not an empty list.
+2. For a matching saved cut call themes_editor_open with `{cutId, view: "timeline"}`. For requested movement focus use themes_inspect_motion first, then include expectedRevision and `focus: {movementIds, preferredDisplay: "sidePanel"}` from that revision. Show the widget and returned editorUrl. Use Expand for the full timeline. Verify the revision, duration and intended layers. Avoid duplicate cuts. Preserve explicit requests for a hosted destination and report access or transfer blockers.
+3. For local work open the original .themes project in [Themes on this device](https://www.themegen.ai/edit/project). For a new conversion use the source project, animation code, artwork, sound and original clock. See the writer below. Open the resulting file with the editor's file chooser when possible. Otherwise link the file and editor and describe the remaining open step. Keep private media local.
+4. Reopen the archive. Check the first and last frames, all joins, sound sync, independent layers, key times and Bézier handles. On a copy move a key and change a handle separately. Verify the evaluated result changes inside the span and adjacent material stays put. Continue converting any baked elements from source. A render alone cannot recover original layer structure. If source is missing explain what is needed before changing the requested workflow. Never replace the editor with a review widget, themes_ask_motion_editor, themes_sdk example or an HTML imitation.
+
+## Completion criteria for animation imports
+
+Animation imports require complete native conversion. Preserve every layer, live editable text, source motion, keyframes and matching easing curves. Reopen, test edits and compare with the original. Treat baked substitutes and unmatched motion as unfinished.
+
+- Inventory every source scene, object, group, mask, effect, parent, font, soundtrack and animated channel. Map each to saved native IDs. Inspect existing projects for partial imports before reusing them. A flat movie sliced into clips, animated crops, image lettering or source-time remapping alone cannot complete an import.
+- Use native text content for every editable word, including captions and lettering inside artwork. Preserve copy, fonts, tracking, line breaks and glyph animation. Embed authorized fonts. Keep each original photo or video as replaceable source media. Convert all authored movement and compositing separately.
+- Copy original key times, values, holds and incoming and outgoing tangents. For procedural curves derive native Bézier segments, check the source and converted values at intermediate frames, extrema and both sides of joins, then refine until motion matches. Do not assume a linear default. Keep the full clock and audio sync.
+- Compare the source and native render through the entire duration, including transitions, at speed and frame by frame. Test changing text, moving a key and adjusting a curve, save and reopen and verify the affected frames. Track unresolved differences explicitly. Continue repairs until the source inventory and comparison pass. If a missing asset or unsupported feature genuinely blocks fidelity, identify it and label the project incomplete. Never silently downgrade or declare completion on archive validity alone.
+
+## Create a local project from source
+
+Import writeTimeline from scripts/native-timeline.mjs under the themes-mcp skill using Node 22+. Supply integer frames, exclusive ends, local media paths and back-to-front layers. Use the actual source clock and sample the original drawing functions to recover transform extrema and intermediate motion. Preserve independently moving objects as separate layers. Use source photos and footage for their original content. Never use a rendered animation as a replacement for its parts. Keep the original soundtrack separate when retiming. Example:
+
+```js
+await writeTimeline("New.themes", {
+  name:"Launch", width:1080, height:1920, fps:60, frames:120,
+  assets:[], layers:[{
+    id:"ball", name:"Launch", start:0, end:120,
+    content:{kind:"shape",shape:"ellipse",fill:[1,0,0,1],stroke:[0,0,0,0],strokeWidth:0,radius:0},
+    transform:{width:80,height:80,x:[[0,30,[.3,0,.7,1]],[90,900]]}
+  }]
+})
+```
+
+Transform entries are constants or [local frame, value, outgoing cubic curve] keys. Asset entries require id, file, mime, kind, width, height and frames. A media layer uses assetId and sourceFrame instead of content. Optional timing keys use local frames and absolute source frames. They mute clip audio. Use a separate audio asset. The writer embeds files, checks continuous picture coverage and reads back the project. It does not infer artwork or animation from a movie.
+
+### Verify a conversion
+
+Use the same module's `fitMotion(values, {tolerance, anchors, holds})` on consecutive local frame samples of a procedural channel. Supply error in property units. Anchors and holds are local frame numbers. Follow a hold with the next anchor. For authored keys pass the source handles directly, or use "hold" or "linear" as the third key entry. Pass embedded fonts as `fonts: [{id, file, mime, name}]` and reference the id in native text content. Keep masks and effects in the native document.
+
+Call `checkImport(reopenedDocument, {frames, fps, elements})` for the flat writer. Build elements independently from source before conversion. Each entry needs id, start, end, kind and the names of moving transform channels. Text also needs text and font. Example element `{id:"title",start:12,end:60,kind:"text",text:"Start",font:"brand",channels:["y"]}`. Verify nested compositions separately. A passing structural check still needs original-to-render motion comparison and edit tests.
