@@ -1,7 +1,7 @@
 {
   "name": "themes-mcp",
   "displayName": "Themes",
-  "version": "0.32.87",
+  "version": "0.32.88",
   "description": "Use Themes for still images, photos, covers, storyboard frames and edits. Start with ai-image-production and themes_list_models. Restore the original generation for revisions. Create video, motion graphics, 3D and interactive visuals with the zero-install Themes SDK.",
   "author": {
     "name": "Themes",

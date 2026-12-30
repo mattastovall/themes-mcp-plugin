@@ -2080,6 +2080,119 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     node,
     text,
     frameFraction,
+    // Map an observed scalar or a custom relationship into native keys.
+    // Preserve observations on the source clock, with gaps explicit by default.
+    signalKeys(
+      rows,
+      read,
+      {
+        map = (v) => v,
+        tolerance = 0,
+        mode = "linear",
+        missing = "error",
+        originMs = 0,
+        period,
+      } = {},
+    ) {
+      check(
+        Array.isArray(rows) &&
+          rows.length &&
+          (typeof read === "function" || typeof read === "string") &&
+          typeof map === "function" &&
+          Number.isFinite(originMs) &&
+          Number.isFinite(tolerance) &&
+          tolerance >= 0 &&
+          (period === undefined || (Number.isFinite(period) && period > 0)) &&
+          ["hold", "linear"].includes(mode) &&
+          ["hold", "error"].includes(missing),
+        "Use timed samples, a measurement name or reader, and a nonnegative tolerance",
+      );
+      let last = -Infinity,
+        raw,
+        phase,
+        gap = false;
+      const keys = [];
+      for (const row of rows) {
+        const ms = row.ms - originMs;
+        const frame = Math.round(
+          (ms * fps.numerator) / (fps.denominator * 1000),
+        );
+        // Decoded timestamps are rounded to microseconds. Recover the editor's
+        // floor convention for aligned exposures without snapping VFR samples.
+        const stamp =
+          Math.abs(ms - (frame * fps.denominator * 1000) / fps.numerator) <
+          0.001
+            ? tick(frame)
+            : Math.round((ms * doc.ticksPerSecond) / 1000);
+        const localTick = stamp - start;
+        check(
+          Number.isFinite(row.ms) &&
+            localTick > last &&
+            localTick >= 0 &&
+            localTick <= duration,
+          "Choose a strictly increasing sample clock within this rig",
+        );
+        last = localTick;
+        const value = typeof read === "string" ? row.values?.[read] : read(row);
+        if (value == null) {
+          check(
+            missing === "hold" && keys.length,
+            "Missing measurement at " +
+              row.ms +
+              "ms. Select a valid window or request hold after a known value",
+          );
+          keys.at(-1)[2] = "hold";
+          gap = true;
+          continue;
+        }
+        check(Number.isFinite(value), "Expected finite measurement");
+        const step = value - raw;
+        phase =
+          raw === undefined || !period
+            ? value
+            : phase + step - period * Math.round(step / period);
+        raw = value;
+        const v = map(phase, row);
+        check(Number.isFinite(v), "Expected finite mapped value");
+        keys.push([localTick / duration, v, mode, gap]);
+        gap = false;
+      }
+      // Always retain the two sides of a gap and both ends of any plateau.
+      const keep = new Set([0, keys.length - 1]);
+      for (let i = 1; i < keys.length; i++) {
+        if (keys[i][3]) {
+          keep.add(i - 1);
+          keep.add(i);
+        }
+        if (keys[i][1] === keys[i - 1][1]) {
+          if (i > 1 && keys[i - 2][1] !== keys[i][1]) keep.add(i - 1);
+          if (i + 1 < keys.length && keys[i + 1][1] !== keys[i][1]) keep.add(i);
+        }
+      }
+      const anchors = [...keep].sort((a, b) => a - b);
+      const work = anchors.slice(1).map((end, i) => [anchors[i], end]);
+      while (work.length) {
+        const [a, b] = work.pop(),
+          [t, x, style] = keys[a],
+          [u, y] = keys[b];
+        let worst = tolerance,
+          split;
+        for (let i = a + 1; i < b; i++) {
+          const expected =
+            style === "hold" ? x : x + ((y - x) * (keys[i][0] - t)) / (u - t);
+          const error = Math.abs(expected - keys[i][1]);
+          if (error > worst) {
+            worst = error;
+            split = i;
+          }
+        }
+        if (split !== undefined) {
+          keep.add(split);
+          work.push([a, split], [split, b]);
+        }
+      }
+      return keys.filter((_, i) => keep.has(i)).map((k) => k.slice(0, 3));
+    },
     // Absolute composition frames. Keep holds as native key interpolation
     // so an edit to one exposure also updates the last frame of the hold.
     frameKeys(samples, interpolation = "linear") {

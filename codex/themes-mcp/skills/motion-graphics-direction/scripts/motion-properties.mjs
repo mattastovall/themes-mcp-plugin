@@ -3,6 +3,8 @@
 // labels or assumed rig. Missing evidence must stay missing through comparison.
 import { connectedRegions } from "./rig-measure.mjs";
 
+import { regionLimits } from "./region-motion.mjs";
+
 const round = (n) => Math.round(n * 1e5) / 1e5;
 const mean = (a) => a.reduce((v, x) => v + x, 0) / a.length;
 const quantile = (sorted, q) => sorted[Math.round((sorted.length - 1) * q)];
@@ -151,7 +153,7 @@ function geometry(mask, w, h, components, holes) {
 }
 
 export function measureFrame(
-  { width, height, rgb, gray, index, ms, pane = 0, previous },
+  { width, height, rgb, gray, index, ms, pane = 0, previous, track },
   { target, probes = {} } = {},
 ) {
   const n = width * height,
@@ -284,6 +286,22 @@ export function measureFrame(
       values.changeY = sy / changed / height;
     }
   }
+  const regions = track?.(
+    {
+      width,
+      height,
+      rgb,
+      gray,
+      mask,
+      components,
+      holes,
+      index,
+      ms,
+      pane,
+      previous,
+    },
+    values,
+  );
   for (const [name, probe] of Object.entries(probes)) {
     const value = probe.measure({
       width,
@@ -297,12 +315,20 @@ export function measureFrame(
       components,
       holes,
       previous,
+      regions: regions?.samples,
     });
     if (value != null && !Number.isFinite(value))
       throw Error("Expected a finite value or null for " + name);
     if (value != null) values[name] = value;
   }
-  return { index, ms, values, activity, background: target ? null : bg };
+  return {
+    index,
+    ms,
+    values,
+    activity,
+    regions: regions?.trace,
+    background: target ? null : bg,
+  };
 }
 
 function summarize(rows, key, { tolerance, period, unit }) {
@@ -413,7 +439,8 @@ function discrepancy(rows, other, key, { tolerance, period }, ref, out) {
       lag = { samples: best.k, ms: round(quantile(sorted(offsets), 0.5)) };
     }
   }
-  const expected = key === "change" ? rows.length - 1 : rows.length;
+  const expected =
+    key === "change" || key.endsWith(".change") ? rows.length - 1 : rows.length;
   const status =
     worst.error < tolerance
       ? n < expected
@@ -436,7 +463,7 @@ function amplitude(summary) {
 export function analyzeProperties(
   rows,
   other,
-  { focus = [], probes = {}, sequences = [] } = {},
+  { focus = [], probes = {}, sequences = [], regions } = {},
 ) {
   if (
     other &&
@@ -444,11 +471,12 @@ export function analyzeProperties(
       rows.some((r, i) => r.index !== other[i].index || r.ms !== other[i].ms))
   )
     throw Error("Compare only frames on the same clock");
-  const configs = { ...limits, ...probes };
+  const known = { ...limits, ...regionLimits(regions) };
+  const configs = { ...known, ...probes };
   for (const [key, p] of Object.entries(probes)) {
     if (
       !/^[a-zA-Z][\w.-]{0,63}$/.test(key) ||
-      key in limits ||
+      key in known ||
       typeof p.measure !== "function" ||
       !(Number.isFinite(p.tolerance) && p.tolerance > 0) ||
       (p.period != null && !(Number.isFinite(p.period) && p.period > 0))
@@ -485,7 +513,17 @@ export function analyzeProperties(
   for (const [key, c] of Object.entries(configs)) {
     const reference = summarize(rows, key, c);
     const render = other && summarize(other, key, c);
+    // Constant motion has a steady velocity. A flat velocity trace can
+    // still distinguish a scrolling texture from an unmoving one.
+    const sustained =
+      /\.(change|dx|dy|drift|residual)$/.test(key) &&
+      [reference, render].some(
+        (v) =>
+          v?.status === "steady" &&
+          Math.abs(v.high.value + v.low.value) / 2 >= c.tolerance,
+      );
     if (
+      !sustained &&
       !requested.has(key) &&
       ![reference, render].some(
         (v) => v?.status === "varying" || v?.status === "transient",
@@ -497,6 +535,12 @@ export function analyzeProperties(
     // A one-frame flash or disappearance can have a zero percentile range.
     const strength =
       Math.max(
+        sustained
+          ? Math.max(
+              Math.abs(reference.high?.value ?? 0),
+              Math.abs(render?.high?.value ?? 0),
+            )
+          : 0,
         amplitude(reference),
         amplitude(render),
         comparison?.worst?.error ?? 0,
@@ -562,6 +606,13 @@ export function analyzeProperties(
       ...(group.render?.events ?? []),
     ])
       if (event && evidence.size < 8) evidence.add(event.index);
+  const regional = properties.filter(
+    (p) => !Object.hasOwn(limits, p.key) && !Object.hasOwn(probes, p.key),
+  );
+  for (const p of regional.slice(0, 2)) {
+    const event = p.comparison?.worst ?? p.reference.fastest;
+    if (event && evidence.size < 10) evidence.add(event.index);
+  }
   for (const p of properties) {
     for (const event of [
       p.comparison?.worst,
@@ -630,12 +681,33 @@ export function sequenceTiming(rows, keys, configs) {
 }
 
 // A compact list for overviews. Keep per-sample values in the private trace.
-export function propertyOverview({ properties, inspect, coverage, local, layers }) {
+export function propertyOverview({
+  properties,
+  inspect,
+  coverage,
+  local,
+  layers,
+}) {
   return {
     coverage,
     inspect,
     local,
     layers,
+    interior: properties
+      .filter(
+        (p) =>
+          p.key.startsWith("inside.") &&
+          !["left", "top", "width", "height"].includes(p.key.slice(7)),
+      )
+      .slice(0, 4)
+      .map(({ key, reference: r }) => ({
+        key,
+        status: r.status,
+        samples: r.samples,
+        range: r.range,
+        unit: r.unit,
+        peakChangeMs: r.fastest?.ms,
+      })),
     signals: properties.slice(0, 8).map(({ key, reference: r }) => ({
       key,
       unit: r.unit,

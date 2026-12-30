@@ -103,6 +103,33 @@ The overview proposes changing signals, peak times and active regions. In `prope
 
 If a thin guide splits a dot, repeat with `{"bridge":2}`. The additional `bridgedCount` joins same-color runs across gaps of up to two analysis pixels horizontally or vertically. Compare `countDisagreements` with `bridgedDisagreements`. Raw counts, overlap and centers stay unchanged. Inspect a close-up before attributing a difference to a guide. Bridging can join real neighbors. Use 0–4 pixels and check the analysis scale. For changing intersections, move a contour in the reopened project and verify the corresponding contacts actually appear or disappear.
 
+### Measure inside moving regions
+
+Start with the question that distinguishes two plausible rigs. Does a pattern travel over a moving surface, does the surface carry the pattern, or does the pattern simply brighten? Look at source frames around a start, stop and reversal. Measure the driver and the visible response independently. A color class is a group of pixels and can mix several objects.
+
+The default `inside` region fits the significant foreground bounds on each exposure. It registers them to a 48 × 32 grid, removing translation and changes of extent. Check `rows[0][i].regions.inside.box` in crop fractions. Unstable bounds can create spurious motion. Use a stable color target to define the carrier, or specify a frame-relative box when the silhouette is unreliable. Paired reviews fit each pane separately. Inspect the absolute placement too. Rotation, perspective, lighting and occlusion can all change the registered picture.
+
+```js
+const options = {
+  regions: [
+    {name:"core", follow:"largest", box:[.2,.2,.6,.6]},
+    {name:"rim", follow:"largest", box:[.8,.2,.2,.6]},
+    {name:"scene", follow:"frame"}
+  ],
+  focus:["core.change","rim.detail","scene.light"],
+  sequences:[["rim.detail","core.detail"]]
+};
+const scan = inspectMotion("source.mp4",options);
+console.log(scan.timing, scan.findings, scan.inspect);
+```
+
+Pass the same options to `compareRig`. Import these functions as below. Up to eight named regions replace the default. Include `{name:"inside"}` to retain it. Boxes are normalized within the selected bounds. Choose `foreground` for the whole arrangement, `largest` for a dominant component or `frame` for a stationary crop. The largest selector abstains on near ties. Verify identity through crossings. A local JS `locate({components,width,height,index,ms,pane,rgb})` can instead supply any normalized [left, top, width, height] or null. Example uses include a joint between parts, a specular highlight or a moving empty gap. Estimate the locator independently on each side. Local functions cannot be passed through CLI JSON.
+
+- Read region `left`, `top`, `width` and `height` against `edgeX/Y` and `spreadX/Y` (center and spread of visible detail within the box). Compare edge pairs in the original to distinguish expansion from travel.
+- Compare `light`, `contrast`, `chroma`, `detail` and frame-to-frame `change`. Interior color can move even with fixed geometry. Hosted `motionSheet.properties.interior` uses grayscale. Confirm color with the local RGB trace.
+- `dx` and `dy` describe small matched movements in region fractions per sampled step. `drift` measures disagreement between those vectors. `residual` measures remaining grayscale error in matched patches. The matcher accepts mutual, distinctive matches up to two grid cells per axis. Fewer than three leaves movement unresolved. Check match counts. A blank trace is not zero movement. Use contiguous windows per shot, increase spatial detail with a tighter box and preserve source cadence.
+- For another property, a probe receives `regions.core` with normalized `data`, `previous`, `width`, `height`, `channels`, and accepted `vectors` (x, y, dx, dy, error). Check for missing samples. The full input is still available for precise edges. Compare independent channels for cause and response before [building an editable signal](rig-sdk.md#use-a-measured-signal).
+
 **When the effect depends on a different relationship**, write a local probe for it. For example, the empty space between two shapes may change even if their centers keep the same separation. Use the same measurement and units on both sides. In a local module beside this skill's SKILL.md, with your own input files and a new output directory, run
 
 ```js

@@ -4,6 +4,7 @@ import { execFileSync, spawnSync } from "node:child_process";
 import { resolve } from "node:path";
 import { measureFrame, analyzeProperties } from "./motion-properties.mjs";
 
+import { regionTracker } from "./region-motion.mjs";
 import { connectedRegions } from "./rig-measure.mjs";
 
 // Compare colored details independently. A large carrier can otherwise hide
@@ -324,6 +325,9 @@ export function inspectMotion(file, options = {}) {
   )
     throw Error("No complete timed frames in range");
   const truncated = times.length > maxFrames;
+  const tracks = Array.from({ length: panes }, () =>
+    regionTracker(options.regions),
+  );
   const previous = [];
   const rows = Array.from({ length: panes }, () => []);
   for (let i = 0; i < Math.min(times.length, maxFrames); i++) {
@@ -343,6 +347,7 @@ export function inspectMotion(file, options = {}) {
           {
             rgb,
             previous: previous[k],
+            track: tracks[k],
             width: w,
             height: h,
             index: startFrame + i * stride,

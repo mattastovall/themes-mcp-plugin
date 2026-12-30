@@ -2,6 +2,8 @@
 
 Use this process for a reference, a scoring request and every rendered revision. Define the audience, intended effect, constraints and required checks. Pick only the dimensions that matter to this brief. Keep diagnosis-only requests read-only. Default to one overview per render, six targeted pulls and two repair attempts per deliverable. Set a total spend ceiling before starting. No paid calls without authorization. Stop at the first limit, list gaps and escalate unresolved decisions.
 
+For moving regions, compare travel and scale with [registered interior signals](../../motion-graphics-direction/references/rig-review.md#measure-inside-moving-regions). Inspect the selected bounds and coverage before interpreting any match.
+
 For any subject, use the changing properties and local event times to choose which frames to pull. Local `overview` returns `motionProperties`. Hosted `motionSheet.properties`, when available, uses the grayscale proxy and its sample clock. Use the original pictures for color. Test what the brief requires even when the overview omits it. See [changing properties and custom measurements](../../motion-graphics-direction/references/rig-review.md#inspect-changing-properties) for local `properties`, crop and target options, timing and paired comparisons. Use `stroke_motion` for repeated edges along either axis. State what could not be measured.
 
 For animated type, run the local `letter_motion` inspector with start frame, frame count (1–240) and optional top and bottom pixel bounds. [Compare paired edges and letter timing](../../motion-graphics-direction/references/rig-review.md#inspect-letter-motion) before diagnosing a smear.

@@ -54,6 +54,22 @@ const letters = r.text("MOVE", 160, {tracking:12})
 
 Use the actual frame rate. Here 52 is an approximate half advance in pixels. Measure the actual ink bounds for proportional type. The origin is at the left. An explicit scaleX replaces the fitted scale. Verify indices with a temporary index-based vertical offset, especially for spaces and ligatures. For tight lettering, move the boundary between two letters once and use it as the right edge of one and the left edge of the next. Divide each available span minus its gap by the unscaled ink width and subtract the scaled left bearing from the target x. Keep the two outer boundaries fixed. Check the thinnest letter, the direction of travel and the reopened spelling at the peak. Compare against a zero-delay render with identical ink settings.
 
+### Use a measured signal
+
+Fit the fewest independent drivers that explain the move. A driver may be position, orientation, exposure, a count or a custom measurement. Verify its units and bounds against the pictures. Generate dependent artwork from those controls so editing a driver changes all its followers.
+
+```js
+// Import inspectMotion from scripts/rig-inspect.mjs. Use a matching project clock.
+const scan = inspectMotion("source.mp4", { focus:["x"] });
+const keys = r.signalKeys(scan.rows[0], "x", {
+  map: x => x * 960, tolerance: .75
+});
+r.number("leader", keys[0][1], 0, 960, keys, "Center X");
+const result = r.build(r.grid(1,1,{w:40}).map({x:"leader-20"}), {animatePanel:true});
+```
+
+`signalKeys(rows, nameOrReader, options)` accepts any scalar in row.values or a function such as `row => row.values["rim.light"]`. It uses source milliseconds. Set `originMs` to the source time corresponding to composition zero for an excerpt. Use `period:360` to unwrap degrees, `mode:"hold"` for discrete states, and `tolerance` in mapped output units to reduce keys with bounded error at measured samples. Confirm the direction at angle wraps. Missing measurements throw unless you deliberately choose `missing:"hold"` after a known value. A missing span can hide a reversal. Inspect it before accepting a hold. Split cuts into separate windows and check coverage, stride, gaps and reopens. Never drive a control from an unverified correlation.
+
 ### Stretch adjacent shapes
 
 Use `stretchSpans` when one interval expands as the next contracts. Follow the two edges of each mark in consecutive frames. Equal displacement means translation. Changes in their separation indicate stretch. If only the fringe moves, measure the sharp core again before deforming it.
