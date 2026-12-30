@@ -4,6 +4,46 @@ Use this process for a reference, a scoring request and every rendered revision.
 
 For transformations, wingbeats and flybys follow [motion review](../../motion-review/SKILL.md) and [measure the lead](../../motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). Choose the sound cue before judging. Keep technical findings out of blind rankings until votes are recorded. Resolve disputed frames against the same export and identify any missing matte, picture or listening evidence.
 
+## Share a local edit update
+
+For a longer edit, use the first useful finding and the first reviewed change as progress updates. Name the moment, what changed or still needs attention, and what you’re checking next. For example, “At 0:14 the title disappears before the last word lands. I’m holding it four frames longer and checking the cut back to the speaker.” Replace the example with observed facts. Group repeated tools into one outcome. Skip command recaps, invented percentages and requests for feedback when work can continue.
+
+When helpful, pair one small frame from the reviewed pass with its playable excerpt. Keep labels stable. Respect permissions and preview restrictions. If nothing is ready, describe the current check in one sentence.
+
+In Codex, lead with the interactive review player inline for every local cut, comparison and revision. Read the Visualize skill. Run `node scripts/edit-update.mjs --video FILE NEW_PRIVATE_DIRECTORY --inline` from the themes-mcp skill with a new folder inside the current thread’s visualization directory. For excerpts or comparisons use the manifest below. Present the returned `inline` via the skill’s content reference in the final response. Keep the original movie as a secondary download. Never upload private clips for display.
+
+Choose Range and drag the timeline, or use Shift + arrows after choosing Range. Loop plays the selected section. Pause and type for a point note, or choose Draw to mark the current frame. Send to Codex includes the current draft and queued notes in a follow-up for the same conversation. Add note queues another point without sending. Only the user initiates the follow-up. Opening confirmation does not prove delivery. Standalone boards offer copy when no chat bridge is available.
+
+On feedback, identify the matching revision and cut. Times use the original source clock. Subtract the excerpt start only when opening the excerpt. Drawings are ordered strokes of [x,y] pairs from 0 to 1000, measured from the top left of the selected cut or the entire left-to-right strip for All cuts. Scale x by width/1000 and y by height/1000 to place them on the frame. Inspect that frame and any selected section before revising. No screenshot is required when the source and strokes are available.
+
+Keep the full cuts untouched. Choose one to five short local excerpts with matching picture dimensions, cadence, duration and start point. Use the same mix for every comparison. The player uses the first clip’s audio throughout. Review different mixes separately. Keep blind comparisons free of identifying labels, findings and recommendations.
+
+From the installed `themes-mcp` skill directory, run `node scripts/edit-update.mjs update.json NEW_PRIVATE_DIRECTORY --inline` with Node 22+, FFmpeg and ffprobe. Use a fresh output folder for each pass. Paths resolve relative to the JSON. Supply source seconds for `start` (the excerpt’s first frame, default 0) and for each ordered moment. The player opens on the first moment unless you supply a different source time in `focus`. Give the current focus in `summary` and only completed, verified facts in the optional `checks`. Use real evidence for every field.
+
+For dialogue, use the same review manifest and player. Add `script: {text}` for a draft with line breaks, or `script: {lines: [{text, startMs, endMs}]}` for aligned lines. Supply `transcript: {words: [{text, startMs, endMs}]}` from the matching recording or `transcript: {cues: [...]}` for captions. Use ordered, non-overlapping integer **source milliseconds** with exclusive ends inside the supplied clip. `uncertain: true` flags an estimate for listening. Do not pass raw ASR ticks, infer word timings from cue duration or transcribe externally without authorization. No speech service runs during review generation. Moments are optional with either track.
+
+Selecting text uses the existing player range, loop and annotation controls. Exact script reads inherit word timing when the token sequence matches ignoring case and punctuation. Unmatched script text stays untimed unless supplied with line times. For full script version choices use the script reader. For inspection findings use the inspection widget. Avoid presenting duplicate players for the same review.
+
+For one movie that already contains two to five synchronized, equal-width views, pass that movie as the only clip and set top-level `stripLabels` in left-to-right order. For example, use `["A · Before", "B · After"]` for two views. Keep the built-in cut labels, chapter list and comment controls in both versions of the player.
+
+```json
+{
+  "title": "Title timing",
+  "summary": "The title now holds through the last word. I’m checking the return to the speaker.",
+  "start": 12,
+  "clips": [{"label":"A · Before","file":"before.mp4"},{"label":"B · After","file":"after.mp4"}],
+  "moments": [
+    {"at":14.1,"label":"Last word","note":"B keeps the last line visible for four more frames."},
+    {"at":15.5,"label":"Return","note":"The speaker comes back on the same beat in both cuts."}
+  ],
+  "checks": ["The original mix matches across both excerpts."]
+}
+```
+
+Check the output. During work link the returned `board` and optionally embed `poster` next to the change. Both are private snapshots. No server runs and an old link stays on that pass. Use a direct clip link with a timecode if the helper or player is unavailable. Keep the preview separate from original-resolution checks and delivery.
+
+The conversation copy is compressed to fit under 1 MB. Movies over 60 seconds get a labeled 15-second excerpt. If the helper returns `excerpt`, identify its source interval and link the full `board`. If inline playback is unavailable, lead with the board. For hosts without inline support omit `--inline`. Verify playback, timecoded feedback, range selection and drawing without posting test messages.
+
 ## Start with a map
 
 Reuse evidence only for the same render digest, time range and modality. On owned media use `themes_inspect_media` directly. Replace the example IDs. Use the same thread and source for each read. For a completed cut supply `{cutId, exportId, cutRevision}`. Other sources include a generation handle, `{generationId}` and `{referenceId}`.

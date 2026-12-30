@@ -1,0 +1,146 @@
+<div id="themes-choice-root">
+<style>
+#themes-choice-root {max-width:736px;margin:auto;font-family:Inter,system-ui,sans-serif;line-height:1.45;overflow-wrap:anywhere;container-type:inline-size}
+#themes-choice-root [hidden]{display:none!important}
+#themes-choice-root section {padding:14px 0;border-bottom:1px solid var(--border)}
+#themes-choice-root header,#themes-choice-root footer {display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+#themes-choice-root header {padding-right:80px}
+#themes-choice-root strong {font-size:17px;letter-spacing:-.03em;font-weight:600}
+#themes-choice-root p {margin:5px 0 13px}
+#themes-choice-root .gallery {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px}
+#themes-choice-root .option {display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer;min-width:0}
+#themes-choice-root .gallery .option {display:grid;grid-template-columns:auto 1fr;align-content:start;padding:3px}
+#themes-choice-root .preview {display:block;grid-column:1/-1;width:100%;max-height:320px;object-fit:contain;border-radius:10px}
+#themes-choice-root input {accent-color:var(--foreground);margin:0;width:15px;height:15px}
+#themes-choice-root .option:has(:checked) {font-weight:600}
+#themes-choice-root .option:has(:checked) .preview {box-shadow:0 0 0 2px var(--background),0 0 0 4px var(--foreground)}
+#themes-choice-root summary {cursor:pointer;padding:10px 0;font-size:13px}
+#themes-choice-root footer {justify-content:space-between;padding-top:14px}
+#themes-choice-root footer span {flex:1;min-width:130px}
+@container(max-width:440px){#themes-choice-root .gallery .option{grid-template-columns:45% auto 1fr;align-items:center}#themes-choice-root .gallery .preview{grid-column:1}}
+</style>
+<div class="questions"></div>
+<footer><span class="text-small text-muted" role="status"></span><button type="button" class="btn btn-primary" disabled>Send to chat</button></footer>
+<div hidden class="fallback"><label class="form-label">Copy your reply into chat<textarea class="form-control" readonly rows="4"></textarea></label></div>
+<script type="application/json">__QUESTIONS__</script>
+<script>
+(()=>{
+ const root=document.getElementById("themes-choice-root");
+ const questions=JSON.parse(root.querySelector("script").textContent);
+ const send=root.querySelector("footer button"), status=root.querySelector("[role=status]");
+ const fallback=root.querySelector(".fallback");
+ const create=(parent,tag,text="",cls="")=>{
+   const node=document.createElement(tag);
+   node.className=cls;
+   node.textContent=text;
+   parent.append(node);
+   return node;
+ };
+ let busy=false;
+ function media(parent,url,alt) {
+   const movie=url.startsWith("data:video/");
+   const node=create(parent,movie?"video":"img","","preview");
+   if(movie){
+     node.muted=true;
+     node.loop=true;
+     node.playsInline=true;
+     node.setAttribute("aria-label",alt);
+   } else node.alt=alt;
+   node.src=url;
+ }
+ const panels=questions.map(q=>{
+   const section=create(root.querySelector(".questions"),"section");
+   const header=create(section,"header");
+   create(header,"strong",q.project);
+   create(section,"p",q.question);
+   if(q.media) media(section,q.media,q.project);
+   const group=create(section,"div","",q.options[0].media?"gallery":"");
+   group.setAttribute("role","group");
+   group.setAttribute("aria-label",q.question);
+   const inputs=q.options.map(o=>{
+     const row=create(group,"label","","option");
+     if(o.media) media(row,o.media,o.label);
+     const input=create(row,"input");
+     input.type="checkbox";
+     create(row,"span",o.label);
+     input.onchange=()=>{
+       for(const other of inputs) if(other!==input) other.checked=false;
+       update(true);
+     };
+     return input;
+   });
+   const videos=[...section.querySelectorAll("video")];
+   if(videos.length){
+     const play=create(header,"button","Play","btn btn-ghost");
+     const replay=create(header,"button","Replay","btn btn-ghost");
+     const pause=()=>{videos.forEach(v=>v.pause());play.textContent="Play"};
+     async function start(){
+       play.textContent="Pause";
+       try{await Promise.all(videos.map(v=>v.play()))}catch{pause()}
+     }
+     play.onclick=()=>videos.some(v=>!v.paused)?pause():start();
+     replay.onclick=()=>{videos.forEach(v=>v.currentTime=0);start()};
+     if(!matchMedia("(prefers-reduced-motion: reduce)").matches)start();
+   }
+   const details=create(section,"details");
+   create(details,"summary","Custom answer or changes");
+   const field=create(details,"textarea","","form-control");
+   field.setAttribute("aria-label",q.project+" custom answer");
+   field.rows=2;
+   field.maxLength=600;
+   field.placeholder="Write your own answer or adjust a choice…";
+   field.oninput=()=>update(true);
+   return {inputs,field,details};
+ });
+ function answers(){
+   return panels.map(({inputs,field},i)=>({
+     project:questions[i].project,
+     choice:questions[i].options[inputs.findIndex(x=>x.checked)]?.label||"",
+     note:field.value.trim()
+   }));
+ }
+ function lines(){
+   return answers().filter(a=>a.choice||a.note).map(a=>a.project+" — "+[a.choice,a.note].filter(Boolean).join(" · "));
+ }
+ function update(save){
+   const count=lines().length;
+   send.disabled=busy||!count;
+   status.textContent=count?count+" of "+panels.length+" answered":"Select an option or write your own answer.";
+   fallback.hidden=true;
+   if(save)window.openai?.setWidgetState?.({privateContent:{answers:answers()},modelContent:null})?.catch(()=>{});
+ }
+ function restore(state){
+   const saved=state?.privateContent?.answers;
+   if(!Array.isArray(saved))return;
+   panels.forEach(({inputs,field,details},i)=>{
+     const a=saved[i],q=questions[i];
+     if(a?.project!==q.project||typeof a.note!=="string")return;
+     inputs.forEach((input,j)=>input.checked=q.options[j].label===a.choice);
+     if(field.value.trim()!==a.note)field.value=a.note.slice(0,600);
+     if(field.value)details.open=true;
+   });
+   update(false);
+ }
+ update(false);
+ restore(window.openai?.widgetState);
+ window.addEventListener("openai:set_globals",e=>restore(e.detail?.globals?.widgetState));
+ send.onclick=async()=>{
+   if(busy||!lines().length)return;
+   const prompt=lines().join(String.fromCharCode(10));
+   busy=true;
+   send.disabled=true;
+   try{
+     const reply=await window.openai.sendFollowUpMessage({prompt,title:"Send feedback to Themes"});
+     if(reply===false||reply?.cancelled||reply?.canceled){status.textContent="Cancelled. Your answers are still here.";return}
+     if(reply?.error||reply?.isError||reply?.success===false)throw Error();
+     status.textContent="Check chat for your reply.";
+     fallback.hidden=true;
+   }catch{
+     status.textContent="Send your answers directly in chat.";
+     fallback.querySelector("textarea").value=prompt;
+     fallback.hidden=false;
+   }finally{busy=false;send.disabled=!lines().length}
+ };
+})();
+</script>
+</div>

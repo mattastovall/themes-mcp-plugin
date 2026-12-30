@@ -1,0 +1,855 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Edit review</title>
+<style>
+  body { margin: 0; background: light-dark(#efefef, #151515); color-scheme: light dark; padding: clamp(0px, 3vw, 36px); }
+</style>
+<main id="themes-edit-update" data-controls-theme="dark">
+  <style>
+    /*PORTABLE_THEME*/
+    /*RANGE_CSS*/
+    /*SPEECH_CSS*/
+    #themes-edit-update .reading {
+      --speech-active:var(--action); --speech-hover:var(--fill);
+      --speech-range:color-mix(in srgb,var(--action) 24%,transparent);
+    }
+    #themes-edit-update .track-switch { display:flex; gap:2px; margin-bottom:8px; }
+    #themes-edit-update .track-switch button { flex:1; padding-inline:2px; font-size:12px; }
+    #themes-edit-update .track-body { height:clamp(246px, 26cqi, 274px); overflow:auto; }
+    #themes-edit-update .reading .speech-line > button { padding:0; color:var(--soft); font-size:12px; min-height:24px; }
+    #themes-edit-update .speech-line + .speech-line { border-top:1px solid var(--fill); }
+    #themes-edit-update .script-lines .speech-line { border:0; font-size:15px; }
+    #themes-edit-update .track-help { color:var(--soft); font-size:12px; margin-top:8px; }
+    #themes-edit-update .reading .moment { margin-top:10px; padding-top:0; }
+    #themes-edit-update .moment-panel .moment-notes { padding:12px 5px; }
+    #themes-edit-update .reading .track-help { min-height:2.8em; }
+    #themes-edit-update .reading .jump { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #themes-edit-update .reading .jump button { flex-wrap:wrap; font-size:12px; padding-inline:5px; gap:4px; }
+    @container (max-width:640px) {
+      #themes-edit-update .chapters.reading { border-top:0; padding-top:0; }
+      #themes-edit-update .track-body { height:254px; }
+    }
+    #themes-edit-update {
+      --paper: var(--color-main);
+      --ink: var(--color-11);
+      --soft: var(--color-07);
+      --fill: var(--color-03);
+      --action: var(--color-orange);
+      --review-hint: var(--soft);
+      container-type: inline-size;
+      max-width: 960px;
+      margin: auto;
+      background: var(--paper);
+      color: var(--ink);
+      font: 400 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+      font-variant-numeric: tabular-nums;
+      overflow-wrap: anywhere;
+      border-radius: 16px;
+    }
+    #themes-edit-update * { box-sizing: border-box; }
+    #themes-edit-update :is(h2, p) { margin: 0; color: inherit; font: inherit; }
+    #themes-edit-update h2 { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
+    #themes-edit-update .content { padding: 18px; }
+    #themes-edit-update .lead { margin: 4px 0 14px; }
+    #themes-edit-update .review { display: grid; grid-template-columns: minmax(0, 1fr) max(32%, 242px); gap: 18px; }
+    #themes-edit-update button {
+      display: inline-flex; align-items: center; justify-content: center;
+      gap: 8px; min-height: 38px; padding: 6px 10px;
+      border: 0; border-radius: 8px; background: transparent;
+      color: inherit; font: inherit; line-height: 1.3; cursor: pointer;
+    }
+    #themes-edit-update button:enabled:hover { background: var(--fill); }
+    #themes-edit-update button:disabled { opacity: .5; cursor: default; }
+    #themes-edit-update button[aria-pressed=true] { background: var(--fill); font-weight: 600; }
+    #themes-edit-update .heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    #themes-edit-update .views { display: flex; margin-top: 8px; container-type: inline-size; }
+    #themes-edit-update .views button { flex: 1; min-width: 0; font-size: 12px; padding-inline: 2px; gap: 4px; }
+    #themes-edit-update .views.dense { flex-wrap: wrap; }
+    #themes-edit-update .views.dense button { flex-basis: 76px; }
+    @container (max-width: 470px) {
+      #themes-edit-update .views.dense button { flex-direction:column; gap:2px; justify-content:flex-start; padding-inline:0; }
+      #themes-edit-update .views.dense .cut-name { color:var(--soft); font-size:11px; letter-spacing:-.02em; }
+      #themes-edit-update .views.dense .cut-dot { display:none; }
+    }
+    #themes-edit-update .views:empty { display: none; }
+    #themes-edit-update .versions {
+      display:grid; grid-template-columns:repeat(var(--cuts), minmax(0,1fr)); align-items:center;
+      width:100%; max-width:calc(var(--max-frame) * var(--strip-ratio)); margin:auto;
+      text-align:center; font-size:12px; font-weight:500; color:#fff;
+    }
+    #themes-edit-update .versions:empty { display:none; }
+    #themes-edit-update .versions span { grid-row:1; padding:8px 3px; }
+    #themes-edit-update .versions[data-solo] span { visibility:hidden; }
+    #themes-edit-update .versions[data-solo]::after { content:attr(data-solo); grid-area:1 / 1 / 2 / -1; padding:8px 3px; }
+    #themes-edit-update .versions span + span { border-left:1px solid #ffffff30; }
+    #themes-edit-update .stage { overflow:hidden; border-radius:9px; background:#101010; --max-frame: min(62vh, 660px); }
+    #themes-edit-update .screen { display: grid; grid-template-columns:minmax(0,1fr); place-items: center; overflow: hidden; }
+    /* Reserve the single-cut height even when the wider strip is selected. */
+    #themes-edit-update .screen::before { content:""; grid-area:1 / 1; width:100%; aspect-ratio:var(--cut-ratio); max-height:var(--max-frame); }
+    #themes-edit-update .crop { grid-area:1 / 1; position:relative; overflow: hidden; width:100%; max-width:calc(var(--max-frame) * var(--ratio, 1)); }
+    #themes-edit-update video { display: block; height: auto; max-width: none; margin: 0; }
+    #themes-edit-update .transport { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; }
+    #themes-edit-update .transport button { padding: 0; width: 38px; flex-shrink: 0; }
+    #themes-edit-update .transport .play { background: var(--action); color: var(--color-on-orange); }
+    #themes-edit-update .transport .play:enabled:hover { background: color-mix(in srgb, var(--action), white 14%); }
+    #themes-edit-update .transport input { min-width: 0; flex: 1; height: 32px; margin: 0; accent-color: var(--action); cursor: pointer; }
+    #themes-edit-update .transport svg { width: 17px; height: 17px; fill: currentColor; }
+    #themes-edit-update [aria-label="Pause"] .triangle, #themes-edit-update [aria-label="Play"] .bars { display: none; }
+    #themes-edit-update :is(.time, time) { font-size: 12px; white-space: nowrap; }
+    #themes-edit-update .jump { display: grid; gap: 2px; }
+    #themes-edit-update .jump button { justify-content: flex-start; text-align: left; min-height: 36px; font-weight:500; }
+    #themes-edit-update .jump time { color: var(--soft); font-weight: 400; min-width: 5.5ch; }
+    #themes-edit-update .moment { padding:12px 10px 0; margin-top:8px; border-top:1px solid var(--fill); }
+    #themes-edit-update .moment-notes { display:grid; font-size:13px; line-height:1.5; }
+    #themes-edit-update .moment-notes strong { display:block; font-weight:600; margin-bottom:3px; }
+    #themes-edit-update .moment-tools { display:grid; margin-top:4px; align-items:start; }
+    #themes-edit-update .moment-tools > * { grid-area:1 / 1; }
+    #themes-edit-update .moment-notes > span { grid-area:1 / 1; }
+    #themes-edit-update .moment-notes > [aria-hidden] { visibility:hidden; }
+    #themes-edit-update .reference { z-index:1; justify-self:start; gap:5px; min-height:32px; padding:0 4px; margin-left:-4px; font-size:12px; font-weight:500; color:var(--soft); }
+    #themes-edit-update .receipt { user-select: all; font-size: 12px; margin: 4px 0; }
+    #themes-edit-update :is(.receipt,.feedback,.saved,.note):empty { display:none; }
+    #themes-edit-update details { font-size: 12px; }
+    #themes-edit-update summary {
+      display:flex; align-items:center; gap:6px; min-height:32px; width:fit-content; margin-left:auto;
+      color:var(--soft); font-weight:500; cursor:pointer; list-style:none; border-radius:6px;
+    }
+    #themes-edit-update summary::-webkit-details-marker { display:none; }
+    #themes-edit-update summary:hover, #themes-edit-update details[open] summary { color:var(--ink); }
+    #themes-edit-update details[open] summary svg { transform:rotate(180deg); }
+    #themes-edit-update details ul { padding:0; margin:4px 0; list-style:none; line-height:1.5; }
+    #themes-edit-update details li + li { margin-top:6px; }
+    #themes-edit-update [hidden] { display: none; }
+    #themes-edit-update .review > div { min-width: 0; }
+    #themes-edit-update .review-tools button { font-size: 13px; }
+    #themes-edit-update :focus-visible { outline: 2px solid var(--action); outline-offset: -2px; }
+    #themes-edit-update .ink { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    #themes-edit-update .ink.drawing { pointer-events:auto; cursor:crosshair; touch-action:none; }
+    #themes-edit-update .ink path { fill:none; stroke:#ffce32; stroke-width:4; stroke-linecap:round; stroke-linejoin:round; filter:drop-shadow(0 1px 1px #111); }
+    #themes-edit-update .composer { display:grid; grid-template-columns:minmax(0,1fr); gap:8px; container-type:inline-size; }
+    #themes-edit-update .composer header, #themes-edit-update .actions, #themes-edit-update .saved > div { display:flex; align-items:center; gap:4px; flex-wrap:wrap; }
+    #themes-edit-update .composer header strong { margin-right:auto; font-weight:600; }
+    #themes-edit-update .composer header button { min-height:28px; width:28px; padding:0; }
+    #themes-edit-update .composer time, #themes-edit-update .feedback, #themes-edit-update .saved time { font-size:12px; color:var(--soft); }
+    #themes-edit-update textarea { display:block; resize:vertical; width:100%; padding:10px; border:1px solid var(--color-04); border-radius:8px; background:var(--color-prompt); color:inherit; font:inherit; }
+    #themes-edit-update textarea::placeholder { color:var(--soft); }
+    #themes-edit-update .actions button { padding-inline:8px; font-size:12px; gap:5px; }
+    #themes-edit-update .actions .send,
+    #themes-edit-update .actions:has(.send[hidden]) .add { margin-left:auto; color:var(--color-on-orange); background:var(--action); font-weight:600; }
+    #themes-edit-update .actions .send:enabled:hover,
+    #themes-edit-update .actions:has(.send[hidden]) .add:enabled:hover { background:color-mix(in srgb,var(--action),white 12%); }
+    @container (max-width: 270px) {
+      #themes-edit-update .actions:has(.add:not([hidden]) + .send:not([hidden])) .draw span { display:none; }
+    }
+    #themes-edit-update .saved { max-height:260px; overflow:auto; }
+    #themes-edit-update .saved > div { border-top:1px solid var(--fill); padding-block:5px; }
+    #themes-edit-update .saved button:first-child { flex:1; min-width:0; flex-direction:column; align-items:start; text-align:left; gap:2px; overflow-wrap:anywhere; }
+    #themes-edit-update .saved button:last-child, #themes-edit-update .copy { font-size:12px; }
+    #themes-edit-update .saved time { white-space:normal; }
+    #themes-edit-update .pin { position:absolute; top:1px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--ink); pointer-events:none; }
+    #themes-edit-update .chapters { border-bottom:1px solid var(--fill); margin-bottom:14px; padding-bottom:10px; }
+    /* For a wide strip and a long index, center the picture in a taller
+       stage. Only the actual picture and its overlay share coordinates. */
+    @container (min-width: 641px) {
+      #themes-edit-update .wide:has(.jump button:nth-child(6)) .screen {
+        min-height:clamp(286px,34cqi,350px); background:black;
+      }
+      #themes-edit-update .wide .jump { gap:1px; }
+      #themes-edit-update .wide .jump button { min-height:31px; font-size:13px; }
+      #themes-edit-update .wide .reference { min-height:32px; }
+      #themes-edit-update .wide .chapters { margin-bottom:10px; padding-bottom:6px; }
+    }
+    #themes-edit-update .review-tools { container-type:inline-size; }
+    @container (max-width: 340px) {
+      #themes-edit-update .review-tools button { padding-inline:5px; }
+      #themes-edit-update .review-tools span { flex-basis:120px; }
+      #themes-edit-update h2 { font-size:15px; }
+    }
+    @container (max-width: 640px) {
+      #themes-edit-update .content { padding: 12px; }
+      #themes-edit-update .review { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      #themes-edit-update .jump { grid-template-columns: repeat(2, minmax(0,1fr)); }
+      #themes-edit-update .jump button { gap: 4px; padding: 6px; font-size: 12px; flex-wrap: wrap; }
+      #themes-edit-update .transport { gap: 6px; }
+      #themes-edit-update .review > div:last-child { display:flex; flex-direction:column-reverse; gap:16px; }
+      #themes-edit-update .review > div:has(.reading) { flex-direction:column; }
+      #themes-edit-update .stage { --max-frame:45vh; }
+      #themes-edit-update textarea { font-size:16px; }
+      #themes-edit-update .chapters { border-bottom:0; border-top:1px solid var(--fill); padding-top:10px; margin-bottom:0; }
+      #themes-edit-update .views button { gap: 2px; min-height: 44px; overflow-wrap: anywhere; }
+    }
+    @media (pointer: coarse), (max-width: 640px) {
+      #themes-edit-update :is(button, summary, .transport input) { min-height: 44px; min-width: 44px; }
+      #themes-edit-update .wide .jump button, #themes-edit-update .wide .reference { min-height: 44px; }
+      #themes-edit-update .transport button { width: 44px; }
+    }
+  </style>
+  <div class="content">
+    <div class="heading"><h2></h2></div>
+    <p class="lead"></p>
+    <div class="review">
+      <div>
+        <div class="stage">
+          <div class="versions" aria-hidden="true"></div>
+        <div class="screen">
+          <div class="crop">
+            <video src="preview.mp4" poster="focus.jpg" playsinline preload="auto" disablepictureinpicture></video>
+            <svg class="ink" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-label="Draw on this frame"></svg>
+          </div>
+        </div>
+        </div>
+        <div class="transport">
+          <button type="button" class="play" aria-label="Play" disabled>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path class="triangle" d="M4 2L18 10L4 18Z"/><path class="bars" d="M4 2H8V18H4ZM12 2H16V18H12Z"/></svg>
+          </button>
+          <output class="time" aria-live="off"></output>
+          <input type="range" aria-label="Source time" min="0" step="0.001" value="0" disabled>
+          <button type="button" class="sound" aria-label="Mute" disabled>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg>
+          </button>
+        </div>
+        <div class="selection"></div>
+        <div class="views" role="group" aria-label="Show cut"></div>
+        <p role="alert" hidden></p>
+      </div>
+      <div>
+        <div class="chapters">
+        <div class="jump" role="group" aria-label="Jump to moment"></div>
+        <div class="moment">
+        <p class="moment-notes"><span class="note" aria-live="polite"></span></p>
+        <div class="moment-tools">
+        <button type="button" class="reference" disabled>
+          <svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><path d="M3 2h10a1 1 0 0 1 1 1v8a1 1 0 0 1-1 1H7l-4 2v-2a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1Z"/></svg>
+          <span>Copy time</span>
+        </button>
+        <details hidden>
+          <summary>Verified checks<svg aria-hidden="true" width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>
+          <ul></ul>
+        </details>
+        </div>
+        <p class="receipt" role="status"></p>
+        </div>
+        </div>
+        <div class="composer" hidden>
+          <header>
+            <strong>Comments</strong><time></time>
+            <button class="undo" type="button" hidden aria-label="Undo last stroke"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 0 12h-3"/></svg></button>
+            <button class="discard" type="button" hidden aria-label="Cancel note"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+          </header>
+          <textarea rows="2" maxlength="1500" aria-label="Comment on video" placeholder="What should change here?"></textarea>
+          <div class="actions">
+            <button class="draw" type="button" aria-label="Draw" aria-pressed="false"><svg width="16" height="16" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M4 16 16 4a2.8 2.8 0 0 1 4 4L8 20l-5 1zM14 6l4 4"/></svg><span>Draw</span></button>
+            <button class="add" type="button" disabled>Add note</button>
+            <button class="send" type="button" hidden disabled>Send to Codex</button>
+          </div>
+          <p class="feedback" role="status"></p>
+          <div class="saved"></div>
+          <button class="copy" type="button" hidden>Copy notes for chat</button>
+          <textarea class="fallback" hidden readonly aria-label="Notes to copy manually"></textarea>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="themes-edit-data">__EDIT_UPDATE__</script>
+</main>
+<script>
+(() => {
+  const root = document.getElementById("themes-edit-update");
+  const inline = root.hasAttribute("data-inline");
+  /*RANGE_SCRIPT*/
+  /*SPEECH_SCRIPT*/
+  const light = window.matchMedia("(prefers-color-scheme: light)");
+  const appearance = () => { root.dataset.controlsTheme = light.matches ? "light" : "dark"; };
+  appearance();
+  light.addEventListener("change", appearance);
+  const find = selector => root.querySelector(selector);
+  const {title, summary, labels, moments, checks, start, initial, ratio, audio, boardId, tracks} = JSON.parse(find("#themes-edit-data").textContent);
+  if (root.parentElement === document.body && document.title === "Edit review") document.title = title + " · Themes review";
+  find(".chapters").hidden = !moments.length && !tracks.length;
+  find(".moment-notes").hidden = !moments.length;
+  const video = find("video"), range = find("input"), play = find(".play"), sound = find(".sound");
+  const reference = find(".reference"), receipt = find(".receipt");
+  const canAsk = () => typeof window.openai?.sendFollowUpMessage === "function";
+  sound.hidden = !audio;
+  const clock = seconds => {
+    const ticks = Math.round(Math.round(seconds * 1000) / 100);
+    return Math.floor(ticks / 600) + ":" + ((ticks % 600) / 10).toFixed(1).padStart(4, "0");
+  };
+  find("h2").textContent = title;
+  find(".review").classList.toggle("wide",ratio > 1.85);
+  find(".lead").textContent = summary;
+  find("details").hidden = !checks.length;
+  for (const fact of checks) {
+    const item = document.createElement("li");
+    item.textContent = fact;
+    find("ul").append(item);
+  }
+  const button = (parent, label, click) => {
+    const el = document.createElement("button");
+    el.type = "button";
+    el.textContent = label;
+    el.onclick = click;
+    find(parent).append(el);
+    return el;
+  };
+  const select = (group, index) => {
+    Array.from(find(group).children).forEach((el, i) => el.setAttribute("aria-pressed", String(i === index)));
+  };
+  // A suspended inline video can lose its composited surface while paused.
+  // Keep one decoded frame underneath the drawing layer until playback resumes.
+  const still = document.createElement("canvas");
+  still.hidden = true;
+  still.setAttribute("aria-hidden", "true");
+  still.style.cssText = "position:absolute;inset:0;height:100%;max-width:none;pointer-events:none";
+  if (inline) video.after(still);
+  function captureFrame() {
+    if (!inline || !video.paused || video.seeking || video.readyState < 2 || !video.videoWidth) return;
+    still.width = video.videoWidth;
+    still.height = video.videoHeight;
+    const context = still.getContext("2d");
+    if (!context) return;
+    context.drawImage(video, 0, 0);
+    still.hidden = false;
+  }
+  video.addEventListener("loadeddata", captureFrame);
+  video.addEventListener("seeked", captureFrame);
+  video.addEventListener("pause", captureFrame);
+  video.addEventListener("playing", () => { still.hidden = true; });
+  // The inline encoder rounds dimensions to even pixels.
+  function sizeFrame(count) {
+    const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : ratio;
+    find(".stage").style.setProperty("--strip-ratio", aspect);
+    find(".screen").style.setProperty("--cut-ratio", aspect / labels.length);
+    find(".crop").style.setProperty("--ratio", aspect / count);
+  }
+  const versions = find(".versions");
+  versions.style.setProperty("--cuts", labels.length);
+  let selected = 0;
+  const view = i => {
+    selected = i;
+    receipt.textContent = "";
+    select(".views", i);
+    if (i) versions.dataset.solo = labels[i - 1];
+    else delete versions.dataset.solo;
+    const count = i ? labels.length : 1;
+    sizeFrame(count);
+    still.style.width = video.style.width = 100 * count + "%";
+    still.style.transform = video.style.transform = "translateX(" + (-100 * Math.max(0, i-1) / count) + "%)";
+    video.setAttribute("aria-label", (i ? labels[i-1] : labels.join(", ")) + (audio ? ". Audio from " + labels[0] : ". Silent"));
+  };
+  if (labels.length > 1) {
+    button(".views", "Compare all", () => choose(0)).className = "all";
+    find(".views").classList.toggle("dense",labels.length > 3);
+    labels.forEach((label, i) => {
+      const caption = document.createElement("span");
+      caption.textContent = label;
+      caption.style.gridColumn = String(i + 1);
+      versions.append(caption);
+      const el = button(".views", label, () => choose(i + 1));
+      const parts = label.match(/^([A-Za-z0-9])\s*·\s*(.+)$/);
+      if (!parts || labels.length < 4) return;
+      const dot = document.createElement("span");
+      dot.className = "cut-dot";
+      dot.textContent = "·";
+      const name = document.createElement("span");
+      name.className = "cut-name";
+      name.textContent = parts[2];
+      el.setAttribute("aria-label", label);
+      el.replaceChildren(parts[1],dot,name);
+    });
+  }
+  view(0);
+  let active;
+  const showTime = seconds => {
+    const at = start + seconds;
+    range.value = seconds;
+    range.setAttribute("aria-valuetext", clock(at));
+    find(".time").textContent = clock(at);
+    const index = moments.findLastIndex(m => m.at <= at + .001);
+    if (index !== active) {
+      active = index;
+      select(".jump", index);
+      find(".note").replaceChildren(...noteContent(moments[Math.max(0, index)]));
+    }
+  };
+  const seek = seconds => {
+    receipt.textContent = "";
+    position = seconds;
+    if (video.readyState) video.currentTime = seconds;
+    showTime(seconds);
+  };
+  const save = () => {
+    if (!window.openai?.setWidgetState) return;
+    const privateContent = {boardId, selected, seconds:video.currentTime, notes};
+    const state = {modelContent:null, privateContent};
+    // Snapshots replace one another. Never overwrite the last good one with
+    // truncated drawings or expose unsent notes in the model context.
+    if (new Blob([JSON.stringify(state)]).size >= 16384) {
+      feedback.textContent = "Large review. Keep this player open until you send your notes.";
+      return;
+    }
+    window.openai.setWidgetState(state)?.catch(() => {
+      feedback.textContent = "Notes are available here while this player stays open.";
+    });
+  };
+  const choose = i => { if (canMove()) { view(i); save(); showNotes(); } };
+  const restore = state => {
+    const saved = state?.privateContent;
+    if (draft || sending || !saved || (saved.boardId && saved.boardId !== boardId)) return;
+    const {selected, seconds} = saved;
+    if (saved.boardId === boardId && Array.isArray(saved.notes)) notes = validNotes(saved.notes);
+    if (Number.isInteger(selected) && selected >= 0 && selected <= labels.length) view(selected);
+    if (Number.isFinite(seconds) && seconds >= 0 && seconds < video.duration && seconds !== video.currentTime) seek(seconds);
+    showNotes();
+  };
+  reference.onclick = async () => {
+    video.pause();
+    const which = selected ? labels[selected-1] : labels.join(", ");
+    const at = clock(start + video.currentTime);
+    const text = title + " · " + which + " · " + at;
+    if (!canAsk()) {
+      try {
+        await navigator.clipboard.writeText(text);
+        receipt.textContent = "Copied " + text;
+      } catch { receipt.textContent = text; }
+      return;
+    }
+    reference.disabled = true;
+    try {
+      await window.openai.sendFollowUpMessage({
+        title: "Explain the edit at " + at,
+        prompt: "Explain the creative choice at " + at + " in " + which + " (" + title + "). What changed and what should I watch for? Leave the cuts unchanged."
+      });
+    } catch { receipt.textContent = text; }
+    finally { reference.disabled = false; }
+  };
+  function noteContent(moment) {
+    if (!moment) return [];
+    const word = document.createElement("strong");
+    word.textContent = moment.label;
+    return [word, " " + moment.note];
+  }
+  const noteArea = find(".moment-notes");
+  for (const moment of moments) {
+    // Overlap all notes so the tallest wrap sets the row height at any width.
+    const measure = document.createElement("span");
+    measure.setAttribute("aria-hidden", "true");
+    measure.append(...noteContent(moment));
+    noteArea.append(measure);
+    const el = button(".jump", moment.label, () => {
+      if (!canMove()) return;
+      video.pause();
+      selection.change(null);
+      seek(moment.at - start);
+      save();
+    });
+    const stamp = document.createElement("time");
+    stamp.textContent = clock(moment.at);
+    el.prepend(stamp);
+    el.disabled = true;
+  }
+  const message = find("[role=alert]");
+  const failed = text => { message.textContent = text; message.hidden = false; };
+  let initialized = false, position = initial - start, retry = false, watchdog;
+  const ready = () => {
+    sizeFrame(selected ? labels.length : 1);
+    range.max = video.duration;
+    for (const el of root.querySelectorAll(".transport button, input, .jump button, .reference")) el.disabled = false;
+    message.hidden = true;
+    retry = false;
+    if (initialized) {
+      seek(position);
+      return;
+    }
+    initialized = true;
+    seek(initial - start);
+    find(".composer").hidden = false;
+    showNotes();
+    restore(window.openai?.widgetState);
+    window.addEventListener("openai:set_globals", event => {
+      restore(event.detail?.globals?.widgetState);
+      update();
+    });
+  };
+  const interrupted = () => {
+    clearTimeout(watchdog);
+    retry = true;
+    video.pause();
+    play.disabled = false;
+    play.setAttribute("aria-label", "Play");
+    failed("Playback interrupted. Press Play to retry from here.");
+  };
+  // Monitor advancement only during playback. A fully buffered data URL
+  // can stop advancing without emitting a network stall or a media error.
+  const watch = () => {
+    clearTimeout(watchdog);
+    if (!video.paused && !video.ended && !document.hidden && !retry) {
+      const at = video.currentTime;
+      watchdog = setTimeout(() => {
+        if (video.paused || video.ended || document.hidden) return;
+        if (video.currentTime === at) interrupted();
+        else watch();
+      }, 3000);
+    }
+  };
+  document.addEventListener("visibilitychange", watch);
+  video.onerror = interrupted;
+  video.ontimeupdate = () => {
+    if (!video.readyState || retry) return;
+    position = video.currentTime;
+    showTime(position);
+  };
+  video.onplay = () => { play.setAttribute("aria-label", "Pause"); watch(); };
+  video.onpause = () => { clearTimeout(watchdog); play.setAttribute("aria-label", "Play"); };
+  play.onclick = async () => {
+    if (!video.paused) return video.pause();
+    if (!canMove()) return;
+    message.hidden = true;
+    if (retry || video.error || !video.readyState) {
+      retry = false;
+      video.load();
+    }
+    try { await video.play(); }
+    catch (error) { if (error.name !== "AbortError") interrupted(); }
+  };
+  sound.onclick = () => {
+    video.muted = !video.muted;
+    sound.setAttribute("aria-label", video.muted ? "Unmute" : "Mute");
+    find(".waves").setAttribute("d", video.muted ? "M16 9L22 15M22 9L16 15" : "M16 9Q19 12 16 15M19 6Q25 12 19 18");
+  };
+  range.oninput = () => { video.pause(); seek(range.valueAsNumber); };
+  range.onchange = save;
+  const selection = reviewRange(video, range, find(".selection"), start);
+  const ink = find(".ink"), field = find(".composer textarea"), draw = find(".draw");
+  const add = find(".add"), cancel = find(".discard"), undo = find(".undo");
+  const feedback = find(".feedback"), copy = find(".copy"), fallback = find(".fallback");
+  const key = "themes-review:" + boardId;
+  const ms = seconds => Math.round((start + seconds) * 1000);
+  const local = time => time / 1000 - start;
+  const stamp = time => selection.stamp(local(time));
+  const label = note => note.range ? stamp(note.range.startMs) + " – " + stamp(note.range.endMs) : stamp(note.atMs);
+  const send = find(".send");
+  let notes = [], draft, pointer, activeNote, drawing = false, sending = false, sendFailed = false;
+  const validNotes = saved => saved.filter(n => Number.isFinite(n?.atMs) && Array.isArray(n.strokes)
+    && n.strokes.every(s => Array.isArray(s) && s.every(p => Array.isArray(p) && p.length === 2 && p.every(Number.isFinite)))
+    && (!n.range || (Number.isFinite(n.range.startMs) && n.range.endMs > n.range.startMs && Number.isFinite(n.range.endMs)))
+    && Number.isInteger(n.cut) && n.cut >= 0 && n.cut <= labels.length && typeof n.comment === "string");
+  if (!inline) {
+    try { notes = validNotes(JSON.parse(localStorage.getItem(key) || "[]")); }
+    catch { /* Storage can be unavailable in a private browser. */ }
+  }
+
+  function update() {
+    const span = selection.span;
+    find(".composer time").textContent = draft ? label(draft) :
+      span ? span.map(selection.stamp).join(" – ") : selection.stamp(video.currentTime);
+    draw.setAttribute("aria-pressed", String(drawing));
+    ink.classList.toggle("drawing", drawing);
+    cancel.hidden = !draft;
+    undo.hidden = !draft?.strokes.length;
+    add.disabled = undo.hidden && !field.value.trim();
+    reference.querySelector("span").textContent = canAsk() ? "Explain" : "Copy time";
+    reference.setAttribute("aria-label", canAsk() ? "Explain this moment" : "Copy cut and time");
+    send.hidden = !canAsk();
+    add.hidden = !send.hidden && add.disabled;
+    const count = notes.filter(n => !n.batch).length + Number(!add.disabled);
+    send.disabled = sending || (!count && !notes.length) || Boolean(draft && add.disabled);
+    send.textContent = sending ? "Opening Codex…" : !count && notes.length ? "Send again to Codex" :
+      count > 1 ? "Send " + count + " notes to Codex" : "Send to Codex";
+    copy.hidden = (!notes.length && add.disabled) || (canAsk() && !sendFailed);
+  }
+  function canMove() {
+    if (!draft) return true;
+    feedback.textContent = "Finish or cancel this note before moving.";
+    return false;
+  }
+  function paint(strokes) {
+    ink.replaceChildren();
+    for (const line of strokes) {
+      const path = document.createElementNS(ink.namespaceURI, "path");
+      path.setAttribute("vector-effect", "non-scaling-stroke");
+      path.setAttribute("d", "M" + line.join(" L") + (line.length === 1 ? " l.01 0" : ""));
+      ink.append(path);
+    }
+  }
+  function begin() {
+    if (draft) return;
+    video.pause();
+    activeNote = null;
+    paint([]);
+    const span = selection.span;
+    const at = video.currentTime;
+    draft = {cut:selected, atMs:ms(at), strokes:[]};
+    if (span) draft.range = {startMs:ms(span[0]), endMs:ms(span[1])};
+    play.disabled = range.disabled = true;
+    selection.tools.inert = true;
+    feedback.textContent = "";
+    update();
+  }
+  function reset() {
+    draft = pointer = undefined;
+    field.value = "";
+    drawing = false;
+    play.disabled = range.disabled = false;
+    selection.tools.inert = false;
+    feedback.textContent = "";
+    paint([]);
+    update();
+  }
+  function track() {
+    if (draft) return;
+    const now = ms(video.currentTime);
+    const note = notes.find(n => n.cut === selected && n.strokes.length && Math.abs(n.atMs - now) <= 1);
+    if (activeNote !== note) {
+      activeNote = note;
+      paint(note?.strokes ?? []);
+    }
+    update();
+  }
+  function persist() {
+    if (inline) {
+      feedback.textContent = notes.some(n => !n.batch) ? "Ready to send." : "";
+    } else try {
+      localStorage.setItem(key, JSON.stringify(notes));
+      feedback.textContent = notes.length ? "Saved in this browser." : "";
+    } catch {
+      feedback.textContent = "Saved for this session. Copy notes before closing.";
+    }
+    fallback.hidden = true;
+    showNotes();
+    save();
+  }
+  function showNotes() {
+    find(".saved").replaceChildren();
+    selection.rail.querySelectorAll(".pin").forEach(p => p.remove());
+    for (const note of notes) {
+      const row = document.createElement("div");
+      const jump = document.createElement("button");
+      const at = document.createElement("time");
+      at.textContent = (labels.length > 1 ? (note.cut ? labels[note.cut-1] : "All cuts") + " · " : "") +
+        label(note) + (note.strokes.length ? " · Drawing" : "") + (note.batch ? " · Requested" : "");
+      jump.append(at, note.comment);
+      jump.onclick = () => {
+        if (!canMove()) return;
+        video.pause();
+        view(note.cut);
+        selection.change(note.range ? [local(note.range.startMs), local(note.range.endMs)] : null);
+        seek(local(note.atMs));
+        save();
+        showNotes();
+        activeNote = note;
+        paint(note.strokes);
+      };
+      const remove = document.createElement("button");
+      remove.textContent = "Remove";
+      remove.setAttribute("aria-label", "Remove note at " + label(note));
+      remove.onclick = () => { if (!sending) { notes = notes.filter(n => n !== note); persist(); } };
+      row.append(jump, remove);
+      find(".saved").append(row);
+      if (note.cut !== selected) continue;
+      const pin = document.createElement("span");
+      pin.className = "pin";
+      pin.style.left = 100 * local(note.atMs) / video.duration + "%";
+      selection.rail.append(pin);
+    }
+    track();
+  }
+  field.onfocus = () => video.pause();
+  field.oninput = () => { if (field.value.trim()) begin(); update(); };
+  field.onkeydown = e => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) add.click(); };
+  draw.onclick = () => {
+    begin();
+    drawing = !drawing;
+    feedback.textContent = drawing ? "Draw directly on the paused frame." : "";
+    update();
+  };
+  function mark(e) {
+    const rect = ink.getBoundingClientRect();
+    const unit = n => Math.round(1000 * Math.min(1, Math.max(0, n)));
+    const point = [unit((e.clientX-rect.left)/rect.width), unit((e.clientY-rect.top)/rect.height)];
+    const line = draft.strokes.at(-1), last = line.at(-1);
+    if (last && Math.hypot(last[0]-point[0], last[1]-point[1]) < 4) return;
+    if (line.length >= 512) { feedback.textContent = "Lift and draw again to continue."; return; }
+    line.push(point);
+    paint(draft.strokes);
+    update();
+  }
+  ink.onpointerdown = e => {
+    if (!drawing || pointer !== undefined || e.button !== 0) return;
+    ink.setPointerCapture(e.pointerId);
+    pointer = e.pointerId;
+    draft.strokes.push([]);
+    mark(e);
+  };
+  ink.onpointermove = e => { if (pointer === e.pointerId) mark(e); };
+  ink.onlostpointercapture = () => { pointer = undefined; };
+  undo.onclick = () => { pointer = undefined; draft.strokes.pop(); paint(draft.strokes); update(); };
+  cancel.onclick = reset;
+  function addNote() {
+    notes.push({...draft, comment:field.value.trim()});
+    notes.sort((a,b) => a.atMs-b.atMs);
+    reset();
+    selection.change(null);
+  }
+  add.onclick = () => {
+    addNote();
+    persist();
+  };
+  function reviewText(entries) {
+    const lines = entries.map(n => {
+      const cut = n.cut ? labels[n.cut-1] : labels.length === 1 ? labels[0] : "All cuts, left to right (" + labels.join(", ") + ")";
+      const marks = n.strokes.length ? " · Drawing at " + stamp(n.atMs) +
+        " (x,y from top left 0–1000 across " + (!n.cut && labels.length > 1 ? "the full strip" : "this cut") + ") " + JSON.stringify(n.strokes) : "";
+      return cut + " · " + label(n) + " · " + n.comment + marks;
+    });
+    return ["Video feedback for " + title + " · source times" + (start ? " from " + selection.stamp(0) : ""), ...lines].join(String.fromCharCode(10));
+  }
+  send.onclick = async () => {
+    if (send.disabled || sending || !canAsk()) return;
+    video.pause();
+    if (draft) addNote();
+    const last = notes.reduce((max, n) => Math.max(max, n.batch || 0), 0);
+    const pending = notes.filter(n => !n.batch);
+    const entries = pending.length ? pending : notes.filter(n => n.batch === last);
+    if (!entries.length) return;
+    sending = true;
+    find(".composer").inert = true;
+    fallback.hidden = true;
+    showNotes();
+    try {
+      // Invoke synchronously on the user's click. The bridge can open a
+      // confirmation without acknowledging delivery of the eventual message.
+      const result = await window.openai.sendFollowUpMessage({
+        title: entries.length === 1 ? "Send video feedback to Codex?" : "Send " + entries.length + " video notes to Codex?",
+        prompt: reviewText(entries)
+      });
+      if (result === false || result?.isError || result?.error || result?.success === false || result?.cancelled) throw Error();
+      if (pending.length) notes = notes.map(n => n.batch ? n : {...n, batch:last + 1});
+      sendFailed = false;
+      persist();
+      feedback.textContent = "Confirm in Codex to finish sending.";
+    } catch {
+      sendFailed = true;
+      persist();
+      feedback.textContent = "Couldn’t send. Try again or copy your notes.";
+    } finally {
+      sending = false;
+      find(".composer").inert = false;
+      update();
+    }
+  };
+  copy.onclick = async () => {
+    const text = reviewText(draft && !add.disabled ? [...notes, {...draft, comment:field.value.trim()}] : notes);
+    try {
+      await navigator.clipboard.writeText(text);
+      feedback.textContent = "Copied. Paste into chat to share.";
+      fallback.hidden = true;
+    } catch {
+      fallback.value = text;
+      fallback.hidden = false;
+      fallback.select();
+      feedback.textContent = "Copy the selected text into chat.";
+    }
+  };
+  if (tracks.length) {
+    const chapters = find(".chapters"), jump = find(".jump");
+    chapters.classList.add("reading");
+    const nav = document.createElement("div");
+    nav.className = "track-switch";
+    nav.setAttribute("role", "group");
+    nav.setAttribute("aria-label", "Review text");
+    const body = document.createElement("div");
+    body.className = "track-body";
+    const hint = document.createElement("p");
+    hint.className = "track-help";
+    chapters.prepend(nav, body, hint);
+    const panels = [];
+    let touchStart, currentPanel = 0;
+    function openPanel(index) {
+      currentPanel = index;
+      select(".track-switch", index);
+      panels.forEach(({panel}, i) => { panel.hidden = i !== index; });
+      touchStart = undefined;
+      hint.textContent = panels[index].help;
+      body.scrollTop = 0;
+      highlight();
+    }
+    function selectText(from, to) {
+      if (!video.readyState || !canMove()) return;
+      video.pause();
+      const span = [Math.max(0, local(from)), Math.min(video.duration, local(to))];
+      selection.change(span);
+      seek(span[0]);
+      save();
+    }
+    for (const {name, rows} of tracks) {
+      const panel = document.createElement("div");
+      const transcript = name === "Transcript";
+      panel.className = transcript ? "transcript-lines" : "script-lines";
+      body.append(panel);
+      const view = speechView(panel, rows, {
+        stamp:transcript ? t => clock(t / 1000) : null,
+        seek(t, end) {
+          if (!video.readyState || !canMove()) return;
+          if (end != null && selection.armed) {
+            if (touchStart) {
+              selectText(Math.min(touchStart.t, t), Math.max(touchStart.end, end));
+              return;
+            }
+            touchStart = {t, end};
+            hint.textContent = "Choose the last word of the range.";
+            video.pause();
+            seek(Math.max(0, local(t)));
+            return;
+          }
+          video.pause();
+          selection.change(null);
+          seek(Math.max(0, local(t)));
+          save();
+        },
+        select:selectText,
+      });
+      const help = rows.some(row => row.startMs != null)
+        ? "Drag over text or tap Range, then choose the first and last words."
+        : "Script only · No timing available";
+      panels.push({name, panel, view, help});
+    }
+    if (moments.length) {
+      const momentPanel = document.createElement("div");
+      momentPanel.className = "moment-panel";
+      momentPanel.append(jump, noteArea);
+      body.append(momentPanel);
+      panels.push({name:"Moments", panel:momentPanel, help:"Choose a moment to jump to its frame."});
+    }
+    panels.forEach(({name}, i) => button(".track-switch", name, () => openPanel(i)));
+    const highlight = () => {
+      const time = ms(video.currentTime);
+      for (const {panel,view} of panels) if (!panel.hidden) view?.highlight(time);
+    };
+    speechClock(video, highlight);
+    selection.tools.addEventListener("selectionchange", () => {
+      touchStart = undefined;
+      hint.textContent = panels[currentPanel].help;
+      const span = selection.span;
+      for (const {view} of panels) view?.mark(span && ms(span[0]), span && ms(span[1]));
+    });
+    openPanel(0);
+  }
+  video.addEventListener("timeupdate", track);
+  video.addEventListener("seeked", track);
+  selection.tools.addEventListener("selectionchange", update);
+  video.addEventListener("play", () => { if (draft) video.pause(); });
+  video.onclick = () => play.click();
+  root.addEventListener("keydown", e => {
+    if (e.key === "Escape" && draft) reset();
+  });
+  video.onloadedmetadata = ready;
+  if (video.error) video.onerror();
+  else if (video.readyState) ready();
+
+})();
+</script>
+</html>

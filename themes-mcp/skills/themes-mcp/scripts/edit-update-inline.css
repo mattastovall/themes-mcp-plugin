@@ -1,0 +1,11 @@
+/* Keep the Themes player in sync with the standalone board. The inline
+   frame grows with its content and reserves the top right for Codex. */
+#themes-edit-update[data-inline] { max-width: none; }
+#themes-edit-update[data-inline] .heading { padding-inline-end: 80px; }
+#themes-edit-update[data-inline] .stage { --max-frame: 460px; }
+#themes-edit-update[data-inline] .saved { max-height: none; overflow: visible; }
+#themes-edit-update[data-inline] .composer textarea { min-height: 64px; }
+@container (max-width: 640px) {
+  #themes-edit-update[data-inline] .stage { --max-frame: 330px; }
+  #themes-edit-update[data-inline] .heading { padding-inline-end: 76px; }
+}
