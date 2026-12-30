@@ -27,10 +27,13 @@ if (
     "get_waveform",
     "get_timeline",
     "motion_sheet",
+    "letter_motion",
+    "stroke_motion",
+    "properties",
   ].includes(action)
 )
   throw Error(
-    "Expected MOVIE DIRECTORY overview|get_frames|get_audio|get_timeline|get_waveform|get_transcript|motion_sheet",
+    "Expected MOVIE DIRECTORY overview|get_frames|get_audio|get_timeline|get_waveform|get_transcript|motion_sheet|letter_motion|stroke_motion|properties",
   );
 const file = resolve(movie),
   dir = resolve(directory);
@@ -59,7 +62,7 @@ try {
   if (map.sourceSha256 !== sourceSha256)
     throw Error("Render changed. Use a fresh directory.");
 } catch (error) {
-  if (error.code !== "ENOENT" || !["overview", "motion_sheet"].includes(action)) throw error;
+  if (error.code !== "ENOENT" || !["overview", "motion_sheet", "letter_motion", "stroke_motion", "properties"].includes(action)) throw error;
   map = { sourceSha256, ...(await speechMap(file, await videoMap(file))) };
   await save("map.json", JSON.stringify(map, null, 2));
 }
@@ -92,10 +95,85 @@ const [start, end, fps, edge] = args.map(Number);
 if (
   action !== "overview" &&
   action !== "motion_sheet" &&
+  action !== "letter_motion" &&
+  action !== "stroke_motion" &&
+  action !== "properties" &&
   !(start >= 0 && end > start && end <= map.durationMs)
 )
   throw Error("Select a window inside the movie in milliseconds");
 const result = { sourceSha256, action };
+if (action === "properties" || action === "overview") {
+  const { inspectMotion } = await import(
+    "../../motion-graphics-direction/scripts/rig-inspect.mjs"
+  );
+  const { propertyOverview } = await import(
+    "../../motion-graphics-direction/scripts/motion-properties.mjs"
+  );
+  const options =
+    action === "properties" && args.length ? JSON.parse(args[0]) : {};
+  if (
+    !options ||
+    typeof options !== "object" ||
+    Array.isArray(options) ||
+    args.length > 1 ||
+    options.probes
+  )
+    throw Error(
+      "Provide one JSON options object. Use the module API for custom measurements.",
+    );
+  try {
+    const motion = inspectMotion(file, options);
+    const key = createHash("sha256")
+      .update(JSON.stringify(motion))
+      .digest("hex")
+      .slice(0, 12);
+    const trace = await save(
+      "properties-" + key + ".json",
+      JSON.stringify(motion),
+    );
+    const { rows, ...report } = motion;
+    result.motionProperties = {
+      ...(action === "overview" ? propertyOverview(motion) : report),
+      trace,
+    };
+  } catch (error) {
+    if (action === "properties") throw error;
+    result.motionProperties = {
+      status: "unavailable",
+      reason:
+        "Use a shorter properties window or inspect the original pictures.",
+    };
+  }
+}
+if (action === "letter_motion" || action === "stroke_motion") {
+  const { inspectStrokes } = await import(
+    "../../motion-graphics-direction/scripts/rig-measure.mjs"
+  );
+  const [startFrame = 0, frames = 120, top = 0, bottom] = args
+    .slice(0, 4)
+    .map(Number);
+  const axis = args[4] ?? "x";
+  const { png, summary, details, detailTiming } = inspectStrokes(file, {
+    startFrame,
+    frames,
+    top,
+    bottom,
+    axis,
+  });
+  const stem = ["strokes", axis, startFrame, frames, top, bottom ?? "end"].join(
+    "-",
+  );
+  result.strokes = {
+    scan: await save(stem + ".png", png),
+    tracks: await save(stem + ".json", JSON.stringify(details)),
+    axis,
+    bands: summary,
+    detailTiming,
+    startFrame,
+    count: details.count,
+    note: "Frame indices within each track are relative to startFrame. Compare opposing edges, softness and position. Verify phase candidates visually.",
+  };
+}
 if (action === "motion_sheet") {
   const { motionSheet } = await import("./motion-sheet.mjs");
   Object.assign(result, await motionSheet({ file, dir, map, args, save, load }));

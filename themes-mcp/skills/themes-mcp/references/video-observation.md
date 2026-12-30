@@ -2,6 +2,10 @@
 
 Use this process for a reference, a scoring request and every rendered revision. Define the audience, intended effect, constraints and required checks. Pick only the dimensions that matter to this brief. Keep diagnosis-only requests read-only. Default to one overview per render, six targeted pulls and two repair attempts per deliverable. Set a total spend ceiling before starting. No paid calls without authorization. Stop at the first limit, list gaps and escalate unresolved decisions.
 
+For any subject, use the changing properties and local event times to choose which frames to pull. Local `overview` returns `motionProperties`. Hosted `motionSheet.properties`, when available, uses the grayscale proxy and its sample clock. Use the original pictures for color. Test what the brief requires even when the overview omits it. See [changing properties and custom measurements](../../motion-graphics-direction/references/rig-review.md#inspect-changing-properties) for local `properties`, crop and target options, timing and paired comparisons. Use `stroke_motion` for repeated edges along either axis. State what could not be measured.
+
+For animated type, run the local `letter_motion` inspector with start frame, frame count (1–240) and optional top and bottom pixel bounds. [Compare paired edges and letter timing](../../motion-graphics-direction/references/rig-review.md#inspect-letter-motion) before diagnosing a smear.
+
 For transformations, wingbeats and flybys follow [motion review](../../motion-review/SKILL.md) and [measure the lead](../../motion-graphics-direction/SKILL.md#animate-and-measure-a-pass). Choose the sound cue before judging. Keep technical findings out of blind rankings until votes are recorded. Resolve disputed frames against the same export and identify any missing matte, picture or listening evidence.
 
 ## Share a local edit update
@@ -124,6 +128,7 @@ From the installed themes-mcp skill directory, use Node, FFmpeg and ffprobe. Kee
 
 ```sh
 node scripts/observe-video.mjs movie.mp4 review overview
+node scripts/observe-video.mjs movie.mp4 review letter_motion 0 24
 # Only if needed, with an installed CTranslate2 Whisper model
 uv run scripts/transcribe-local.py movie.mp4 --asset-id render --model /path/to/model --output review/words.json
 node scripts/observe-video.mjs movie.mp4 review get_transcript 0 3000
@@ -157,6 +162,7 @@ Use Node 22+, Chrome, FFmpeg and a project with playwright-core installed. Run t
 node scripts/transcribe-browser.mjs whisper --prepare
 node scripts/transcribe-browser.mjs whisper movie.mp4 review
 node scripts/observe-video.mjs movie.mp4 review overview
+node scripts/observe-video.mjs movie.mp4 review letter_motion 0 24
 node scripts/observe-video.mjs movie.mp4 review get_transcript 0 3000
 ```
 

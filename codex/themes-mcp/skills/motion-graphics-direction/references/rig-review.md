@@ -8,7 +8,7 @@ Use [the builder](../scripts/rig-sdk.mjs) and [the review tool](../scripts/rig-r
 
 The bundled path supports visible 2D shapes, embedded still images, simple text, Fields and [3D sweep scenes with shared depth, cameras and cast shadows](rig-sdk.md#share-depth-cast-shadows-and-animate-a-camera). Editable hidden path and mask guides still drive the graph. Audio, footage, imported model scenes, effect stacks, compositing masks and project choices require the full renderer. An explicit THEMES_RENDER_BIN selects that renderer for both I/O and playback. If unavailable, identify the unsupported layer and report the gap. Do not install anything without permission or describe geometry checks as a render.
 
-1. Inspect the actual reference. For pixel tracking use [videoFrames and regions](../scripts/rig-measure.mjs) below. Find the composition bounds, fps, extrema, holds, reversals and disappearing contacts. Use the matching excerpt at source speed. Record several frames including an extreme and a return. Decide what should still work after a guide edit.
+1. Inspect the actual reference and [measure what changes](#inspect-changing-properties). For pixel tracking use [videoFrames and regions](../scripts/rig-measure.mjs) below. Find the composition bounds, fps, extrema, holds, reversals and disappearing contacts. Use the matching excerpt at source speed. Record several frames including an extreme and a return. Decide what should still work after a guide edit.
 2. Make an editable first pass. **Track the driver. Compute the followers.** For a moving group, extract one translation or guide motion. Apply that before sampling its effect. A stack of per-frame follower keys may look perfect and fail the first unseen guide edit. Verify one by moving the original guide on a copy, at the same frame. If the response stays behind, repair the dependency before polishing the look.
 
    Copy the whole result including the saved panel and keys. Leave original files intact. Keep each iteration reproducible.
@@ -82,6 +82,84 @@ Each region has a pixel count, centroid and exclusive right and bottom edges. Co
 For an elongated mark pass `{minArea:12,axis:true}`. The region's `axis` is the major axis in canvas degrees from +X, modulo 180°. A symmetric region returns null. `confidence` measures elongation from 0 to 1. Check the arrow tip or another asymmetric landmark to resolve direction. A jump from +89° to −89° can mean a 2° turn. Compare the same color mask on both renders across a target switch. Use the measurement to tune the live turn response. Avoid baking the measured rotation into a follower.
 
 For evenly ordered strokes, sample a strip away from the cursor. Compare each center and consecutive gap at rest and at maximum compression. Merged strokes lower the visible count. Keep the independently measured pointer position and verify its error separately if fitting a response from the gaps. For repeated intersections, check the projected dots against both painted wires through the back-to-front transition.
+
+## Inspect changing properties
+
+Start with the reference alone. Name a visible change and what should stay fixed. Watch for a return, a hold and a change of direction. Check the marked frames and their neighbors to decide what drives the effect. Run from this skill folder with a private output directory.
+
+```sh
+node ../themes-mcp/scripts/observe-video.mjs source.mp4 scan overview
+node ../themes-mcp/scripts/observe-video.mjs source.mp4 scan properties '{"box":[0.1,0.1,0.8,0.8],"focus":["spacing","area","count"]}'
+```
+
+The overview proposes changing signals, peak times and active regions. In `properties`, check the full `motionProperties` and its trace. Choose the next measurement from what you see.
+
+- For rigid movement compare `x`, `y`, `width`, `height`, `area`, `elongation` and `axis`. Inspect the silhouette before calling a width change a stretch. A principal axis repeats every 180°. A square's `squareAxis` repeats every 90°. A disk may have no measurable orientation.
+- For arrays, contours and contacts check foreground `presence`, `count`, `sizeSpread`, nearest-center `spacing`, `gapSpread`, `holes`, `holeFill` and `holeWidthSpread`. Merging can change component counts. Enclosed spaces may remain visible. A component does not establish the identity of an object.
+- For lighting, texture, reveal and color changes inspect `contrast`, `light`, `detailX`, `detailY` and the RGB means `red`, `green`, `blue`. Inspect `local` even when global values hold still. Its boxes and activity peaks track changed pixels, which may come from a camera, cut or overlay.
+- Use `focus` to force a check even for an invariant or an invisible feature. Use a normalized `box` of [left, top, width, height] for clutter or small features. To isolate a color for geometry use `"target":{"color":[20,120,240],"radius":35}` in RGB units. Color and detail still cover the crop. When very thin outlines or guides cause apparent differences, repeat with an isolated color and check neighboring frames. The paired movie uses a 320 px long edge per side. Inspect the originals for finer detail. Repeat the measurement over each distinct shot.
+
+**When the effect depends on a different relationship**, write a local probe for it. For example, the empty space between two shapes may change even if their centers keep the same separation. Use the same measurement and units on both sides. In a local module beside this skill's SKILL.md, with your own input files and a new output directory, run
+
+```js
+import { inspectMotion } from "./scripts/rig-inspect.mjs";
+import { compareRig } from "./scripts/rig-review.mjs";
+
+const options = {
+  focus: ["spacing"],
+  probes: {
+    gap: {
+      unit: "crop width", tolerance: 0.01,
+      measure({ components, width }) {
+        const pair = components.filter(c => c.area > 10).sort((a,b) => a.x - b.x);
+        return pair.length === 2 ? (pair[1].left - pair[0].right) / width : null;
+      },
+    },
+  },
+};
+console.log(inspectMotion("source.mp4", options).properties);
+const report = compareRig("source.mp4", "render.mp4", "Review2", [], options);
+console.log(report.motion.findings);
+```
+
+Each probe receives the current crop's RGB bytes, previous sampled bytes, mask, components, holes, width, height, index, ms and pane (0 reference, 1 render). Return a finite number or null when ambiguous. Supply a positive tolerance in those units and an optional wrapping period for angles. Measure vectors as separate components. Only use trusted local functions. The JSON command accepts data alone.
+
+For timing, define several probes in spatial or causal order. For example, with three brightness probes named left, middle and right, add `sequences: [["left","middle","right"]]`. Start at rest and isolate one event per window. Timing uses the first two consecutive samples at least halfway from the initial value to the largest departure. Read the signed intervals and check for simultaneous, forward, reverse, mixed or unresolved order. A positive comparison lag means the render trails the reference. A missing lag estimate is inconclusive.
+
+**Read the evidence.** Paired review writes `review.json` under `motion`, the sample traces in `properties.json` and, when there are candidate frames, a paired `properties.jpg`. Review the worst difference, fastest change, extremes and nearby frames. `within-floor` refers only to the measured quantity and tolerance. Check sample counts and paired coverage. Treat partial or unresolved evidence as a reason to isolate the feature, increase `edge` up to 512, or inspect the originals. Report any remaining uncertainty. Never infer visual equivalence from an empty list.
+
+Frame indices are zero-based. The local pass uses source presentation times, or the render clock on an aligned pair. Check `coverage.stride` and `truncated`. Long clips are sampled to bound memory. Repeat with `startFrame` and `frames` around short events until stride is one. A gap can hide an entire event. For repeated edges use `stroke_motion 0 60 0 480 y` with actual bounds to scan vertically, or use `x` for a horizontal scan.
+
+### Inspect letter motion
+
+Before drawing, run the bundled local inspector on the reference. Use a window containing one sweep and repeat on the return. This example measures frames 0–23 across a title from y=414 up to y=666, exclusive. Substitute the actual bounds. Use a separate directory for each movie.
+
+```sh
+node ../themes-mcp/scripts/observe-video.mjs reference.mp4 scan-ref letter_motion 0 24 414 666
+```
+
+From the motion graphics skill directory, the sibling script above returns a scan image and JSON tracks. `rig-review.mjs` also writes paired `strokes.png` and `strokes.json` automatically for up to 120 consecutive frames around a selected event. Read `strokes.startFrame` and `strokes.axis`. Override the scan direction with `axis` in the comparison options. For longer clips use additional windows of 1–240 frames. Count in decoded frames, including duplicates. Polarity is estimated per pane. To force dark ink on a light ground call `inspectStrokes(file,{dark:true})` in rig-measure.mjs.
+
+- Read each strip from top to bottom in time. The strip runs left to right for x and top to bottom for y. Follow two edges of the **same** stroke. Parallel sloping edges indicate translation. Converging or diverging edges indicate width change. Fuzzier edges at fixed separation suggest blur. Check against the actual adjacent frames and counters. Merges, occlusion, rotation and moving baselines can mimic changes. These tracks follow visible segments, without assigning letters by OCR.
+- The samples give half-contrast left and right positions, center, width and 20–80% edge softness. Scale x by sourceWidth / width for original pixels. Add startFrame to relative frame numbers. A missing track is unknown. Check first and last visible extents even if a trough is cut off.
+- `phase` needs at least three ordered width minima. `detailTiming` independently estimates when horizontal detail recovers across eight equal bands. Its signed framesPerBand describes those bands, **never** a measured delay per glyph. Grain, color changes and a traveling blur can affect recovery. If the middle merges into the print, report the uncertainty and validate a trial delay visually.
+- Check both the reference and render for the same order of narrowing, recovery and reversal. A correct exposure count or ink area cannot clear a static word. Use [stagger](rig-sdk.md#stagger-the-letterforms) and compare the same frames with delay zero. Inspect the saved output at speed too.
+
+### Compare ink and smear
+
+Use the same fixed crop and threshold in the reference and each revision. Keep the whole title band, including gaps and the ends. For bright ink on a dark background:
+
+```js
+const {videoFrames, inkProfile} = await import(script("rig-measure"));
+for await (const frame of videoFrames("Reference.mp4")) {
+  const {coverage,bands} = inkProfile(frame, {
+    x:0,y:414,w:1080,h:252,threshold:68,bands:6,block:6
+  });
+  console.log(frame.index,coverage,bands.map(b=>b.contrastX));
+}
+```
+
+Replace those bounds with your own composition pixels. Coverage is the fraction whose strongest RGB channel exceeds the threshold. Each vertical band reports coverage and mean absolute changes in brightness between neighboring block averages on each axis. A horizontal smear usually reduces contrastX more than contrastY. Compare when left and right detail trades places. A dense uniform rectangle can match coverage while losing the word. Inspect counters, ghost direction, edge breaks and spelling on adjacent frames. Compare the per-frame errors as well as averages. For dark ink, footage or large palette changes, use a custom foreground test instead.
 
 For a color mismatch, measure decoded RGB at the background and the quarter, half and three-quarter positions of a wide shape. Avoid the outline, editor handles and center guide. Check the actual export before changing the ramp. A near-black background error affects almost the entire frame. Compare object positions separately. Report a failed render as an attempt even if no comparison exists, then compare the first playable pass and the revision.
 

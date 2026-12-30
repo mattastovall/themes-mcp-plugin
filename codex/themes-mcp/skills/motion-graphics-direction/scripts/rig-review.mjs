@@ -1,5 +1,7 @@
 // .themes file I/O (THEMES01, adcut-composition/v1) and native comparison.
 // Read ../references/rig-review.md before building or matching a reference.
+import { inspectMotion } from "./rig-inspect.mjs";
+import { inspectStrokes, strokeFindings } from "./rig-measure.mjs";
 import { execFileSync } from "node:child_process";
 import {
   openSync,
@@ -220,7 +222,13 @@ function reviewTiming(pair, folder, fps) {
   };
 }
 
-export function compareRig(reference, movie, folder, indices = []) {
+export function compareRig(
+  reference,
+  movie,
+  folder,
+  indices = [],
+  options = {},
+) {
   const a = probe(reference),
     b = probe(movie);
   if (a.duration + 0.5 / b.fps < b.duration)
@@ -288,7 +296,63 @@ export function compareRig(reference, movie, folder, indices = []) {
     .filter((i) => i >= 0 && i < b.frames)
     .sort((a, b) => a - b);
   if (neighbors.length) contactSheet(pair, closeups, neighbors);
+  const { rows, ...motion } = inspectMotion(pair, { ...options, panes: 2 });
+  const trace = join(folder, "properties.json");
+  writeFileSync(trace, JSON.stringify({ ...motion, rows }), {
+    flag: "wx",
+    mode: 0o600,
+  });
+  const evidence = motion.inspect.filter((i) => i >= 0 && i < b.frames);
+  const motionSheet = evidence.length ? join(folder, "properties.jpg") : null;
+  if (motionSheet) contactSheet(pair, motionSheet, evidence);
+  // Use a contiguous native-rate follow-up at the strongest event. The
+  // whole-clip trace is still available when a second pass needs a new window.
+  const cue = motion.properties[0];
+  const anchor =
+    cue?.comparison?.worst?.index ?? cue?.reference.fastest?.index ?? 0;
+  const first = Math.max(
+    motion.coverage.startFrame,
+    Math.min(motion.coverage.lastFrame - 119, anchor - 60),
+  );
+  const axis = options.axis ?? motion.scanAxis;
+  const strokes = inspectStrokes(pair, {
+    panes: 2,
+    axis,
+    startFrame: first,
+    frames: Math.min(120, motion.coverage.lastFrame - first + 1),
+    dark: options.dark,
+    box: options.box,
+  });
+  const rotating = motion.properties.some(
+    (p) =>
+      ["axis", "squareAxis"].includes(p.key) &&
+      p.reference.status === "varying",
+  );
+  const scan = join(folder, "strokes.png"),
+    tracks = join(folder, "strokes.json");
+  writeFileSync(scan, strokes.png, { flag: "wx", mode: 0o600 });
+  writeFileSync(tracks, JSON.stringify(strokes.details), {
+    flag: "wx",
+    mode: 0o600,
+  });
   const report = {
+    motion: { ...motion, trace, sheet: motionSheet },
+    strokes: {
+      scan,
+      tracks,
+      frames: strokes.details.count,
+      startFrame: first,
+      axis,
+      inverted: strokes.details.inverted,
+      bands: strokes.summary,
+      detailTiming: strokes.detailTiming,
+      findings: rotating
+        ? [
+            "Rotation changes projected widths. Verify the axis and local silhouette before interpreting a stretch.",
+          ]
+        : strokeFindings(strokes),
+      note: "Time runs down each strip. Check width between paired edges separately from softness and position. Verify candidate minima on adjacent frames. Missing evidence is inconclusive.",
+    },
     pair,
     sheet,
     peaks,

@@ -578,6 +578,37 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     );
   }
   class Items extends Port {
+    // Start at a projected hit. Share one pin-relative basis across every
+    // corner of an attached shape. At coincidence use the contour normal.
+    contactFrame(pinX, pinY) {
+      const scalarOrExpression = (v) =>
+        v instanceof Port ? scalarName(v, -1e6, 1e6, "contactFrame") : v;
+      const pin = expressions({
+        x: scalarOrExpression(pinX),
+        y: scalarOrExpression(pinY),
+      });
+      const axes = this.capture({
+        pinDX: "(" + pin.x + ")-x",
+        pinDY: "(" + pin.y + ")-y",
+      })
+        .capture({ pinLength: "distance(attr_pinDX,attr_pinDY,0,0)" })
+        .capture({
+          contactX:
+            "attr_pinDX/max(.00001,attr_pinLength)+attr_pathNX*(1-clamp(attr_pinLength*100000,0,1))",
+          contactY:
+            "attr_pinDY/max(.00001,attr_pinLength)+attr_pathNY*(1-clamp(attr_pinLength*100000,0,1))",
+        });
+      return (across = 0, toward = 0) => {
+        const { a, t } = expressions({
+          a: scalarOrExpression(across),
+          t: scalarOrExpression(toward),
+        });
+        return axes.map({
+          x: "x+attr_contactX*(" + t + ")-attr_contactY*(" + a + ")",
+          y: "y+attr_contactY*(" + t + ")+attr_contactX*(" + a + ")",
+        });
+      };
+    }
     // Carry an existing stream between corresponding stations on two
     // curves. Sample by index, so a crossing can't steal a nearby point.
     bindGuide(rest, guide, { strength = 1 } = {}) {
@@ -1127,6 +1158,80 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     }
     curve(closed = false) {
       return node("curve", "instancesToCurve", { source: this, closed });
+    }
+    // Deposit translated impressions behind the face before the film pass.
+    // Sample on the original stream so index and position stay local.
+    inkTrail({
+      dx = 0,
+      dy = 0,
+      density = 0.55,
+      falloff = 1,
+      samples = 6,
+    } = {}) {
+      check(
+        Number.isInteger(samples) && samples > 0 && samples <= 16,
+        "Use 1–16 ink trail samples",
+      );
+      check(
+        Number.isFinite(falloff) && falloff >= 0 && falloff <= 8,
+        "Use an ink trail falloff of 0–8",
+      );
+      const value = (v, lo, hi) =>
+        typeof v === "string" ? v : scalarName(v, lo, hi, "inkTrail");
+      const impressions = this.capture({
+        trailDX: value(dx, -1e6, 1e6),
+        trailDY: value(dy, -1e6, 1e6),
+        trailInk: value(density, 0, 1),
+      });
+      const weights = Array.from({ length: samples }, (_, i) =>
+        Math.pow((i + 1) / samples, falloff),
+      );
+      const total = weights.reduce((a, b) => a + b, 0);
+      const layers = weights.map((w, i) => {
+        const u = (samples - i) / samples;
+        return impressions.map({
+          x: "x+attr_trailDX*" + u,
+          y: "y+attr_trailDY*" + u,
+          opacity: "clamp(attr_trailInk,0,1)*" + (w / total).toFixed(10),
+        });
+      });
+      return stack(...layers, this);
+    }
+    // Offset a shared clock per item. Negative delay starts at the right.
+    stagger({
+      clock = "time",
+      delay = 0,
+      rank = "index",
+      last = "count-1",
+      period,
+    } = {}) {
+      const value = (v) =>
+        typeof v === "string" ? v : scalarName(v, -1e6, 1e6, "stagger");
+      const items = this.capture({
+        localTime:
+          "(" +
+          value(clock) +
+          ")-max(0," +
+          value(delay) +
+          ")*(" +
+          value(rank) +
+          ")-max(0,-(" +
+          value(delay) +
+          "))*((" +
+          value(last) +
+          ")-(" +
+          value(rank) +
+          "))",
+      });
+      if (period == null) return items;
+      check(
+        Number.isFinite(period) && period > 0,
+        "Use a positive stagger period",
+      );
+      return items.capture({
+        phase:
+          "attr_localTime/" + period + "-floor(attr_localTime/" + period + ")",
+      });
     }
     // One uniform pass per ink layer. Capture only supplied values so
     // ordinary drawings pay no cost and unused controls are pruned.

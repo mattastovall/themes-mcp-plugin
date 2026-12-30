@@ -39,6 +39,43 @@ All numeric settings take numbers, named scalar controls or Fields expressions. 
 - `roughness` jitters individual samples in pixels, `tear` displaces occasional rows in pixels. `grain` and vertical `streak` affect the ink, `dust` covers the film plane, each 0–1. `scratches` counts broken vertical lines (0–32). Seed fixes the pattern. By default noise changes every frame. To hold exposures drive `exposure` and motion from the same source-frame control.
 - Keep the original rational fps. Use `[r.frameFraction(12), value]` for a key on absolute frame 12, including rigs with a nonzero start. Pass the complete build with animatePanel enabled. Reopen and test a control. Compare the source, first and revision at equal frame indices, including holds and reverse seeks. Check thin lines, extreme deformation, letter collisions and smear outside the silhouette. Older editor builds lack this pass.
 
+### Stagger the letterforms
+
+Watch the width of a counter, stem or crossbar through the turn. If the gap between its edges changes, animate the glyph before adding a trail. Give neighboring glyphs their own clock. A negative delay starts at the last item, positive at the first, zero makes them simultaneous. The clock, delay and optional positive numeric period use the same units. The default clock is time in seconds. `attr_localTime` is signed, and `attr_phase` wraps into [0,1) when a period is supplied. For a hold, pass the same held frame expression to the clock and the film exposure. For a grid pass rank and last expressions for one row.
+
+```js
+const delay = r.number("delay", -1.5, -3, 3, [], "Frames per letter");
+const amplitude = r.number("stretch", .38, 0, .7);
+const letters = r.text("MOVE", 160, {tracking:12})
+  .stagger({clock:"time*24", delay, period:24})
+  .capture({widthFactor:"1+stretch*cos(6.283185*attr_phase)"})
+  .map({scaleX:"attr_widthFactor", x:"x+120+52*(1-attr_widthFactor)", y:"y+140"});
+```
+
+Use the actual frame rate. Here 52 is an approximate half advance in pixels. Measure the actual ink bounds for proportional type. The origin is at the left. An explicit scaleX replaces the fitted scale. Verify indices with a temporary index-based vertical offset, especially for spaces and ligatures. For tight lettering, move the boundary between two letters once and use it as the right edge of one and the left edge of the next. Divide each available span minus its gap by the unscaled ink width and subtract the scaled left bearing from the target x. Keep the two outer boundaries fixed. Check the thinnest letter, the direction of travel and the reopened spelling at the peak. Compare against a zero-delay render with identical ink settings.
+
+### Directional ink trails
+
+Watch which end resolves first, when the direction changes and how much ink survives between stems. Time the pull independently of the color boundary. A receding color can cross a trail that still moves the other way. Fit the new wording first. Compare an early pass, the strongest pull, both turns, a repeated frame and the cleanest pose.
+
+```js
+// Place the source first. The same method accepts live type or painted vectors.
+const pull = r.number("pull", 0, -1, 1, [[0,0],[.25,1],[.56,-1],[1,0]]);
+const load = r.number("load", .72, 0, 1);
+const type = r.text("East West",180,{width:720}).map({x:"x+120",y:"y+150"});
+const prints = type.inkTrail({
+  dx:"-116*pull", dy:"-3*pull", density:load, falloff:.6, samples:5
+});
+const ink = prints.distort({
+  smear:"65*(1+pull)", smearEnd:"65*(1-pull)", bias:"-.84*pull",
+  mix:.48, trailGain:1.3, roughness:4, grain:.45, streak:.18
+});
+```
+
+`inkTrail` lays 1–16 copies behind the original in composition pixels. Positive dx points right and positive dy points down. Use numbers, named controls or per-item expressions for dx, dy and density. Density sets the sum of copy opacities (0–1), independent of sample count. Overlap still composites normally. It replaces opacity on the copies, so drive density to zero when the source fades. Falloff is a fixed exponent from 0 (even) to 8 (concentrated near the face). Start with 4–6 copies. Add samples only if the trail shows steps. Stack artwork before the single final distortion pass. Keep the total instance and node budgets in view.
+
+If the whole word fades equally, vary trail density by position, e.g. `"load*clamp(.7+(.5-x/960)*pull,.15,1)"`. To increase density without closing counters, shorten the radius on the resolving side and add a faint cap-height underprint behind the letters. For a tall mixed-case setting, lift selected lowercase glyphs as you scale them vertically so their baselines stay aligned. Check both the new copy and a replacement word. [Measure the rendered result](rig-review.md#compare-ink-and-smear).
+
 ### Frame keys and holds
 
 Separate the file frame rate from the changes in the artwork. A 59.94 fps recording can show an irregular sequence of two or three identical poses. Retain the file rate. Measure the frame where each new pose first appears. Follow one visible driver through those changes, then evaluate all its followers from that driver. Keep expressions that should freeze off the continuous `time` clock.
@@ -84,7 +121,8 @@ Offsets are signed fractions of the full guide length in its local tangent and n
 - If a frame must hold, use one keyed exposure clock for every moving layer, including separate dust or crease layers. Verify the hashes from `rig-render.mjs --frames` for both frames. A nearly identical MP4 frame can hide a moving fleck.
 
 - **Revealing a pattern inside a mask.** Sample the field at each shape’s center before changing scale. Check whether a primitive starts at its corner or its center. Map animated positions before `.field(mask)`, then drive both scale axes from inward distance with a clamped falloff. Paint first and map opacity last. For a four-corner diamond made with a closed equal-edge polyline, use five samples in `.stroke(0, [0,0,0,0], 5)`. The closing sample repeats the first point. Four samples make a triangle. For an axis-aligned unit-scale rectangle positioned by its top-left corner, call `.field(mask).scaleFromCenter(49, 64, "max(.0001,clamp(-attr_pathSigned/40,0,1))")` with its unscaled width and height. This compensates the corner while the mark shrinks about the sampled center. An optional fourth argument sets vertical scale separately. Paths drawn around their origin can use scaleX and scaleY directly.
-- **Separating glyphs.** Inspect a highly staggered pose and a changed word at 4×. Check the space between neighboring letters, especially overhanging letters, dots and descenders. If an isolated streak travels with the wrong letter, try slight positive tracking while retaining the fitted width. Recheck the letter centers. For stubborn pairs isolate the offending run or use separate artwork. Do not erase marks in the exported movie.
+- **Gradient grids.** Capture the cell size from the nearest guide once at the center, then repeat the artwork into color strips. Sampling the field on each strip bends the square. Start with 24 strips per tile, and increase only if banding is visible. For tiny cells, check the minimum visible size and avoid a constant seam overlap larger than the entire cell. Inspect both the peak bend and return after editing the guide.
+- **Separating glyphs.** Inspect a highly staggered pose and a changed word at 4×. Check the space between neighboring letters, especially overhanging letters, dots and descenders. If an isolated streak travels with the wrong letter, try slight positive tracking while retaining the fitted width. Recheck the letter centers. For stubborn pairs split before the overhanging glyph, translate the second run to the measured join, then stack the two runs before applying one selector. Check the join on a flat pose and at maximum separation. Do not erase marks in the exported movie.
 - **Distressed titles.** Inspect the incoming edge and outgoing edge separately. Anchor both to the same held clock as grain. If the gaps in mixed case leave a moving trail too thin, place a faint strip at cap height beneath the text inside the treated stream. Key its opacity to the smear and retain open counters. A single ink interval cannot show a returning band on both sides at once.
 
 ## Shade a solid in space
@@ -384,6 +422,23 @@ const result = r.build(r.stack(stroke, dot));
 Supply **one** point sprite. Use `center()` on a symmetric circle or rectangle, or use a point with an explicit position. The probe stays at the cursor. The hit lands on the finite rail, clamped at both ends. Both retain `attr_pathTX`, `attr_pathTY`, the normal, distance and `attr_travel`. Use that same measurement for the label, line and art. For a closed contour pass `{closed:true, seam:0.25}` to project, with the seam measured in arc fractions. Test crossing it in both directions. The end is exact and the intervening path is sampled. For a rigid card, offset its center by half its **rotated** extent along the contact normal. Check both sides, a vertical line and both ends.
 
 For a number grid, select one glyph or vector per cell using `floor(5.99*clamp(attr_pathWeight,0,1))` and `.range("level",i,i)`. Check the cell count and transformed corners through the largest rotation. For an animated readout, derive the digits from one rounded percentage. Reopen and render the actual glyphs before trusting their metrics. A graph-only check cannot establish that the text paints.
+
+### Keep a face against a moving contour
+
+Use the direction from the projected hit back toward the controlling pin for a square resting against an edge. This can differ from the path tangent near a corner. `hit.contactFrame(pinX,pinY)` returns a function taking (across, toward) offsets in pixels. Positive toward points at the pin. Positive across is a clockwise quarter-turn from that axis in screen coordinates. The path normal supplies a fallback at exact contact. Pass numbers, expressions or named scalar controls.
+
+```js
+const pinX = r.number("pinX",420,0,960), pinY = r.number("pinY",80,0,540);
+const pin = r.dotGrid(1,1,{size:1}).map({x:"pinX",y:"pinY"});
+const {hit} = r.path("outline").project(pin);
+const corner = hit.contactFrame(pinX,pinY);
+const face = r.stack(corner(-48,0),corner(48,0),corner(48,96),corner(-48,96)).curve(true);
+const ink = face.stroke(5);
+```
+
+Test the straight, the curved side, the exact vertex and a pin on the contour. For a visible connector avoid a zero-length path by ending a fraction of a pixel beyond the contact, e.g. `corner(0,-.02)`. If the contact jitters, compare nearby pin projections, reject hits on remote branches, then project the averaged point back onto the curve.
+
+For a row of touching circles or squares, use `fitIntervals` on a unit sprite stream. Set both size axes from `attr_pathScale`, keeping each center on its own station. Change one weight and move the span endpoint. Verify the sum of the radii between every pair of centers and the first and last edges. For a hard shape switch, use a held key with two streams sharing weights and timing. Thin outlines are sensitive to the centerline and stroke width, so compare the joins at full resolution.
 
 ## Pin artwork through a turn
 
