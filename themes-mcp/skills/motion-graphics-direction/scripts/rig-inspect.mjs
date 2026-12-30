@@ -173,6 +173,79 @@ function layerSummary(rows) {
   return result.sort((a, b) => b.peakArea - a.peakArea);
 }
 
+// Look for a return across independent measured properties, including user
+// probes. Compare the full overlap, not just two similar frames at a turn.
+export function findRecurrence(rows, properties, side = "reference") {
+  if (rows.length < 8) return null;
+  const channels = [];
+  // Rank each side independently. A large discrepancy on one side should
+  // not change the channels chosen on the other.
+  const strength = (p) => (p[side]?.range ?? 0) / (p.tolerance || 1);
+  const requested = properties.filter((p) => p.requested);
+  const ranked = (requested.length ? requested : [...properties]).sort(
+    (a, b) =>
+      strength(b) - strength(a) ||
+      a.key.localeCompare(b.key),
+  );
+  for (const p of ranked) {
+    const s = p[side];
+    if (!s || s.status !== "varying" || s.samples !== rows.length || s.period)
+      continue;
+    const v = rows.map((r) => r.values[p.key]);
+    const avg = v.reduce((a, b) => a + b, 0) / v.length;
+    const sd = Math.sqrt(v.reduce((a, x) => a + (x - avg) ** 2, 0) / v.length);
+    if (sd > 0)
+      channels.push({ key: p.key, values: v.map((x) => (x - avg) / sd) });
+    if (channels.length >= 16) break;
+  }
+  if (!channels.length) return null;
+  const times = rows.map((r) => r.ms);
+  const errors = [];
+  for (let lag = 1; lag <= Math.floor(rows.length / 2); lag++) {
+    const n = rows.length - lag;
+    let sum = 0;
+    for (const { values: v } of channels) {
+      let err = 0;
+      for (let i = lag; i < rows.length; i++)
+        err += Math.min(2.5, Math.abs(v[i] - v[i - lag]));
+      sum += err / n;
+    }
+    errors.push(sum / channels.length);
+  }
+  // A loop must depart before it returns. Resolve the first strong local
+  // minimum, skipping held poses and near matches on slow one-way drifts.
+  for (let lag = 3; lag <= errors.length; lag++) {
+    const score = errors[lag - 1];
+    if (
+      score > 0.32 ||
+      score >= errors[lag - 2] ||
+      (lag < errors.length && score > errors[lag])
+    )
+      continue;
+    if (Math.max(...errors.slice(0, lag - 1)) < Math.max(0.72, score * 3))
+      continue;
+    const gaps = times
+      .slice(lag)
+      .map((t, i) => t - times[i])
+      .sort((a, b) => a - b);
+    const ms = gaps[Math.floor(gaps.length / 2)];
+    if (!(ms > 0) || gaps.at(-1) - gaps[0] > Math.max(0.1, ms * 0.015))
+      continue;
+    const first = rows[0],
+      second = rows[lag];
+    return {
+      samples: lag,
+      ms,
+      from: first.index,
+      to: second.index,
+      pairs: rows.length - lag,
+      normalizedError: Math.round(score * 1e4) / 1e4,
+      signals: channels.map((c) => c.key),
+    };
+  }
+  return null;
+}
+
 export function inspectMotion(file, options = {}) {
   const {
     panes = 1,
@@ -392,6 +465,20 @@ export function inspectMotion(file, options = {}) {
       "detailY",
     ].includes(k),
   );
+  const recurrence = { reference: findRecurrence(rows[0], properties) };
+  if (panes === 2) {
+    recurrence.render = findRecurrence(rows[1], properties, "render");
+    if (recurrence.reference?.samples !== recurrence.render?.samples)
+      findings.unshift({
+        key: "recurrence",
+        status: "check repetition",
+        reference: recurrence.reference?.ms ?? null,
+        render: recurrence.render?.ms ?? null,
+      });
+  }
+  const returns = Object.values(recurrence)
+    .filter(Boolean)
+    .flatMap((r) => [r.from, r.to]);
   const energy = (key) => rows[0].reduce((s, row) => s + row.values[key], 0);
   const scanAxis = direction
     ? ["height", "y", "changeY", "detailY"].includes(direction)
@@ -402,6 +489,7 @@ export function inspectMotion(file, options = {}) {
       : "x";
   return {
     coverage: { ...coverage, bridge },
+    recurrence,
     properties,
     timing,
     local,
@@ -409,9 +497,10 @@ export function inspectMotion(file, options = {}) {
     layers,
     inspect: [
       ...new Set([
-        ...inspect.slice(0, 8),
+        ...inspect.slice(0, 6),
+        ...returns,
         ...layers.slice(0, 4).map((l) => l.worstVisible?.index ?? l.peakFrame),
-        ...inspect.slice(8),
+        ...inspect.slice(6),
       ]),
     ]
       .slice(0, 12)

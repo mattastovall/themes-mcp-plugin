@@ -2103,7 +2103,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
           Number.isFinite(tolerance) &&
           tolerance >= 0 &&
           (period === undefined || (Number.isFinite(period) && period > 0)) &&
-          ["hold", "linear"].includes(mode) &&
+          (typeof mode === "function" || ["hold", "linear"].includes(mode)) &&
           ["hold", "error"].includes(missing),
         "Use timed samples, a measurement name or reader, and a nonnegative tolerance",
       );
@@ -2154,13 +2154,19 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         raw = value;
         const v = map(phase, row);
         check(Number.isFinite(v), "Expected finite mapped value");
-        keys.push([localTick / duration, v, mode, gap]);
+        const style = typeof mode === "function" ? mode(row) : mode;
+        check(
+          style === "linear" || style === "hold",
+          "Use linear or hold for each outgoing segment",
+        );
+        keys.push([localTick / duration, v, style, gap]);
         gap = false;
       }
       // Always retain the two sides of a gap and both ends of any plateau.
       const keep = new Set([0, keys.length - 1]);
       for (let i = 1; i < keys.length; i++) {
-        if (keys[i][3]) {
+        if (keys[i][2] !== keys[i - 1][2]) keep.add(i);
+        if (keys[i][3] || (keys[i - 1][2] === "hold" && keys[i][2] !== "hold")) {
           keep.add(i - 1);
           keep.add(i);
         }

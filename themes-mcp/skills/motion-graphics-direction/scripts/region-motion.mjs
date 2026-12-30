@@ -11,6 +11,8 @@ const features = {
   contrast: [4, "8-bit"],
   chroma: [5, "8-bit"],
   detail: [2, "8-bit"],
+  gradientX: [1, "8-bit/grid step"],
+  gradientY: [1, "8-bit/grid step"],
   edgeX: [0.025, "region width"],
   edgeY: [0.025, "region height"],
   spreadX: [0.02, "region width"],
@@ -185,6 +187,8 @@ function describe(data, channels, old) {
     sq = 0,
     change = 0,
     chroma = 0,
+    gradX = 0,
+    gradY = 0,
     weight = 0,
     sx = 0,
     sy = 0,
@@ -204,8 +208,11 @@ function describe(data, channels, old) {
     let w = 0;
     for (let k = p; k < p + channels; k++) {
       if (old) change += Math.abs(data[k] - old.data[k]);
-      if (x) w += Math.abs(data[k] - data[k - channels]);
-      if (y) w += Math.abs(data[k] - data[k - W * channels]);
+      const dx = x ? Math.abs(data[k] - data[k - channels]) : 0;
+      const dy = y ? Math.abs(data[k] - data[k - W * channels]) : 0;
+      gradX += dx;
+      gradY += dy;
+      w += dx + dy;
     }
     weight += w;
     sx += x * w;
@@ -217,6 +224,8 @@ function describe(data, channels, old) {
     light: sum / n,
     contrast: Math.sqrt(Math.max(0, sq / n - (sum / n) ** 2)),
     detail: weight / n / channels,
+    gradientX: gradX / (H * (W - 1) * channels),
+    gradientY: gradY / (W * (H - 1) * channels),
   };
   if (channels === 3) values.chroma = chroma / n;
   if (values.detail > 1) {

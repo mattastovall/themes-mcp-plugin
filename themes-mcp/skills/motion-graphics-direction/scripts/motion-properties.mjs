@@ -547,6 +547,7 @@ export function analyzeProperties(
       ) / c.tolerance;
     properties.push({
       key,
+      tolerance: c.tolerance,
       reference,
       render,
       comparison,
@@ -687,12 +688,14 @@ export function propertyOverview({
   coverage,
   local,
   layers,
+  recurrence,
 }) {
   return {
     coverage,
     inspect,
     local,
     layers,
+    recurrence,
     interior: properties
       .filter(
         (p) =>
