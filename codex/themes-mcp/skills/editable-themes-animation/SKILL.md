@@ -1,7 +1,10 @@
 ---
 name: editable-themes-animation
-description: Build or revise an editable Themes animation from a .themes file, sketch or reference video. Use the native rig SDK, render locally, compare actual frames and correct the result. Covers dots, shape layers, guides, masks, 3D path extrusion, knots, cables and live Fields.
+description: Distort text and vectors, smear ink and distress film. Build or revise an editable Themes animation from a .themes file, sketch or reference video. Use the native rig SDK, render locally, compare actual frames and correct the result. Covers dots, shape layers, guides, masks, 3D path extrusion, knots, cables and live Fields.
 ---
+**[Collaboration](../themes-mcp/references/collaboration.md).** Follow the current brief over project and personal defaults. Execute clear edits and delegated work. Ask only for consequential uncertainty or required review. Every question needs at least two concrete options plus an explicit custom answer in chat. Preserve approval gates.
+For distressed film, smears, kinetic typography, wavy lettering or warped vector artwork, use [distort type and vectors](../motion-graphics-direction/references/rig-sdk.md#distort-type-and-vectors). Fit live text before warping, keep fractional fps and render the saved graph without an external finish.
+
 # Editable Themes animation
 
 Use this for an editable .themes file (THEMES01, adcut-composition/v1). Start with the [native build and review loop](../motion-graphics-direction/references/rig-review.md). Read the [rig SDK](../motion-graphics-direction/references/rig-sdk.md) before choosing the graph. Both work from the installed plugin.
@@ -9,6 +12,8 @@ Use this for an editable .themes file (THEMES01, adcut-composition/v1). Start wi
 Set S to the adjacent motion-graphics-direction folder. Import readRig and saveRig from [rig-review.mjs](../motion-graphics-direction/scripts/rig-review.mjs) and rig from [rig-sdk.mjs](../motion-graphics-direction/scripts/rig-sdk.mjs). Try readRig on the supplied sketch first. The plugin includes the offline renderer for 2D rigs and 3D sweeps. Use the linked scripts directly with Node 20+, ffmpeg and ffprobe. No separate themes-render command is needed.
 
 - Use the editable source layer as the driver. Animate that layer and let the graph compute every affected object. Check a new guide position after reopening the copy. Avoid tracing every follower into its own keyframes.
+- For rounded rims, contrasting edges and walls, softer contact shadows, spatial gradients or batched disks, read [surface materials](../motion-graphics-direction/references/rig-sdk.md#shade-a-solid-in-space). Inspect the brightest area and the darkest contact in adjacent frames.
+
 - For independent layers that cross, orbit or cast shadows, use [shared depth and camera controls](../motion-graphics-direction/references/rig-sdk.md#share-depth-cast-shadows-and-animate-a-camera). Use one scene name, one camera and a receiver. Check the parallax and the shadow with a real render.
 
 - For a solid tube, rope, ribbon or knot read [3D sweeps](../motion-graphics-direction/references/rig-sdk.md#sweep-a-real-3d-tube-rope-knot-or-ribbon). Keep the shared spine editable, test which strand is nearest at each fold, then adjust contact, rim and rib spacing.

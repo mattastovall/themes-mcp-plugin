@@ -97,7 +97,7 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     "Choose an unused rig id",
   );
   const tick = (frame) =>
-    Math.round((frame * doc.ticksPerSecond * fps.denominator) / fps.numerator);
+    Math.floor((frame * doc.ticksPerSecond * fps.denominator) / fps.numerator);
   const start = tick(startFrame),
     end = endFrame === undefined ? comp.duration : tick(endFrame),
     duration = end - start;
@@ -595,6 +595,15 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       cast = true,
       receive = true,
       contact = 0,
+      contactSoftness,
+      bevel,
+      bevelSteps = 3,
+      bevelEdges = "both",
+      faceAmbient,
+      sideColor,
+      bevelColor,
+      gradient,
+      groupSize,
       ridge = 0,
       ...extra
     } = {}) {
@@ -623,7 +632,102 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
         typeof cast === "boolean" && typeof receive === "boolean",
         "Pass booleans for cast and receive",
       );
+      const material = {};
+      function rgb(name, value) {
+        check(
+          Array.isArray(value) &&
+            [3, 4].includes(value.length) &&
+            (value.length === 3 || value[3] === 1),
+          "Use opaque linear RGB for " + name,
+        );
+        for (let i = 0; i < 3; i++) material[name + i] = value[i];
+      }
+      if (groupSize !== undefined)
+        check(
+          Number.isInteger(groupSize) && groupSize >= (closed ? 3 : 2),
+          "Use a whole number of stations per group",
+        );
+      if (contactSoftness !== undefined) material.swFeather = contactSoftness;
+      if (faceAmbient !== undefined) material.swFaceAmbient = faceAmbient;
+      check(
+        ["both", "front", "back"].includes(bevelEdges),
+        "Choose both, front or back bevel edges",
+      );
+      if (bevelEdges !== "both")
+        material.swEdges = bevelEdges === "front" ? 1 : 2;
+      if (bevel !== undefined) {
+        check(
+          extrude !== undefined || (!closed && cap === "flat"),
+          "Use bevel on an extrusion or flat tube caps",
+        );
+        check(
+          Number.isInteger(bevelSteps) && bevelSteps >= 1 && bevelSteps <= 8,
+          "Use 1–8 bevel steps",
+        );
+        check(
+          typeof bevel !== "number" || bevel >= 0,
+          "Use a nonnegative bevel",
+        );
+        material.swBevel = bevel;
+        material.swSteps = bevelSteps;
+      }
+      if (sideColor !== undefined) rgb("swSide", sideColor);
+      if (bevelColor !== undefined) rgb("swRim", bevelColor);
+      if (gradient !== undefined) {
+        const {
+          type = "linear",
+          space = "world",
+          from,
+          to,
+          colors,
+          positions,
+          power = 1,
+          ...unknown
+        } = gradient;
+        check(
+          !Object.keys(unknown).length &&
+            ["linear", "radial"].includes(type) &&
+            ["world", "local", "screen"].includes(space),
+          "Choose a linear or radial gradient in world, local or screen space",
+        );
+        check(
+          [from, to].every(
+            (v) => Array.isArray(v) && [2, 3].includes(v.length),
+          ) &&
+            from.length === to.length &&
+            (space !== "screen" || from.length === 2),
+          "Use matching XY or XYZ gradient endpoints, XY only on screen",
+        );
+        check(
+          Array.isArray(colors) && colors.length >= 2 && colors.length <= 4,
+          "Supply 2–4 gradient colors",
+        );
+        if (positions !== undefined) {
+          check(
+            Array.isArray(positions) &&
+              positions.length === colors.length &&
+              positions[0] === 0 &&
+              positions.at(-1) === 1 &&
+              Array.from(positions).every(
+                (p, i) => Number.isFinite(p) && (!i || p > positions[i - 1]),
+              ),
+            "Use one strictly increasing position per color from 0 to 1",
+          );
+          for (let i = 1; i < positions.length - 1; i++)
+            material["swPos" + i] = positions[i];
+        }
+        material.swGrad = type === "radial" ? 2 : 1;
+        material.swSpace = ["world", "local", "screen"].indexOf(space);
+        material.swCount = colors.length;
+        material.swPower = power;
+        for (let i = 0; i < from.length; i++) {
+          material["swFrom" + i] = from[i];
+          material["swTo" + i] = to[i];
+        }
+        colors.forEach((c, i) => rgb("swStop" + i, c));
+      }
       const station = {
+        ...material,
         ...(!cast ? { swCast: 0 } : {}),
         ...(!receive ? { swReceive: 0 } : {}),
         ...(extrude
@@ -654,7 +758,9 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
           station[key] = scalarName(value, -1e9, 1e9, key);
       return (color ? this.paint(color) : this).capture({
         themesSweep: 1,
-        swIndex: "index",
+        swIndex: groupSize
+          ? "index-" + groupSize + "*floor(index/" + groupSize + ")"
+          : "index",
         swClosed: Number(closed),
         swCap: ["none", "flat", "round"].indexOf(cap),
         swSides: extrude ? 8 : sides,
@@ -990,6 +1096,58 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     curve(closed = false) {
       return node("curve", "instancesToCurve", { source: this, closed });
     }
+    // One uniform pass per ink layer. Capture only supplied values so
+    // ordinary drawings pay no cost and unused controls are pruned.
+    distort(options = {}) {
+      link(this, "instances");
+      const { ink, ...params } = options;
+      const fields = { themesFilm: 1 };
+      if (ink !== undefined) {
+        check(
+          Array.isArray(ink) &&
+            ink.length === 2 &&
+            ink.every((v) => /^#[a-f0-9]{6}$/i.test(v)),
+          "Use two #rrggbb ink colors",
+        );
+        fields.fxLeft = parseInt(ink[0].slice(1), 16);
+        fields.fxRight = parseInt(ink[1].slice(1), 16);
+        fields.fxFront = 0.5;
+        fields.fxSoftness = 0.2;
+      }
+      const names = [
+        "waveX",
+        "waveY",
+        "frequency",
+        "phase",
+        "roughness",
+        "tear",
+        "smear",
+        "smearEnd",
+        "trailGain",
+        "mix",
+        "bias",
+        "grain",
+        "streak",
+        "dust",
+        "scratches",
+        "exposure",
+        "seed",
+        "front",
+        "frontEnd",
+        "softness",
+      ];
+      for (const [key, value] of Object.entries(params)) {
+        check(names.includes(key), "Unknown distortion " + key);
+        check(
+          ink || !["front", "frontEnd", "softness"].includes(key),
+          "A color front requires two ink colors",
+        );
+        fields["fx" + key[0].toUpperCase() + key.slice(1)] =
+          value instanceof Port ? scalarName(value, -1e9, 1e9, key) : value;
+      }
+      fields.fxExposure ??= `floor(time*${fps.numerator}/${fps.denominator}+0.5)`;
+      return this.capture(fields);
+    }
     map(fields) {
       return node("instances", "map", {
         source: this,
@@ -1296,6 +1454,14 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     cast = false,
     receive = true,
     ambient = 1,
+    gradient,
+    bevel,
+    bevelSteps,
+    bevelEdges,
+    faceAmbient,
+    bevelColor,
+    sideColor,
+    contactSoftness,
   } = {}) {
     check(
       [x, y, w, h, depth].every(Number.isFinite) && w > 0 && h > 0 && depth > 0,
@@ -1308,6 +1474,14 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       ],
       closed: false,
     }).sweep({
+      gradient,
+      bevel,
+      bevelSteps,
+      bevelEdges,
+      faceAmbient,
+      bevelColor,
+      sideColor,
+      contactSoftness,
       samples: Math.min(256, Math.max(2, Math.ceil(w / 32))),
       radius: h / 2,
       extrude: [0, 0, -depth],
@@ -1334,6 +1508,32 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       if (reachable.has(n.id))
         for (const edge of Object.values(n.inputs)) reachable.add(edge);
     const active = nodes.filter((n) => reachable.has(n.id));
+    // A stack can overflow even when each individual grid is valid.
+    // Count only proven non-sprite instances. Dynamic counts, filtered
+    // streams, glyph shaping and unknown operators stay renderer checks.
+    const minimum = new Map();
+    for (const { id, op, inputs, params } of active) {
+      const source = minimum.get(inputs.source) ?? 0;
+      let count = 0;
+      if (["rectangle", "ellipse", "curveToPath", "text"].includes(op))
+        count = 1;
+      if (["capture", "map", "paint", "sort"].includes(op)) count = source;
+      if (op === "repeat" && Number.isSafeInteger(params.count))
+        count = source * params.count;
+      if (op === "stack")
+        count = (minimum.get(inputs.a) ?? 0) + (minimum.get(inputs.b) ?? 0);
+      check(
+        count <= 256,
+        `visual_instance_budget at ${id} (${op}). At least ${count} vector instances exceed 256. Reduce repeats, reuse one artwork layer, or use sprites for particles.`,
+      );
+      minimum.set(id, count);
+    }
+    const finishes = active.filter((n) => n.params.fields?.themesFilm === "1");
+    check(
+      !finishes.length ||
+        (finishes.length === 1 && finishes[0].id === outputNodeId),
+      "Apply distort once to the final stack, or use separate rig layers",
+    );
     const used = new Set(
       active.filter((n) => n.op === "control").map((n) => n.params.controlId),
     );
@@ -1485,6 +1685,36 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
       }),
     ).curve();
   }
+  // Shape before transforming. A box is opt-in, so compressing a run
+  // cannot move a second word onto a new line before the map executes.
+  function text(copy, size, font = "inter-bold", options = {}) {
+    if (font && typeof font === "object") {
+      options = font;
+      font = options.font ?? "inter-bold";
+    }
+    const {
+      width = 0,
+      tracking = 0,
+      wrap = false,
+      unit = "character",
+    } = options;
+    check(
+      Number.isFinite(width) &&
+        width >= 0 &&
+        width <= 8192 &&
+        Number.isFinite(tracking) &&
+        Math.abs(tracking) <= 1000 &&
+        !(wrap && (width || tracking)),
+      "Use point width and tracking or wrap:true",
+    );
+    return node("instances", "glyphs", {
+      text: copy,
+      size,
+      font,
+      unit,
+      layoutId: wrap ? undefined : `themes-line:${width}:${tracking}`,
+    });
+  }
   function stack(first, ...others) {
     link(first, "instances");
     return others.reduce((a, b) => {
@@ -1506,8 +1736,15 @@ export function rig(doc, { id, name = id, startFrame = 0, endFrame }) {
     number,
     build,
     node,
-    text: (text, size, font = "inter-bold") =>
-      node("instances", "glyphs", { text, size, font, unit: "character" }),
+    text,
+    frameFraction(frame) {
+      const elapsed = tick(frame) - start;
+      check(
+        Number.isSafeInteger(frame) && elapsed >= 0 && elapsed <= duration,
+        "Choose a frame in this rig",
+      );
+      return elapsed / duration;
+    },
     line: (points, closed = false) =>
       node("curve", "polylineCurve", { points, closed }),
     layer: (layerId) => {

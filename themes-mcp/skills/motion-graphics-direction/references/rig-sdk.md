@@ -9,6 +9,77 @@ In the checkout, run `bun run themes-rig` and import `rig, applyRig` from `scrip
 For keyed sliders use `r.build(output, {animatePanel:true})` and pass the entire result to `applyRig`. To verify a saved panel in the checkout import `evaluateRig`. Call `const {instances, diagnostics} = await evaluateRig(doc, rigId, tick)` before and after a `keyRig` edit. A raw evaluation of the ink layer misses owner overrides. Keep the panel and check the resolved bindings. For text and artwork also render an actual frame.
 
 
+## Distort type and vectors
+
+Shape the exact copy with `r.text("North West",180,{width:720,tracking:-3})`. This creates live Inter Bold glyphs in a point run. Skia shapes the spaces and kerning **before** fitting the horizontal advance to 720 px. The height follows the font size. Width excludes outer ink bearings. Keep `x:"x+offset"` and `y:"y+offset"` to preserve spacing and line breaks. A constant x stacks all glyphs. For a different width, fit the run again or scale both x positions and scaleX. Use explicit newlines for line breaks, `{wrap:true}` for the original box layout, or `{font:"inter-regular",unit:"word"}` for word motion. Inspect the painted cap height, weight, spaces and counters. For a heavier impression stack a few horizontally offset copies **before** the finish. Avoid closing the counters.
+
+Use `.distort({...})` once on the final painted stream. This processes the transparent ink in layer pixels after drawing and before compositing. It works on glyphs, a painted curve, a grid, artwork from `r.layer(id)` or their shared `r.stack(...)`. Keep clean elements and the background outside the treated layer. The pass clips at the layer edges. A separate treatment needs its own rig. For true geometry edits use `curve.oscillate(...)` before stroking or `items.bindGuide(rest,guide)` to move objects with a curve. Pixel displacement leaves the guide and paths editable and does not move their hit targets.
+
+```js
+// On a 960 × 540 sketch. Read and save with rig-review.mjs.
+const r = rig(doc,{id:"press",name:"Press"});
+const bend = r.number("bend",14,0,50,[],"Wave height");
+const drag = r.number("drag",26,0,90,[[0,26],[.45,0],[1,26]],"Smear");
+const word = r.text("North West",180,{width:720,tracking:-3})
+  .map({x:"x+120",y:"y+150"});
+const rule = r.line([[120,370],[840,370]]).stroke(6);
+const picture = r.stack(word,rule).distort({
+  waveY:bend,frequency:1.3,phase:"-time*.6",smear:drag,mix:.38,
+  ink:["#eeeeec","#ed6a21"],front:"1.25-progress*1.5",softness:.18,
+  roughness:1.7,grain:.4,streak:.15,dust:.18,scratches:1,seed:7
+});
+saveRig(input,doc,r.build(picture,{animatePanel:true}),"Press.themes");
+```
+
+All numeric settings take numbers, named scalar controls or Fields expressions. Use uniform expressions such as time or control names. The first instance supplies the pass. Omit unused settings.
+
+- Bend across the image with `waveY` in pixels or shear rows with `waveX`. Set frequency in cycles across the layer and phase in turns. Key amplitude, frequency and phase independently. A descending phase moves right or down.
+- For wet ink, `smear` is the horizontal radius in pixels at left and optional `smearEnd` is its value at right. Animate both to follow the exposure. `bias` ranges from −1 (trail to left) to 1 (right), 0 is centered. `mix` from 0–1 controls blurred coverage, default .6. Preserve some sharp ink for legibility. Raise `trailGain` from 1 toward 1.6 to fill gaps in dense exposures without increasing the distance. It multiplies the alpha of the smear component (0–4).
+- `ink` supplies two sRGB hex colors across the alpha silhouette. `front` is normalized x, `softness` the transition width. Decrease front to bring the second color in from the right. Set `frontEnd` too for a band with a trailing edge. Move both edges beyond the frame for clean holds. Omit ink to keep the source colors.
+- `roughness` jitters individual samples in pixels, `tear` displaces occasional rows in pixels. `grain` and vertical `streak` affect the ink, `dust` covers the film plane, each 0–1. `scratches` counts broken vertical lines (0–32). Seed fixes the pattern. By default noise changes every frame. To hold exposures drive `exposure` and motion from the same source-frame control.
+- Keep the original rational fps. Use `[r.frameFraction(12), value]` for a key on absolute frame 12, including rigs with a nonzero start. Pass the complete build with animatePanel enabled. Reopen and test a control. Compare the source, first and revision at equal frame indices, including holds and reverse seeks. Check thin lines, extreme deformation, letter collisions and smear outside the silhouette. Older editor builds lack this pass.
+
+### Keep a moving assembly editable
+
+- Paint first and then map opacity. `.paint(fill)` resets opacity to one. For marks at the crossings of a rotating grid use the same pivot, angle and line length for each line and its marks. Intersect each column with the row and hide the mark after it leaves either finite segment. Test the first and last count change.
+- The vector and image instance limit is 256 per stream, including intermediate copies. The final path limit is 4,096 vertices including holes. Count all repeats, glyphs, outline passes and marks before rendering. Use dotGrid for sprites. The SDK catches oversized static grid stacks. Still render the result to check data-dependent counts and shaped glyphs. For film wear prefer built-in dust and scratches. For many echoes of the same word, group paths on one source shape, hide the source paint, and use `r.layer(id).repeat({count:20,stepX:0,stepY:0})` before placing the copies along the guide. Paint far copies first and put the solid face last. For custom outlined letters keep counters as holes. Check a single source in the renderer before multiplying it. Use `.distort` once at the end for a shared warp.
+- If a frame must hold, use one keyed exposure clock for every moving layer, including separate dust or crease layers. Verify the hashes from `rig-render.mjs --frames` for both frames. A nearly identical MP4 frame can hide a moving fleck.
+
+## Shade a solid in space
+
+Use `sweep` on an ordered spine. Compare a neutral render first. Fit the silhouette, crossing order and camera before adding finish. The bundled renderer and matching editor support these options. Older engines ignore material attributes.
+
+```js
+const rim = r.number("rim", 1.8, 0, 3, [], "Bevel width")
+const strip = spine.sweep({
+  radius:4, extrude:[0,0,-76], color:[1,1,1,1],
+  sideColor:[.76,.003,.002], bevel:rim, bevelSteps:4, bevelEdges:"front", faceAmbient:1,
+  bevelColor:[.52,.52,.52], ambient:.38, gloss:.12,
+  contact:.45, contactSoftness:5
+})
+```
+
+- **Bevel** rounds the long edges of an extrusion, or both ends of a tube with `cap:"flat"`. Width is in pixels and clamps to fit. Use 1–8 bevelSteps, usually 3. Keep a cylinder's first and last spans at least twice the bevel width. Give an extrusion one front color and an optional sideColor and bevelColor. Front is the guide face at zero extrusion. Side includes the back. For cylinder caps, the curved wall uses sideColor. Use opaque linear RGB or RGBA with alpha 1. The light shades each finish. Inspect the inner bend and rim at full size. A duplicate face can cover the bevel. Use faceAmbient:1 for a bright graphic front with directional walls. When strips meet, bevel only exposed edges. Use bevelEdges:"front" on the face at the guide, "back" at the offset copy or "both" (default). For flat cylinders front is the final station and back is the first. Set bevel to zero where edges butt together.
+- **Soft contact** belongs on the receiving sweep. Start at `contact:.55, contactSoftness:6`. Contact controls proximity darkening from 0 to 1. ContactSoftness filters that shading and received cast shadows over 0–32 image pixels while respecting depth breaks. Scene softness controls the light's penumbra in world units. If the crossover has two dark lines, turn down contact and inspect the cast shadow alone. At a cusp that pinches, split the stations into two ranges meeting at the turn with overlapping round caps.
+- **Spatial gradients** vary across the actual surface, even within one large triangle. Use `gradient:{type:"radial",space:"world",from:[480,260],to:[710,260],colors:[[1,.15,.9],[.35,.01,1],[.05,0,.55]],power:1.4}`. Pass 2–4 opaque linear RGB stops. Spacing defaults to equal. To keep a bright face and a narrow rim, repeat the bright color and use `positions:[0,.78,1]` for three stops. Supply one strictly increasing number per stop, starting at 0 and ending at 1. Positions apply after power. Use linear for a directional ramp or radial for distance from the first point. Power above one expands the first color. Use XYZ endpoints for depth. World coordinates are before camera projection. Local follows layer transforms. Screen stays fixed in output XY. A gradient replaces face color. Explicit sideColor and bevelColor override it on those surfaces. Endpoints, stops, power, contact, softness and bevel width accept numeric controls or expressions. Keep values consistent within a single sweep.
+- **Multiple solids** can share one ordered station stream. Set groupSize to the station count of each solid. For disks or pillars make two stations per center. Use a single shadow pass and move the same guide for all members. For a group of spheres use a short nonzero Z span and round caps, with a radius driven by the group index. Two identical XYZ stations collapse. Budget the total station and vertex counts before choosing sides. For unfilled rings use closed strokes. For a surface that rotates in depth, define the two long-edge centers in XYZ and the extrusion offset, and animate a shared scene camera. Inspect short edges and silhouette breaks from both sides. Use `samples` only on curves. Item streams already contain their samples.
+
+```js
+const pillars = r.dotGrid(2, 6, {size:1})
+  .capture({n:"floor(index/2)", end:"index-2*floor(index/2)"})
+  .map({x:"160+125*attr_n",y:"270"})
+  .sweep({groupSize:2, z:"-60+60*attr_end",radius:48,sides:36,
+    cap:"flat",bevel:2,sideColor:[.015,.01,.28],ambient:.85,
+    gradient:{type:"radial",from:[480,270],to:[840,270],
+      colors:[[1,.16,.88],[.14,0,1]]}})
+```
+
+For a group of spheres use two stations per sphere with the same XY and a short Z span. Keep the default round caps. Capture the center and radius once per pair. A radial XY ramp centered on that pair follows a moving ball. A shared world ramp across the group makes the bright region stay put as balls move in and out of it. Check both large and small spheres against the inner rim, particularly at maximum compression. Keep contact shadows separate from painted bands.
+
+When matching winding strips, solve the camera on the flat frame, then measure the visible length, radius and pitch at both ends of the curl. Compare the amount of flat material before and after the turn. Use the same source frames for every driver. For a weave, track a distinguishing color at each crossing. Inspect ingress, closest approach and release at the central cusp. A high silhouette match can hide a depth reversal there. Keep long repeat chains within the count limit by nesting one strip of stations and a second repeat for the strip count.
+
+For perspective matching, subtract target, rotate yaw then pitch then roll in degrees. Multiply rotated XY by zoom × focal / (focal − rotated Z), then add output center and pan. Keep the receiving plane close to the size of the visible frame. Large, tilted rectangles can hit the coverage limit. Animate one driver, then check an unseen camera or light edit. Compare first and final renders at the same exposure and inspect adjacent frames on the return.
+
 ## Share depth, cast shadows and animate a camera
 
 Use `r.scene("studio", options)` once on the camera rig and `r.scene("studio")` on each other rig in the **same composition**. Build each with a unique rig id. The scene takes only opaque sweeps and planes. They can intersect, move through each other and cast real directional shadows between layers. For one rig, call scene once and return `r.stack(wall, strand, other)`. Use the [offline renderer](rig-review.md) on the saved project.

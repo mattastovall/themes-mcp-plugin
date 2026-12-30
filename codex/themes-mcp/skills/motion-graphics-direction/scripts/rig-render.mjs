@@ -1,5 +1,6 @@
 // Offline .themes review for Fields rigs and 3D sweeps. This module only runs in its own Node
 // process. The editor provides the document reader, Fields evaluator and Skia.
+import { createHash } from "node:crypto";
 import { gunzipSync } from "node:zlib";
 import { mkdtemp, writeFile, readFile, rm, link } from "node:fs/promises";
 import { tmpdir } from "node:os";
@@ -85,7 +86,7 @@ const unsupported = (what) => {
   );
 };
 
-async function* frames(api, doc, comp, count, media) {
+async function* frames(api, doc, comp, count, media, selected, samples) {
   globalThis.OffscreenCanvas = Surface;
   globalThis.ImageData = Pixels;
   const raster = await api.Rasterizer.create(),
@@ -143,8 +144,9 @@ async function* frames(api, doc, comp, count, media) {
         unsupported(layer.content.kind);
       return raster.resolve(layer, time);
     }
-    for (let n = 0; n < count; n++) {
-      const tick = Math.round(
+    for (let i = 0; i < (selected?.length ?? count); i++) {
+      const n = selected?.[i] ?? i;
+      const tick = Math.floor(
         (n * doc.ticksPerSecond * fps.denominator) / fps.numerator,
       );
       canvas.clear(background);
@@ -231,7 +233,13 @@ async function* frames(api, doc, comp, count, media) {
           image.delete();
         }
       }
-      yield Buffer.from(canvas.readPixels(0, 0, info));
+      const rgba = Buffer.from(canvas.readPixels(0, 0, info));
+      if (selected)
+        samples.push({
+          frame: n,
+          sha256: createHash("sha256").update(rgba).digest("hex"),
+        });
+      yield rgba;
     }
   } finally {
     paint.delete();
@@ -239,7 +247,7 @@ async function* frames(api, doc, comp, count, media) {
     raster.dispose();
   }
 }
-async function render(api, input, output) {
+async function render(api, input, output, selected) {
   const { document: doc, graph, media } = await api.readProject(input);
   if (graph) unsupported("Project choices");
   const comp = doc.compositions[doc.rootCompositionId];
@@ -250,6 +258,13 @@ async function render(api, input, output) {
   );
   if (count > 18000 || width * height > 8294400)
     unsupported("Long or oversized exports");
+  const samples = [];
+  if (
+    selected &&
+    (selected.length > 240 ||
+      selected.some((n) => !Number.isSafeInteger(n) || n < 0 || n >= count))
+  )
+    throw Error("Choose up to 240 zero-based frames within the composition");
   const dir = await mkdtemp(join(dirname(output), ".rig-"));
   try {
     const movie = join(dir, "review.mp4");
@@ -290,7 +305,10 @@ async function render(api, input, output) {
     const done = once(child, "close");
     try {
       const [, [code]] = await Promise.all([
-        pipeline(frames(api, doc, comp, count, media), child.stdin),
+        pipeline(
+          frames(api, doc, comp, count, media, selected, samples),
+          child.stdin,
+        ),
         done,
       ]);
       if (code !== 0) throw Error("FFmpeg encoding failed");
@@ -303,7 +321,8 @@ async function render(api, input, output) {
       output,
       renderer: "Themes Skia + Fields",
       audio: false,
-      frames: count,
+      frames: selected?.length ?? count,
+      ...(selected ? { samples } : {}),
       rate,
       revision: doc.revision,
     };
@@ -314,16 +333,32 @@ async function render(api, input, output) {
 async function main([input, output, ...rest]) {
   if (input === "--help")
     return console.log(
-      "node rig-render.mjs INPUT.themes OUTPUT.mp4 (silent Fields preview) or rig INPUT.themes [CHANGE.json OUTPUT.themes]",
+      "node rig-render.mjs INPUT.themes OUTPUT.mp4 [--frames 0,9,0] (silent Fields preview) or rig INPUT.themes [CHANGE.json OUTPUT.themes]",
     );
   const api = await loadRuntime();
   if (input === "rig")
     return console.log(JSON.stringify(await api.rigCommand([output, ...rest])));
-  if (!input?.endsWith(".themes") || !output?.endsWith(".mp4") || rest.length)
+  const selected =
+    rest.length === 2 && rest[0] === "--frames" && /^\d+(,\d+)*$/.test(rest[1])
+      ? rest[1].split(",").map(Number)
+      : undefined;
+  if (
+    !input?.endsWith(".themes") ||
+    !output?.endsWith(".mp4") ||
+    (rest.length && !selected)
+  )
     throw Error("Use --help");
-  console.log(JSON.stringify(await render(api, input, output)));
+  console.log(JSON.stringify(await render(api, input, output, selected)));
 }
 main(process.argv.slice(2)).catch((error) => {
-  console.error(error.message);
+  const hint = {
+    visual_instance_budget:
+      "Limit each stream to 256 vectors/images or 100000 sprites. Count repeated artwork before stacking. Use dotGrid for particles or built-in dust.",
+    visual_vertex_budget:
+      "Limit the output to 4096 vertices including holes. Reduce samples or repeat one painted layer with r.layer(id).",
+    visual_collection_identity:
+      "Check repeated source IDs before sorting. Combine related paths in a single source first.",
+  }[error.message];
+  console.error(error.message, hint ?? "");
   process.exitCode = 1;
 });

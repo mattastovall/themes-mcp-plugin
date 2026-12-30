@@ -1,5 +1,7 @@
 # Match a moving reference in an editable .themes file
 
+For distressed film, smears, kinetic typography, wavy lettering or warped vector artwork, use [distort type and vectors](rig-sdk.md#distort-type-and-vectors). Fit live text before warping, keep fractional fps and render the saved graph without an external finish.
+
 For THEMES01 projects containing an adcut-composition/v1 document, use readRig and saveRig below. They preserve the original media and project history.
 
 Use [the builder](../scripts/rig-sdk.mjs) and [the review tool](../scripts/rig-review.mjs). The plugin bundles the editor’s project reader, Fields evaluator, Inter fonts and Skia software rasterizer. Use Node 20+ with FFmpeg and ffprobe on PATH. Run the review command below directly. No separate renderer install, checkout, browser, local server or environment settings are needed for ordinary 2D rigs. Ignore legacy themes-render commands on PATH. For a standalone silent render run `node "$S/scripts/rig-render.mjs" Copy.themes Preview.mp4`. Use fresh file names.
@@ -29,6 +31,8 @@ saveRig(input, doc, r.build(ink, {animatePanel:true}), "Pass1.themes", [guide]);
 ```
 
 The final array contains every source layer you changed, including any transform or morph keys. Omit it for unchanged sources. For each attempt rebuild from the original sketch or patch an existing saved control via keyRig. Use a fresh output name. A successful save keeps its .themes.json patch. If validation fails before saving, correct the graph and reuse that failed output name. Reopening the project for the render checks the saved file.
+
+For an early look at expensive scenes, run `node "$S/scripts/rig-render.mjs" Pass1.themes Probe.mp4 --frames 0,30,60,30,0`. Choose zero-based indices within the composition. The short movie contains exactly those frames in order. The JSON lists raw RGBA hashes before compression. Repeated frames should match on a reverse seek. Inspect a changed guide and a slider edit on reopened copies. Use the complete source-rate render for timing and final comparisons.
 
 3. **Render and look before finishing.** Run the following with S set to this skill's folder. The tool reopens the project, renders the full motion, aligns by time, and writes a paired movie, a labeled frame index in review.json and a sheet with reference left and render right, in reading order.
 
@@ -78,3 +82,5 @@ For an elongated mark pass `{minArea:12,axis:true}`. The region's `axis` is the 
 For evenly ordered strokes, sample a strip away from the cursor. Compare each center and consecutive gap at rest and at maximum compression. Merged strokes lower the visible count. Keep the independently measured pointer position and verify its error separately if fitting a response from the gaps. For repeated intersections, check the projected dots against both painted wires through the back-to-front transition.
 
 For a color mismatch, measure decoded RGB at the background and the quarter, half and three-quarter positions of a wide shape. Avoid the outline, editor handles and center guide. Check the actual export before changing the ramp. A near-black background error affects almost the entire frame. Compare object positions separately. Report a failed render as an attempt even if no comparison exists, then compare the first playable pass and the revision.
+
+For projected patterns compare the silhouette, each color and the highlight separately. Register the face corners before fitting dot size. Compare the angular motion of two adjacent rings, including which way they turn. For tangent circles, check the gaps and overlaps when the size ratio reverses. Use a single driver for the family, derive the child centers and radii, and scale line weight with the parent diameter if the fine rings look too bright. Match the source's repeated frames before changing speed.
