@@ -9,7 +9,17 @@ const smooth = [0.33, 0.33, 0.67, 0.67];
 
 export async function writeTimeline(
   path,
-  { name, width, height, fps, frames, assets = [], fonts = [], layers },
+  {
+    name,
+    width,
+    height,
+    fps,
+    frames,
+    assets = [],
+    fonts = [],
+    layers,
+    markers = [],
+  },
 ) {
   const step = ticksPerSecond / fps;
   if (
@@ -27,7 +37,11 @@ export async function writeTimeline(
     duration: frames * step,
     fps: { numerator: fps, denominator: 1 },
     background: [0, 0, 0, 1],
-    markers: [],
+    markers: markers.map(({ frame, ...marker }) => {
+      if (!Number.isSafeInteger(frame) || frame < 0 || frame >= frames)
+        throw Error("Invalid marker frame " + marker.id);
+      return { ...marker, time: frame * step };
+    }),
     layers: {},
     layerOrder: [],
   };
@@ -55,13 +69,22 @@ export async function writeTimeline(
     if (id in doc.fontAssets) throw Error("Duplicate font " + id);
     doc.fontAssets[id] = { id, name, mime, ...(await embed(file, mime)) };
   }
-  for (const { file, id, kind, mime, width, height, frames } of assets) {
+  for (const {
+    file,
+    id,
+    kind,
+    mime,
+    width,
+    height,
+    frames,
+    name = basename(file),
+  } of assets) {
     if (id in doc.assets || !positive(frames))
       throw Error("Invalid asset " + id);
     const { sha256 } = await embed(file, mime);
     doc.assets[id] = {
       id,
-      name: basename(file),
+      name,
       kind,
       mime,
       width,
@@ -74,6 +97,9 @@ export async function writeTimeline(
   for (const {
     id,
     name,
+    parentId,
+    labelColor,
+    pivot,
     start,
     end,
     assetId,
@@ -165,6 +191,9 @@ export async function writeTimeline(
     comp.layers[id] = {
       id,
       name,
+      ...(parentId !== undefined ? { parentId } : {}),
+      ...(labelColor !== undefined ? { labelColor } : {}),
+      ...(pivot ? { pivot: { x: channel(pivot.x), y: channel(pivot.y) } } : {}),
       start: start * step,
       duration: (end - start) * step,
       content: source,
@@ -175,7 +204,20 @@ export async function writeTimeline(
       blend,
     };
     comp.layerOrder.push(id);
-    if (asset?.kind !== "audio") ranges.push([start, end]);
+    if (asset?.kind !== "audio" && source.kind !== "null")
+      ranges.push([start, end]);
+  }
+  // Resolve forward references after building the paint stack. Never reorder art
+  // to make a controller appear above its children in the timeline.
+  for (const layer of Object.values(comp.layers)) {
+    const seen = new Set([layer.id]);
+    let node = layer;
+    while (node.parentId !== undefined) {
+      if (!Object.hasOwn(comp.layers, node.parentId) || seen.has(node.parentId))
+        throw Error("Missing or cyclic parent for " + layer.id);
+      seen.add(node.parentId);
+      node = comp.layers[node.parentId];
+    }
   }
   let covered = 0;
   for (const [start, end] of ranges.sort((a, b) => a[0] - b[0])) {

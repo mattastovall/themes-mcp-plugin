@@ -33,6 +33,28 @@ Use only for an explicit static copy or when pairing is blocked. Report that liv
 3. For local work open the original .themes project in [Themes on this device](https://www.themegen.ai/edit/project). For a new conversion use the source project, animation code, artwork, sound and original clock. See the writer below. Open the result using the local route above. Keep private media local.
 4. Reopen the archive. Check the first and last frames, all joins, sound sync, independent layers, key times and Bézier handles. On a copy move a key and change a handle separately. Verify the evaluated result changes inside the span and adjacent material stays put. Continue converting any baked elements from source. A render alone cannot recover original layer structure. If source is missing explain what is needed before changing the requested workflow. Never replace the editor with a review widget, themes_ask_motion_editor, themes_sdk example or an HTML imitation.
 
+## Organize the timeline for the next editor
+
+Apply this by default to new animations, imports and requested cleanup. Preserve useful existing names, rigs and IDs on revisions. Opening, showing or inspecting is read-only. Keep small single moves simple.
+
+1. Map the story beats first. Give each major section a numbered, descriptive name and a matching colored composition marker at its first frame. Use the same color for related beats. Keep the master easy to scan in playback order. Keep score, dialogue, sound effects and disabled comparison references distinct from picture.
+2. Group related artwork under a named section null. Nest a short, searchable `CTRL` null for each independently adjustable shared move. Place its pivot where the action turns. Set its span to cover the children, including anticipation and tails. Parent only the relevant roots. Preserve existing chains and paint order. Use nested compositions for reusable or self-contained scenes when isolation preserves blending, masks, timing and sound.
+3. Put common animation on the actual driver once. Leave individual offsets, overlap, overshoot, text, shape paths and secondary motion on their own layers. Use neutral nulls for grouping already animated art. Never copy keys onto a parent while leaving the same motion on its children. If no common transform exists, name the keyed children directly. Never advertise an empty null as the source of existing keys.
+4. Lead with the words a person will search for. For example, inside `02 Impact`, use `Squash / Top lettering`, `CTRL Blue burst`, `Blue burst / Ray 01` and `Follow-through / Right`. Use a common ` / ` prefix for sibling runs. Name assets by role and distinguish variants. Avoid tool IDs, opaque counters and one precomp per layer.
+5. Reopen and check section boundaries, parenting, world transforms, easing and rendered frames against the source. Test each driver on a disposable copy. Its intended children should move together while unrelated layers stay fixed. Undo or discard the test. Verify live text and individual keys remain reachable. Keep unrelated groups collapsed where supported. Preserve the user's focus on live updates. For a requested move, reveal the real keyed property and curve. Give a short map of section, controller or child, property and time range, including any keys distributed across children.
+
+### Native writer example
+
+`writeTimeline` accepts composition `markers` in absolute frames and layer `parentId` links in the same composition. Use `labelColor` to match the marker, `pivot: {x:0.5,y:0.5}` for a centered pivot and asset `name` for a readable media label. Layer keys use local frames. Add these entries to a full picture stack. Nulls contribute no picture coverage. The example rotates both rays around the composition center.
+
+```js
+const markers = [{id:"hit", frame:60, name:"02 Impact", color:"#4285ff"}]
+const section = {id:"impact", name:"02 Impact", labelColor:"#4285ff", start:60, end:120, content:{kind:"null"}}
+const spin = {...section, id:"spin", parentId:"impact", name:"CTRL Blue burst",
+  transform:{rotation:[[0,0,[.2,0,.6,1]],[30,90]]}}
+const layers = [background, {...leftRay,parentId:"spin"}, {...rightRay,parentId:"spin"}, spin, section]
+```
+
 ## Completion criteria for animation imports
 
 Animation imports require complete native conversion. Preserve every layer, live editable text, source motion, keyframes and matching easing curves. Reopen, test edits and compare with the original. Treat baked substitutes and unmatched motion as unfinished.

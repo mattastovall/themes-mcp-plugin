@@ -28,14 +28,15 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
     s=" " s " "
     gsub(/ (no blender|without blender|blender unavailable|don t have blender) /," ",s)
     # Route editor requests before the creative starter and offline filters.
-    if (s ~ / (open|load|reopen|reload|refresh|update|show|bring up|import|edit|tweak|adjust|scrub|play) / &&
+    if (s ~ / (open|load|reopen|reload|refresh|update|show|bring up|import|organize|organise|group|rename|rig|edit|tweak|adjust|scrub|play) / &&
         (project_file || s ~ / (themes editor|themes timeline|editor in themes|timeline in themes|local themes project) / || s ~ / (open|reopen|show|load|reload) .* (animation|intro|sequence|project|timeline|cut) in themes /) &&
         s !~ / (do not open|don t open|never open|how to|how do|explain|review only) /) {
       print "native-editor"; exit
     }
     # A retry may omit the product. Never assume the previous task was an edit.
     if ((s ~ / (refresh|reconnect|reload) (the )?(themes )?mcp / && s ~ / (retry|try again|reopen) / ||
-         s ~ / (update|updated|changes|revision|latest) / && s ~ / (editor|timeline) /) &&
+         s ~ / (update|updated|changes|revision|latest) / && s ~ / (editor|timeline) / ||
+         s ~ / (organize|organise|group|rename|rig) / && s ~ / (timeline|layers|keyframes|control rigs) / && s !~ / (after effects|blender|figma|photoshop|premiere|no themes) /) &&
         s !~ / (do not open|don t open|never open|review only|how to|explain) /) {
       print "editor-retry"; exit
     }
@@ -91,11 +92,11 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
 [ -n "$id" ] || exit 0
 case "$id" in
   editor-retry)
-    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Only if continuing a local Themes editor task, follow skills/themes-mcp/references/native-timeline.md. Use live-project.mjs current, publish the final archive to the existing project and wait for its visible frame. Never reopen a linked tab. Use the returned local editorUrl and Choose project with its .themes-live descriptor only to connect. For a disconnected manual copy use editor-file.mjs. Skip gallery and external Chrome."}}'
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Only if continuing a local Themes editor task, follow skills/themes-mcp/references/native-timeline.md. When building, importing or reorganizing, use named section markers, parent nulls and tested control rigs for shared motion. Keep individual keys editable. Opening alone must not modify the project. Use live-project.mjs current, publish the final archive to the existing project and wait for its visible frame. Never reopen a linked tab. Use the returned local editorUrl and Choose project with its .themes-live descriptor only to connect. For a disconnected manual copy use editor-file.mjs. Skip gallery and external Chrome."}}'
     exit 0
     ;;
   native-editor)
-    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes editor request. Resolve the matching local .themes archive first. Local .themes files open directly in the visible in-app browser at the local editorUrl from skills/themes-mcp/scripts/live-project.mjs open FILE via Choose project with its one-use .themes-live descriptor. Live sync is the default. Run current before editing. Run publish PROJECT BASE_VERSION FILE after every final save and wait PROJECT SESSION VERSION for a visible frame in the same tab. Never reopen a linked editor for updates. Skip themes_open_workspace, gallery, uploads and external Chrome. Use iab with visible=true and the local file chooser. Leave the tab open. For a hosted cutId use themes_editor_open view=timeline. See skills/themes-mcp/references/native-timeline.md."}}'
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes editor request. When building, importing or reorganizing, use named section markers, parent nulls and tested control rigs for shared motion. Keep individual keys editable. Opening alone must not modify the project. Resolve the matching local .themes archive first. Local .themes files open directly in the visible in-app browser at the local editorUrl from skills/themes-mcp/scripts/live-project.mjs open FILE via Choose project with its one-use .themes-live descriptor. Live sync is the default. Run current before editing. Run publish PROJECT BASE_VERSION FILE after every final save and wait PROJECT SESSION VERSION for a visible frame in the same tab. Never reopen a linked editor for updates. Skip themes_open_workspace, gallery, uploads and external Chrome. Use iab with visible=true and the local file chooser. Leave the tab open. For a hosted cutId use themes_editor_open view=timeline. See skills/themes-mcp/references/native-timeline.md."}}'
     exit 0
     ;;
   new-still|edit-still)
