@@ -2,9 +2,19 @@
 
 An edit request takes priority over an earlier review, even inside timecoded feedback. Keep the whole requested sequence. A playhead or selection only sets focus. Review-only requests keep the review player.
 
+## Local project in Codex
+
+Local files take priority over hosted searches. Never call themes_open_workspace, gallery tools, or external Chrome for this route, including for connection checks or a refresh. A refresh alone does not open the file. For a named animation resolve its latest matching local .themes archive first.
+
+1. Use the current conversation’s visible in-app browser (iab). Reuse a matching editor tab when safe. Otherwise open https://www.themegen.ai/edit/project with visible set to true. Preserve unsaved edits in other tabs.
+2. Use Choose project with the absolute local file through the browser file chooser. Keep paths and media off the MCP server. Wait for the filename and timeline to load. Verify duration, layer count and any requested focus. Clear temporary search filters and mark the tab as a deliverable.
+3. If unavailable, report the specific blocker and link the local file and editor. Do not switch browsers, upload or show a gallery. A bare editor URL opens a chooser and is insufficient evidence.
+
+## Resolve the source
+
 1. Resolve the original project, version and source files. Check existing receipts and local .themes files, including hidden working directories beside the current render. For a local review trace the manifest to its source folder and search its parent for sibling projects. Verify the source revision and duration before reusing an archive. For hosted work use themes_search_threads, themes_list_story_cuts and themes_get_story_cut. A local render does not establish whether a cut exists. A failed lookup is not an empty list.
 2. For a matching saved cut call themes_editor_open with `{cutId, view: "timeline"}`. For requested movement focus use themes_inspect_motion first, then include expectedRevision and `focus: {movementIds, preferredDisplay: "sidePanel"}` from that revision. Show the widget and returned editorUrl. Use Expand for the full timeline. Verify the revision, duration and intended layers. Avoid duplicate cuts. Preserve explicit requests for a hosted destination and report access or transfer blockers.
-3. For local work open the original .themes project in [Themes on this device](https://www.themegen.ai/edit/project). For a new conversion use the source project, animation code, artwork, sound and original clock. See the writer below. Open the resulting file with the editor's file chooser when possible. Otherwise link the file and editor and describe the remaining open step. Keep private media local.
+3. For local work open the original .themes project in [Themes on this device](https://www.themegen.ai/edit/project). For a new conversion use the source project, animation code, artwork, sound and original clock. See the writer below. Open the result using the local route above. Keep private media local.
 4. Reopen the archive. Check the first and last frames, all joins, sound sync, independent layers, key times and Bézier handles. On a copy move a key and change a handle separately. Verify the evaluated result changes inside the span and adjacent material stays put. Continue converting any baked elements from source. A render alone cannot recover original layer structure. If source is missing explain what is needed before changing the requested workflow. Never replace the editor with a review widget, themes_ask_motion_editor, themes_sdk example or an HTML imitation.
 
 ## Completion criteria for animation imports

@@ -21,11 +21,18 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
     s=tolower(substr(raw,RSTART,RLENGTH))
     sub(/^"prompt"[[:space:]]*:[[:space:]]*"/,"",s)
     gsub(/\\[nrt]/," ",s)
+    project_file = s ~ /[.]themes([^a-z0-9_]|$)/
     gsub(/[^a-z0-9]+/," ",s)
     sub(/^ +/,"",s)
     sub(/ +$/,"",s)
     s=" " s " "
     gsub(/ (no blender|without blender|blender unavailable|don t have blender) /," ",s)
+    # Route editor requests before the creative starter and offline filters.
+    if (s ~ / (open|load|reopen|show|bring up|import|edit|tweak|adjust|scrub|play) / &&
+        (project_file || s ~ / (themes editor|themes timeline|editor in themes|timeline in themes|local themes project) /) &&
+        s !~ / (do not open|don t open|never open|how to|how do|explain|review only) /) {
+      print "native-editor"; exit
+    }
     # A source-aware follow-up may omit both the generator and the word image.
     # Only check for a local receipt directory. Neither filenames nor file data
     # are sent to the model. Explicit constraints always take precedence.
@@ -77,6 +84,10 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
 ' 2>/dev/null) || exit 0
 [ -n "$id" ] || exit 0
 case "$id" in
+  native-editor)
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes editor request. Resolve the matching local .themes archive first. Local .themes files open directly in the visible in-app browser at https://www.themegen.ai/edit/project via Choose project. Verify filename and timeline. Skip themes_open_workspace, gallery, uploads and external Chrome. Use iab with visible=true and the local file chooser. Leave the tab open. For a hosted cutId use themes_editor_open view=timeline. See skills/themes-mcp/references/native-timeline.md."}}'
+    exit 0
+    ;;
   new-still|edit-still)
     mode=text-to-image
     if [ "$id" = edit-still ]; then mode=image-edit; fi
