@@ -6,9 +6,13 @@ An edit request takes priority over an earlier review, even inside timecoded fee
 
 Local files take priority over hosted searches. Never call themes_open_workspace, gallery tools, or external Chrome for this route, including for connection checks or a refresh. A refresh alone does not open the file. For a named animation resolve its latest matching local .themes archive first.
 
-1. Use the current conversation’s visible in-app browser (iab). Reuse a matching editor tab when safe. Otherwise open https://www.themegen.ai/edit/project with visible set to true. Preserve unsaved edits in other tabs.
-2. Use Choose project with the absolute local file through the browser file chooser. Keep paths and media off the MCP server. Wait for the filename and timeline to load. Verify duration, layer count and any requested focus. Clear temporary search filters and mark the tab as a deliverable.
-3. If unavailable, report the specific blocker and link the local file and editor. Do not switch browsers, upload or show a gallery. A bare editor URL opens a chooser and is insufficient evidence.
+Treat the editor as a snapshot. Every later save invalidates the earlier open, including saves under the same name. A failed overwrite leaves the previous archive intact. Save to a fresh versioned path, read back the changed property, and use that successful output for every remaining step. Never select a scratch export by modification time alone.
+
+1. After the last write run `node scripts/editor-file.mjs "$FINAL"` from this skill. Keep the returned absolute path and SHA-256. Confirm the requested change in the archive before opening.
+2. Use the current conversation’s visible in-app browser (iab). Reuse a matching editor tab when safe. Otherwise open https://www.themegen.ai/edit/project with visible set to true. Preserve unsaved edits in other tabs.
+3. Return a clean previous tab to the chooser, even for a same-name update. If edits might be lost, preserve the tab and use a new visible one. Use Choose project with the absolute local file through the browser file chooser. Keep paths and media off the MCP server. Wait for the filename and timeline to load. Verify duration, layer count and any requested focus. Inspect the affected frame or layer in the editor. Clear temporary search filters.
+4. Run `node scripts/editor-file.mjs "$FINAL" "$PRE_OPEN_SHA256" "$VISIBLE_FILENAME"` with the exact heading read from the editor. On mismatch repeat from step 1. The check compares disk bytes and the heading. It cannot see a stale in-memory copy, so always perform the fresh selection and visual check. Mark that tab as a deliverable and link only the same verified path.
+5. If unavailable, report the specific blocker and link the local file and editor. Do not switch browsers, upload or show a gallery. A bare editor URL opens a chooser and is insufficient evidence.
 
 ## Resolve the source
 

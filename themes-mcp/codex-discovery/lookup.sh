@@ -28,10 +28,16 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
     s=" " s " "
     gsub(/ (no blender|without blender|blender unavailable|don t have blender) /," ",s)
     # Route editor requests before the creative starter and offline filters.
-    if (s ~ / (open|load|reopen|show|bring up|import|edit|tweak|adjust|scrub|play) / &&
-        (project_file || s ~ / (themes editor|themes timeline|editor in themes|timeline in themes|local themes project) /) &&
+    if (s ~ / (open|load|reopen|reload|refresh|update|show|bring up|import|edit|tweak|adjust|scrub|play) / &&
+        (project_file || s ~ / (themes editor|themes timeline|editor in themes|timeline in themes|local themes project) / || s ~ / (open|reopen|show|load|reload) .* (animation|intro|sequence|project|timeline|cut) in themes /) &&
         s !~ / (do not open|don t open|never open|how to|how do|explain|review only) /) {
       print "native-editor"; exit
+    }
+    # A retry may omit the product. Never assume the previous task was an edit.
+    if ((s ~ / (refresh|reconnect|reload) (the )?(themes )?mcp / && s ~ / (retry|try again|reopen) / ||
+         s ~ / (update|updated|changes|revision|latest) / && s ~ / (editor|timeline) /) &&
+        s !~ / (do not open|don t open|never open|review only|how to|explain) /) {
+      print "editor-retry"; exit
     }
     # A source-aware follow-up may omit both the generator and the word image.
     # Only check for a local receipt directory. Neither filenames nor file data
@@ -84,8 +90,12 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
 ' 2>/dev/null) || exit 0
 [ -n "$id" ] || exit 0
 case "$id" in
+  editor-retry)
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Only if continuing a local Themes editor task, follow skills/themes-mcp/references/native-timeline.md. MCP refresh does not update a loaded copy. Reopen the final saved .themes file in the visible in-app editor via Choose project. Use editor-file.mjs and check the changed frame. Skip gallery and external Chrome."}}'
+    exit 0
+    ;;
   native-editor)
-    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes editor request. Resolve the matching local .themes archive first. Local .themes files open directly in the visible in-app browser at https://www.themegen.ai/edit/project via Choose project. Verify filename and timeline. Skip themes_open_workspace, gallery, uploads and external Chrome. Use iab with visible=true and the local file chooser. Leave the tab open. For a hosted cutId use themes_editor_open view=timeline. See skills/themes-mcp/references/native-timeline.md."}}'
+    printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"Themes editor request. Resolve the matching local .themes archive first. Local .themes files open directly in the visible in-app browser at https://www.themegen.ai/edit/project via Choose project. Verify filename and timeline. After every update, reopen the final saved file via Choose project even if the filename is unchanged. Use editor-file.mjs before and after opening, inspect the changed frame and link only that file. Skip themes_open_workspace, gallery, uploads and external Chrome. Use iab with visible=true and the local file chooser. Leave the tab open. For a hosted cutId use themes_editor_open view=timeline. See skills/themes-mcp/references/native-timeline.md."}}'
     exit 0
     ;;
   new-still|edit-still)
