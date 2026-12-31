@@ -1,3 +1,4 @@
+import { inspectArchitecture, organize } from "./project-architecture.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { openAsBlob } from "node:fs";
 import { basename } from "node:path";
@@ -19,6 +20,8 @@ export async function writeTimeline(
     fonts = [],
     layers,
     markers = [],
+    architecture = [],
+    flatReason,
   },
 ) {
   const step = ticksPerSecond / fps;
@@ -226,7 +229,13 @@ export async function writeTimeline(
   }
   if (covered !== frames) throw Error("Missing picture at frame " + covered);
   const { saveProject, readProject } = await loadRuntime();
-  await saveProject(path, doc, media);
+  const project = architecture.length ? organize(doc, architecture) : doc;
+  const { scenes } = inspectArchitecture(project);
+  if (scenes.length === 1 && scenes[0].roots > 20 && !flatReason?.trim())
+    throw Error(
+      "Plan scene precomps and controllers in architecture or explain a required flat stack in flatReason. See project-architecture.md",
+    );
+  await saveProject(path, project, media);
   return (await readProject(path)).document;
 }
 
@@ -334,12 +343,44 @@ export function checkImport(doc, { frames, fps, elements }) {
     throw Error("Source clock mismatch");
   if (!elements?.length) throw Error("Missing source inventory");
   const ids = new Set();
-  for (const { id, start, end, kind, text, font, channels = [] } of elements) {
-    const layer = Object.hasOwn(comp.layers, id) ? comp.layers[id] : undefined;
-    if (!layer || ids.has(id) || !comp.layerOrder.includes(id))
+  for (const {
+    id,
+    start,
+    end,
+    kind,
+    text,
+    font,
+    channels = [],
+    path = [],
+    drivers = {},
+  } of elements) {
+    let owner = comp,
+      offset = 0;
+    for (const clip of path) {
+      const x = owner.layers[clip];
+      if (
+        !x ||
+        x.content.kind !== "composition" ||
+        x.start > start * step - offset ||
+        x.start + x.duration < end * step - offset ||
+        x.content.remap ||
+        x.content.rate
+      )
+        throw Error("Invalid or clipped composition path " + clip);
+      offset += x.start - (x.content.sourceStart ?? 0);
+      owner = doc.compositions[x.content.compositionId];
+    }
+    const address = JSON.stringify([...path, id]);
+    const layer = Object.hasOwn(owner.layers, id)
+      ? owner.layers[id]
+      : undefined;
+    if (!layer || ids.has(address) || !owner.layerOrder.includes(id))
       throw Error("Missing or reused source layer " + id);
-    ids.add(id);
-    if (layer.start !== start * step || layer.duration !== (end - start) * step)
+    ids.add(address);
+    if (
+      layer.start + offset !== start * step ||
+      layer.duration !== (end - start) * step
+    )
       throw Error("Timing mismatch " + id);
     if (!kind || layer.content.kind !== kind)
       throw Error("Layer type mismatch " + id);
@@ -349,7 +390,17 @@ export function checkImport(doc, { frames, fps, elements }) {
     )
       throw Error("Text or typeface mismatch " + id);
     for (const property of channels) {
-      const keys = layer.transform[property]?.keys;
+      let driver = layer;
+      if (Object.hasOwn(drivers, property)) {
+        const seen = new Set();
+        while (driver.id !== drivers[property]) {
+          if (seen.has(driver.id) || !owner.layers[driver.parentId])
+            throw Error("Missing motion driver " + drivers[property]);
+          seen.add(driver.id);
+          driver = owner.layers[driver.parentId];
+        }
+      }
+      const keys = driver.transform[property]?.keys;
       if (
         !keys ||
         keys.length < 2 ||
