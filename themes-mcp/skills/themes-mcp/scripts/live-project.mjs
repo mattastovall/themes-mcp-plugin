@@ -10,6 +10,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { spawn } from "node:child_process";
 import { pipeline } from "node:stream/promises";
 import { setTimeout as sleep } from "node:timers/promises";
+import { liveAssets } from "./live-assets.mjs";
 import { editorFile } from "./editor-file.mjs";
 
 const root = join(homedir(), ".themes", "live-v1");
@@ -87,7 +88,8 @@ export async function publish(id, expected, file) {
 
 const origins = new Set(["https://www.themegen.ai", "https://themegen.ai"]);
 const idle = 30 * 60 * 1000;
-export async function serve(id, session) {
+export async function serve(id, session, loadAsset) {
+  const assets = liveAssets(loadAsset);
   const base = channel(id, session);
   const descriptor = base + ".themes-live";
   const ticket = key(), token = key();
@@ -99,7 +101,10 @@ export async function serve(id, session) {
       res.writeHead(code, {"Content-Type":"application/json"});
       res.end(JSON.stringify(data));
     };
-    if (req.headers.host !== "127.0.0.1:" + port || !origins.has(origin)) return reply(403);
+    const host = "127.0.0.1:" + port;
+    if (req.headers.host !== host) return reply(403);
+    if (req.method === "GET") return assets(req,res);
+    if (origin !== "http://"+host && !origins.has(origin)) return reply(403);
     res.setHeader("Access-Control-Allow-Origin",origin);
     res.setHeader("Access-Control-Allow-Methods","POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers","Authorization, Content-Type");
@@ -158,7 +163,7 @@ export async function serve(id, session) {
   server.requestTimeout = 15000;
   await new Promise((done, reject) => server.once("error",reject).listen(0,"127.0.0.1",done));
   port = server.address().port;
-  const info = { pid: process.pid, port, session, descriptor };
+  const info = { pid: process.pid, port, session, descriptor, editorUrl: "http://127.0.0.1:"+port+"/edit/project" };
   await atomic(descriptor,{format:"themes-live/1",port,project:id,ticket});
   await atomic(base + ".info",info);
   const timer = setInterval(async () => {
@@ -178,7 +183,7 @@ export async function status(id,session) {
   const current = await head(id);
   const recent = info && view && Date.now()-view.time < 5000;
   const displayed = !!(recent && view.presented && current.version === view.version && current.sha256 === view.sha256);
-  return {project:id,session, head:current, pid:info?.pid, port:info?.port, view, displayed};
+  return {project:id,session, head:current, pid:info?.pid, port:info?.port, editorUrl:info?.editorUrl, view, displayed};
 }
 
 async function open(file, explicit) {
