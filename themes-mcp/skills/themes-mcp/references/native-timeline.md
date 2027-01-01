@@ -96,3 +96,21 @@ Call `checkImport(reopenedDocument, {frames, fps, elements})` for flat or nested
 For a sampled shutter, recover exposure centers, duration, weights and subframe poses from the source. Use a native scene composition with `motionBlur: {shutter: 280.8, samples: 5}` for a centered 0.78-frame, five-sample exposure. Set the values from the actual source. Keep each layer's source velocity, including rotating art and independently moving letters. A held center alone produces zero velocity. Preserve the hold between exposures and author the moving intervals in document ticks. Compare high-speed silhouettes, overlapping edges and the first and last exposures.
 
 For bright contour diffusion use `opticalSpread(doc, {spread: 1.8, softness: 5, fringe: 0.65, exposure: 0.12, mix: 0.8})` from [native-optics.mjs](../scripts/native-optics.mjs). Append the returned effect to the layer or adjustment stack before saving. The five numeric controls accept native effect animation channels. This renderer uses a reviewed three-pass program. Verify a native export on the actual target runtime. Older exporters may reject programs. Keep any rejected pass unresolved until supported and verified. Never replace it with a baked layer.
+
+## Project-defined effects
+
+When a reference needs a capability outside the catalog, implement the missing operation on editable sources by default. For a layer or adjustment pass use [projectEffect](../scripts/project-effect.mjs). For geometry, procedural signals, simulations and live bindings use [programmable effects](../../motion-graphics-direction/references/programmable-effects.md). For a missing engine operation, extend and test the native host if the checkout is available and the change is in scope. Keep unsupported work explicit. A reference movie, residual frames or flattened copies cannot stand in for the editable result.
+
+```js
+import {projectEffect} from "./scripts/project-effect.mjs";
+const definition = {
+  id: "themes.project.warm-light", label: "Warm light",
+  controls: {amount: {initial: 0.2, min: 0, max: 1, name: "Warmth"}},
+  body: "result = vec4(mix(result.rgb, result.rgb * vec3(1.0,0.82,0.72),p_amount),result.a);"
+};
+layer.effects.push(projectEffect(doc, definition, {amount: 0.35}));
+```
+
+For writeTimeline pass definitions in projectEffects and place enabled instances with id and parameters in the layer effects array. Reuse the definition across layers with independent values. Use native effect.animation channels for numeric controls. Keep at most eight controls and three passes per program. Use the native bounded shader language with premultiplied color, result, uv, resolution, time, pass, sampleAt and p_ controls. No loops, external scripts, plugins or network calls. The engine validates grammar, sample budget and digest. Preserve program definitions and control metadata on edits. Use a new ID for changed source.
+
+On delivery, reopen and vary a control, verify affected and unaffected frames, then undo. Export the unchanged archive twice independently without reuse. Check compareDelivery(first, second) and compareDelivery(reference, first) separately. Keep the reference disabled and report any mismatch. Record the renderer version, media digests, source clock and worst frame. Compare audio separately for a silent picture reference.

@@ -1,3 +1,4 @@
+import { projectEffect } from "./project-effect.mjs";
 import { inspectArchitecture, organize } from "./project-architecture.mjs";
 import { createHash, randomUUID } from "node:crypto";
 import { openAsBlob } from "node:fs";
@@ -21,6 +22,7 @@ export async function writeTimeline(
     layers,
     markers = [],
     architecture = [],
+    projectEffects = [],
     flatReason,
   },
 ) {
@@ -59,6 +61,7 @@ export async function writeTimeline(
     assets: {},
     fontAssets: {},
   };
+  for (const definition of projectEffects) projectEffect(doc, definition);
   const media = new Map();
   async function embed(file, mime) {
     const blob = await openAsBlob(file, { type: mime });

@@ -12,7 +12,7 @@ For source timing, repeated exposures and abrupt changes, use [frame keys and ho
 
 # Editable Themes animation
 
-For original pixel effects, new geometry or cached simulations, use [programmable effects](../motion-graphics-direction/references/programmable-effects.md). Try native primitives first, then compile, render, compare and revise the editable effect before saving.
+For missing layer or adjustment effects use [project-defined effects](../themes-mcp/references/native-timeline.md#project-defined-effects) by default. For original pixel effects, new geometry or cached simulations, use [programmable effects](../motion-graphics-direction/references/programmable-effects.md). Try native primitives first, then compile, render, compare and revise the editable effect before saving.
 
 Use this for an editable .themes file (THEMES01, adcut-composition/v1). Start with the [native build and review loop](../motion-graphics-direction/references/rig-review.md). Read the [rig SDK](../motion-graphics-direction/references/rig-sdk.md) before choosing the graph. Both work from the installed plugin. For any reference, [inspect changing properties](../motion-graphics-direction/references/rig-review.md#inspect-changing-properties) before building. Compare the main shape, smaller moving details and timing separately. Reopen, render and check the worst frames again after the edit.
 
