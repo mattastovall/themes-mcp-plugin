@@ -1,5 +1,13 @@
 # Review the actual movie
 
+## Default video inspection
+
+Run both Gemini 4 Neon and Gemini 3.8 Flash independently on the same media by default. Include the ordinary technical overview, motion sheet, frame, sound and timing checks. Verify disagreements at source resolution. Record each model, request ID, cost, input digest, time range and omissions. Missing or failed reviews mean partial coverage. Reuse valid receipts. Honor explicit opt-outs, private media boundaries and spending limits. Do not ask again for a scope already granted.
+
+- Hosted video — take independentReview.arguments from the first themes_inspect_media overview. Call themes_analyze_reference_video once with those arguments and maxChargeUsd for both models together. Reuse the key on retries. Change it for new questions or settings. Check both reviews against sourceSha256. The top-level report mirrors the first successful review. Sum charges only from reviews. For a paired left/right comparison instead run both planned visualReviewer requests with separate keys and a divided cap.
+- Local MP4 — from this skill run `node scripts/inspect-video.mjs movie.mp4 review` with OPENROUTER_API_KEY in the environment. This sends the named movie including its audio directly to both models via OpenRouter. For excerpt-only scope pass that exact excerpt. Add `--paired` for a synchronized comparison. Use a fresh private directory per revision. The same directory reuses settled receipts. Uncertain submissions stop retries. For a hard wallet ceiling use the metered hosted route on owned media or a budget-limited provider key. Never upload local footage to Themes for inspection.
+- Offline or no spend — use observe-video.mjs and direct checks. Simple playback, opening a project and targeted evidence pulls do not start a paid job.
+
 Use this process for a reference, a scoring request and every rendered revision. Define the audience, intended effect, constraints and required checks. Pick only the dimensions that matter to this brief. Keep diagnosis-only requests read-only. Default to one overview per render, six targeted pulls and two repair attempts per deliverable. Set a total spend ceiling before starting. No paid calls without authorization. Stop at the first limit, list gaps and escalate unresolved decisions.
 
 For moving regions, compare travel and scale with [registered interior signals](../../motion-graphics-direction/references/rig-review.md#measure-inside-moving-regions). Inspect the selected bounds and coverage before interpreting any match.
