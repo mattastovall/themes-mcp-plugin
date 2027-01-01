@@ -222,6 +222,80 @@ function reviewTiming(pair, folder, fps) {
   };
 }
 
+// Compare the decoded originals before resizing or retiming the review pair.
+export function compareDelivery(reference, movie) {
+  function decode(path) {
+    const streams = JSON.parse(
+      run("ffprobe", [
+        "-v",
+        "error",
+        "-show_entries",
+        "stream=codec_type,width,height,start_time,duration,sample_rate,channels,channel_layout",
+        "-of",
+        "json",
+        path,
+      ]),
+    ).streams;
+    const video = streams.find((s) => s.codec_type === "video");
+    const audio = streams.filter((s) => s.codec_type === "audio");
+    const input = ["-v", "error", "-xerror", "-nostdin", "-i", path];
+    const frames = run("ffmpeg", [
+      ...input,
+      "-map",
+      "0:v:0",
+      "-fps_mode",
+      "passthrough",
+      "-enc_time_base",
+      "1:1000000",
+      "-pix_fmt",
+      "rgb24",
+      "-f",
+      "framehash",
+      "-",
+    ])
+      .split("\n")
+      .filter((line) => line && !line.startsWith("#"));
+    if (!frames.length) throw Error("No decoded video frames");
+    const sound = audio.map((stream, i) => [
+      stream,
+      run("ffmpeg", [
+        ...input,
+        "-map",
+        "0:a:" + i,
+        "-c:a",
+        "pcm_s32le",
+        "-f",
+        "hash",
+        "-",
+      ]),
+    ]);
+    return { video, frames, sound };
+  }
+  const a = decode(reference),
+    b = decode(movie);
+  let differentFrames = 0,
+    firstDifference = null,
+    lastDifference = null;
+  for (let i = 0; i < Math.max(a.frames.length, b.frames.length); i++) {
+    if (a.frames[i] === b.frames[i]) continue;
+    differentFrames++;
+    firstDifference ??= i;
+    lastDifference = i;
+  }
+  const sameVideoFormat = JSON.stringify(a.video) === JSON.stringify(b.video);
+  const sameAudio = JSON.stringify(a.sound) === JSON.stringify(b.sound);
+  return {
+    decodedMatch: sameVideoFormat && sameAudio && !differentFrames,
+    sameVideoFormat,
+    sameAudio,
+    differentFrames,
+    firstDifference,
+    lastDifference,
+    referenceFrames: a.frames.length,
+    renderFrames: b.frames.length,
+  };
+}
+
 export function compareRig(
   reference,
   movie,
@@ -336,6 +410,7 @@ export function compareRig(
     mode: 0o600,
   });
   const report = {
+    fidelity: compareDelivery(reference, movie),
     motion: { ...motion, trace, sheet: motionSheet },
     strokes: {
       scan,

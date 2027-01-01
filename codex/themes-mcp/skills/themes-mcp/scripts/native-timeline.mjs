@@ -353,6 +353,8 @@ export function checkImport(doc, { frames, fps, elements }) {
     channels = [],
     path = [],
     drivers = {},
+    effects = [],
+    typography = {},
   } of elements) {
     let owner = comp,
       offset = 0;
@@ -389,6 +391,24 @@ export function checkImport(doc, { frames, fps, elements }) {
       (layer.content.text !== text || !font || layer.content.font !== font)
     )
       throw Error("Text or typeface mismatch " + id);
+    for (const [field, expected] of Object.entries(typography)) {
+      if (kind !== "text" || layer.content[field] !== expected)
+        throw Error("Typography mismatch " + id + "." + field);
+    }
+    let index = 0;
+    for (const effect of effects) {
+      const stack = layer.effects ?? [];
+      while (index < stack.length &&
+        (!stack[index].enabled || stack[index].id !== effect.id)) index++;
+      if (index === stack.length)
+        throw Error("Missing or reordered effect " + id + "." + effect.id);
+      const actual = stack[index++];
+      for (const key of effect.animated ?? []) {
+        const keys = actual.animation?.[key]?.keys;
+        if (!keys?.some(k => k.value !== keys[0].value))
+          throw Error("Missing effect motion " + id + "." + key);
+      }
+    }
     for (const property of channels) {
       let driver = layer;
       if (Object.hasOwn(drivers, property)) {
