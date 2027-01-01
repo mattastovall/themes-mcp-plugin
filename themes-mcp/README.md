@@ -136,8 +136,16 @@ in `~/.cursor/mcp.json`.
 | `.cursor-plugin/plugin.json` + `mcp.cursor.json` | Cursor. |
 | `opencode.json` | OpenCode v2 uses `mcp.servers.themes`. Use `opencode-v1.json` only on v1. |
 
-Keep `name`, `version`, and the endpoint identical across manifests;
-`scripts/__tests__/themes-mcp-cursor-plugin.test.mjs` enforces this.
+The portable `plugin.json` owns shared metadata and `mcp.json` owns the endpoint.
+In themes-web, run `node scripts/sync-themes-plugin.mjs` after changing either
+file or a bundled skill. Both marketplace workflows check the generated variants
+and skill index. The registered ChatGPT package retains its separate app mapping.
+
+To check a local installation, read the version from `themes_discover` and run
+`node scripts/verify-themes-release.mjs INSTALLATION_DIRECTORY SERVER_VERSION`
+in themes-web. This compares the installed files with a fresh Codex package and
+the observed schema with the source. Verify workspace installation, authorization
+and rendering separately.
 
 The bundled Cursor manifest explicitly points at `mcp.cursor.json`, not the
 portable `mcp.json`, because Cursor's server entries use the portable URL form

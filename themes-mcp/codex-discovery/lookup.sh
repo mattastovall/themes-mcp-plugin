@@ -13,7 +13,9 @@ esac
 case $PLUGIN_ROOT in *[!a-zA-Z0-9_./\ -]*) ignore_event ;; esac
 receipts=0
 if [ -d .themes/images ]; then receipts=1; fi
-id=$(/usr/bin/awk -v receipts="$receipts" '
+routes=""
+if [ -r "$PLUGIN_ROOT/hooks/routes.tsv" ]; then routes="$PLUGIN_ROOT/hooks/routes.tsv"; fi
+id=$(/usr/bin/awk -v routes="$routes" -v receipts="$receipts" '
   { if (length(raw) + length($0) > 262144) { skip=1; exit }; raw = raw " " $0 }
   END {
     if (skip || length(raw)>262144 || raw !~ /"hook_event_name"[[:space:]]*:[[:space:]]*"UserPromptSubmit"/) exit
@@ -58,6 +60,16 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
     # are sent to the model. Explicit constraints always take precedence.
     if (s ~ / (local only|offline|no uploads?|do not upload|no network|no generation|without generating|do not generate|don t generate|built in|native image|imagegen|image gen|midjourney|photoshop|comfyui|stable diffusion|use (only )?(dall e|fal|firefly)|skip themes|avoid themes|no spend|free only) /) exit
     if (s ~ / (review|critique|describe|analyse|analyze|summarize|explain|compare|audit|prompt only|just write|write (me )?(a |the )?(brief|prompt|script|test|tests|code)|how (to|do|would|can)|what is|tests|debug|function|api|sql|documentation|bug|css|svg|code only|plan only|do not use|don t use) /) exit
+    # Only explicit Themes requests get additional catalog hints. Keep native
+    # project routing and the privacy and informational filters above in force.
+    if (routes != "" && s ~ / themes / && s !~ / (no themes|without themes|do not|don t|never) /) {
+      while ((getline row < routes) > 0) {
+        split(row, route, "\t")
+        if (s ~ (" (" route[1] ") ") && (route[2] == "" || s ~ (" (" route[2] ") "))) {
+          print "route:" route[3]; exit
+        }
+      }
+    }
     if (s ~ / (saved cut|existing cut|my cut|cut id|saved themes|themes cut|current timeline|after effects|blender|cinema 4d|unity|unreal|powerpoint|remotion|figma|no themes|without themes|without an sdk|no sdk|no libraries|no frameworks|css only|pure css|raw canvas|use svg only|do not use|don t use|plain css|vanilla javascript) /) exit
     # A delivery filename or a privacy request is not a reference to prior art.
     gsub(/ (as|to|named|called) original (png|jpe?g|webp) /," ",s)
@@ -104,6 +116,10 @@ id=$(/usr/bin/awk -v receipts="$receipts" '
 ' 2>/dev/null) || exit 0
 [ -n "$id" ] || exit 0
 case "$id" in
+  route:*)
+    printf '%s\n' "${id#route:}"
+    exit 0
+    ;;
   video-inspection)
     printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"UserPromptSubmit","additionalContext":"For video inspection follow skills/video-review/SKILL.md. Run independent Gemini 4 Neon and Gemini 3.8 Flash reviews by default. Hosted video uses themes_inspect_media overview then themes_analyze_reference_video once. For local video use skills/themes-mcp/scripts/inspect-video.mjs. Verify both reports against frames and audio. Respect media, budget and offline limits."}}'
     exit 0

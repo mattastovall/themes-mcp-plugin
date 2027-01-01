@@ -5,7 +5,7 @@
 <meta name="referrer" content="no-referrer">
 <title>Edit review</title>
 <style>
-  body { margin: 0; background: light-dark(#efefef, #151515); color-scheme: light dark; padding: clamp(0px, 3vw, 36px); }
+  body { margin: 0; background: light-dark(#efefef, #151515); color-scheme: light dark; }
 </style>
 <main id="themes-edit-update" data-controls-theme="dark">
   <style>
@@ -40,21 +40,20 @@
       --action: var(--color-orange);
       --review-hint: var(--soft);
       container-type: inline-size;
-      max-width: 960px;
       margin: auto;
       background: var(--paper);
       color: var(--ink);
       font: 400 14px/1.4 Inter, -apple-system, BlinkMacSystemFont, sans-serif;
       font-variant-numeric: tabular-nums;
       overflow-wrap: anywhere;
-      border-radius: 16px;
     }
+    #themes-edit-update[data-inline] { border-radius: 16px; }
     #themes-edit-update * { box-sizing: border-box; }
     #themes-edit-update :is(h2, p) { margin: 0; color: inherit; font: inherit; }
     #themes-edit-update h2 { font-size: 18px; font-weight: 600; letter-spacing: -.025em; }
     #themes-edit-update .content { padding: 18px; }
     #themes-edit-update .lead { margin: 4px 0 14px; }
-    #themes-edit-update .review { display: grid; grid-template-columns: minmax(0, 1fr) max(32%, 242px); gap: 18px; }
+    #themes-edit-update .review { display: grid; grid-template-columns: minmax(0, 1fr) clamp(242px, 32%, 340px); gap: 18px; }
     #themes-edit-update button {
       display: inline-flex; align-items: center; justify-content: center;
       gap: 8px; min-height: 38px; padding: 6px 10px;
@@ -70,7 +69,7 @@
     #themes-edit-update .views.dense { flex-wrap: wrap; }
     #themes-edit-update .views.dense button { flex-basis: 76px; }
     @container (max-width: 470px) {
-      #themes-edit-update .views.dense button { flex-direction:column; gap:2px; justify-content:flex-start; padding-inline:0; }
+      #themes-edit-update .views.dense button { flex-basis:64px; flex-direction:column; gap:2px; padding-inline:0; }
       #themes-edit-update .views.dense .cut-name { color:var(--soft); font-size:11px; letter-spacing:-.02em; }
       #themes-edit-update .views.dense .cut-dot { display:none; }
     }
@@ -87,8 +86,6 @@
     #themes-edit-update .versions span + span { border-left:1px solid #ffffff30; }
     #themes-edit-update .stage { overflow:hidden; border-radius:9px; background:#101010; --max-frame: min(62vh, 660px); }
     #themes-edit-update .screen { display: grid; grid-template-columns:minmax(0,1fr); place-items: center; overflow: hidden; }
-    /* Reserve the single-cut height even when the wider strip is selected. */
-    #themes-edit-update .screen::before { content:""; grid-area:1 / 1; width:100%; aspect-ratio:var(--cut-ratio); max-height:var(--max-frame); }
     #themes-edit-update .crop { grid-area:1 / 1; position:relative; overflow: hidden; width:100%; max-width:calc(var(--max-frame) * var(--ratio, 1)); }
     #themes-edit-update video { display: block; height: auto; max-width: none; margin: 0; }
     #themes-edit-update .transport { display: flex; align-items: center; gap: 10px; margin-top: 10px; font-size: 12px; }
@@ -151,12 +148,7 @@
     #themes-edit-update .saved time { white-space:normal; }
     #themes-edit-update .pin { position:absolute; top:1px; width:6px; height:6px; margin-left:-3px; border-radius:50%; background:var(--ink); pointer-events:none; }
     #themes-edit-update .chapters { border-bottom:1px solid var(--fill); margin-bottom:14px; padding-bottom:10px; }
-    /* For a wide strip and a long index, center the picture in a taller
-       stage. Only the actual picture and its overlay share coordinates. */
     @container (min-width: 641px) {
-      #themes-edit-update .wide:has(.jump button:nth-child(6)) .screen {
-        min-height:clamp(286px,34cqi,350px); background:black;
-      }
       #themes-edit-update .wide .jump { gap:1px; }
       #themes-edit-update .wide .jump button { min-height:31px; font-size:13px; }
       #themes-edit-update .wide .reference { min-height:32px; }
@@ -174,13 +166,47 @@
       #themes-edit-update .jump { grid-template-columns: repeat(2, minmax(0,1fr)); }
       #themes-edit-update .jump button { gap: 4px; padding: 6px; font-size: 12px; flex-wrap: wrap; }
       #themes-edit-update .transport { gap: 6px; }
-      #themes-edit-update .review > div:last-child { display:flex; flex-direction:column-reverse; gap:16px; }
-      #themes-edit-update .review > div:has(.reading) { flex-direction:column; }
+      #themes-edit-update .sidebar { display:flex; flex-direction:column-reverse; gap:16px; }
+      #themes-edit-update .sidebar:has(.reading) { flex-direction:column; }
       #themes-edit-update .stage { --max-frame:45vh; }
       #themes-edit-update textarea { font-size:16px; }
       #themes-edit-update .chapters { border-bottom:0; border-top:1px solid var(--fill); padding-top:10px; margin-bottom:0; }
       #themes-edit-update .views button { gap: 2px; min-height: 44px; overflow-wrap: anywhere; }
     }
+    /* The stage gets exactly the space left after the controls wrap.
+       Keep the picture and drawing surface together inside that space. */
+    #themes-edit-update[data-fit] .content { height:100dvh; display:flex; flex-direction:column; }
+    #themes-edit-update[data-fit] .review { flex:1; min-height:0; grid-template-rows:minmax(0,1fr); }
+    #themes-edit-update[data-fit] .sidebar { overflow:auto; }
+    #themes-edit-update[data-fit] .player { display:flex; flex-direction:column; }
+    #themes-edit-update[data-fit] .stage {
+      flex:1; min-height:100px; display:flex; flex-direction:column;
+      container-type:size; --max-frame:100cqh;
+    }
+    #themes-edit-update[data-fit] .stage:has(.versions:not(:empty)) {
+      --label-height:32px; --max-frame:calc(100cqh - var(--label-height));
+    }
+    #themes-edit-update[data-fit] .versions span, #themes-edit-update[data-fit] .versions::after {
+      padding-block:0; line-height:var(--label-height); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+    }
+    #themes-edit-update[data-fit] .screen { flex:1; }
+    #themes-edit-update[data-expanded] { border-radius:0; overflow:auto; }
+    #themes-edit-update[data-expanded] .content { padding:0; }
+    #themes-edit-update[data-expanded] :is(.heading,.lead,.sidebar) { display:none; }
+    #themes-edit-update[data-expanded] .review { grid-template-columns:minmax(0,1fr); }
+    #themes-edit-update[data-expanded] .stage { border-radius:0; background:black; }
+    #themes-edit-update[data-expanded] :is(.transport,.selection,.views) { margin:4px 12px; }
+    @media (min-width:641px) and (max-height:540px) {
+      #themes-edit-update[data-expanded] .player {
+        display:grid; grid-template-columns:minmax(0,1fr) max-content; grid-template-rows:minmax(100px,1fr) auto auto;
+      }
+      #themes-edit-update[data-expanded] :is(.stage,.views,[role=alert]) { grid-column:1 / -1; }
+      #themes-edit-update[data-expanded] .review-tools { container-type:normal; flex-wrap:nowrap; }
+      #themes-edit-update[data-expanded] .review-tools span { display:none; }
+    }
+    #themes-edit-update .transport .display-mode svg { fill:none; stroke:currentColor; stroke-width:2; stroke-linejoin:round; width:20px; height:20px; }
+    #themes-edit-update .display-mode[aria-pressed=false] .restore,
+    #themes-edit-update .display-mode[aria-pressed=true] .expand { display:none; }
     @media (pointer: coarse), (max-width: 640px) {
       #themes-edit-update :is(button, summary, .transport input) { min-height: 44px; min-width: 44px; }
       #themes-edit-update .wide .jump button, #themes-edit-update .wide .reference { min-height: 44px; }
@@ -191,7 +217,7 @@
     <div class="heading"><h2></h2></div>
     <p class="lead"></p>
     <div class="review">
-      <div>
+      <div class="player">
         <div class="stage">
           <div class="versions" aria-hidden="true"></div>
         <div class="screen">
@@ -210,12 +236,18 @@
           <button type="button" class="sound" aria-label="Mute" disabled>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9H7L13 4V20L7 15H3Z"/><path class="waves" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M16 9Q19 12 16 15M19 6Q25 12 19 18"/></svg>
           </button>
+          <button type="button" class="display-mode window" aria-label="Full window" title="Full window" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect class="expand" x="2" y="5" width="20" height="14" rx="2"/><path class="restore" d="M3 9h14v12H3zM7 6V3h14v14h-1"/></svg>
+          </button>
+          <button type="button" class="display-mode fullscreen" aria-label="Full screen" title="Full screen" aria-pressed="false" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="expand" d="M9 3H3v6m12-6h6v6M3 15v6h6m6 0h6v-6"/><path class="restore" d="M3 9h6V3m6 0v6h6M9 21v-6H3m18 0h-6v6"/></svg>
+          </button>
         </div>
         <div class="selection"></div>
         <div class="views" role="group" aria-label="Show cut"></div>
         <p role="alert" hidden></p>
       </div>
-      <div>
+      <div class="sidebar">
         <div class="chapters">
         <div class="jump" role="group" aria-label="Jump to moment"></div>
         <div class="moment">
@@ -322,7 +354,6 @@
   function sizeFrame(count) {
     const aspect = video.videoWidth && video.videoHeight ? video.videoWidth / video.videoHeight : ratio;
     find(".stage").style.setProperty("--strip-ratio", aspect);
-    find(".screen").style.setProperty("--cut-ratio", aspect / labels.length);
     find(".crop").style.setProperty("--ratio", aspect / count);
   }
   const versions = find(".versions");
@@ -843,8 +874,45 @@
   selection.tools.addEventListener("selectionchange", update);
   video.addEventListener("play", () => { if (draft) video.pause(); });
   video.onclick = () => play.click();
-  root.addEventListener("keydown", e => {
-    if (e.key === "Escape" && draft) reset();
+  const fullWindow = find(".window"), fullscreen = find(".fullscreen");
+  const desktop = window.matchMedia("(min-width: 641px)");
+  let expanded = false, fullscreenDenied = false;
+  function syncDisplay() {
+    const native = document.fullscreenElement === root;
+    root.toggleAttribute("data-expanded", expanded || native);
+    root.toggleAttribute("data-fit", expanded || native || (!inline && desktop.matches));
+    fullWindow.hidden = inline || native;
+    fullscreen.hidden = !native && (fullscreenDenied || !document.fullscreenEnabled || !root.requestFullscreen);
+    fullWindow.setAttribute("aria-pressed", String(expanded));
+    fullscreen.setAttribute("aria-pressed", String(native));
+    fullWindow.title = expanded ? "Exit full window (Esc)" : "Full window";
+    fullscreen.title = native ? "Exit full screen (Esc)" : "Full screen";
+  }
+  fullWindow.onclick = () => {
+    expanded = !expanded;
+    syncDisplay();
+  };
+  fullscreen.onclick = async () => {
+    if (document.fullscreenElement === root) return document.exitFullscreen();
+    try { await root.requestFullscreen(); }
+    catch {
+      // Some embedded browsers advertise fullscreen but deny the request.
+      fullscreenDenied = true;
+      if (!inline) expanded = true;
+      syncDisplay();
+      if (!inline) fullWindow.focus({preventScroll:true});
+    }
+  };
+  document.addEventListener("fullscreenchange", syncDisplay);
+  desktop.addEventListener("change", syncDisplay);
+  syncDisplay();
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape" || document.fullscreenElement) return;
+    if (expanded) {
+      expanded = false;
+      syncDisplay();
+      fullWindow.focus({preventScroll:true});
+    } else if (draft && root.contains(e.target)) reset();
   });
   video.onloadedmetadata = ready;
   if (video.error) video.onerror();

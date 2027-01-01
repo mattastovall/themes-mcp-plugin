@@ -21,7 +21,7 @@ try{
    const {expectedSequence,event}=await read(input);
    status=await contract.reviewOperation(true,{film,expectedSequence,event},store,contract.digest);
  }else if(action==='import'||action==='extract'){
-   let incoming;
+   let incoming: {sequence:number;digest:string}[];
    if(action==='import')incoming=await read(input);
    else{
      const {unpackProject}=await import(Bun.resolveSync(process.argv[6]??'@adcut/composition',process.cwd()));
