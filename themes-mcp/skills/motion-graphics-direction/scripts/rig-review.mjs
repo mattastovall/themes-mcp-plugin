@@ -1,7 +1,10 @@
 // .themes file I/O (THEMES01, adcut-composition/v1) and native comparison.
 // Read ../references/rig-review.md before building or matching a reference.
+import { inspectPathResolution, scanFidelity } from "./rig-fidelity.mjs";
 import { inspectMotion } from "./rig-inspect.mjs";
 import { inspectStrokes, strokeFindings } from "./rig-measure.mjs";
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import {
   openSync,
@@ -296,6 +299,100 @@ export function compareDelivery(reference, movie) {
   };
 }
 
+// Explicit ranges only. Preparing evidence must never invoke a paid service.
+export function prepareReviewPair(reference, movie, folder, ranges) {
+  const a = probe(resolve(reference)),
+    b = probe(resolve(movie));
+  if (
+    a.width !== b.width ||
+    a.height !== b.height ||
+    Math.abs(a.fps - b.fps) > 1e-6 ||
+    a.frames !== b.frames
+  )
+    throw Error("Match dimensions, frame count and frame rate first.");
+  let total = 0,
+    end = 0;
+  if (!Array.isArray(ranges) || !ranges.length || ranges.length > 24)
+    throw Error("Provide explicit review ranges");
+  const intervals = ranges.map((range) => {
+    if (
+      !Array.isArray(range) ||
+      range.length !== 2 ||
+      !range.every(Number.isSafeInteger) ||
+      range[0] < end ||
+      range[1] <= range[0] ||
+      range[1] > a.frames
+    )
+      throw Error("Use ordered, non-overlapping [first, end) frame ranges");
+    const start = total;
+    end = range[1];
+    total += end - range[0];
+    return { source: range, startSeconds: start / 8, endSeconds: total / 8 };
+  });
+  if (total > 480) throw Error("Limit each evidence clip to 480 frames");
+  const select = ranges
+    .map(([lo, hi]) => "between(n," + lo + "," + (hi - 1) + ")")
+    .join("+");
+  const scale = Math.min(1, 1536 / (a.width * 2), 832 / a.height);
+  const width = 4 * Math.max(1, Math.round((a.width * scale) / 2)),
+    height = 2 * Math.max(1, Math.round((a.height * scale) / 2));
+  mkdirSync(folder, { mode: 0o700 });
+  const file = resolve(folder, "paired.mp4");
+  // Select on each source's decoded frame index before stacking. A timestamp
+  // offset must never pull extra frames into an authorized excerpt.
+  const trim = "select='" + select + "',settb=1/8,setpts=N";
+  ff([
+    "-i",
+    resolve(reference),
+    "-i",
+    resolve(movie),
+    "-filter_complex",
+    "[0:v:0]" +
+      trim +
+      "[a];[1:v:0]" +
+      trim +
+      "[b];[a][b]hstack=shortest=1,scale=" +
+      width +
+      ":" +
+      height +
+      ":flags=lanczos[v]",
+    "-map",
+    "[v]",
+    "-map_metadata",
+    "-1",
+    "-map_chapters",
+    "-1",
+    "-an",
+    "-r",
+    "8",
+    "-c:v",
+    "libx264",
+    "-crf",
+    "13",
+    "-pix_fmt",
+    "yuv420p",
+    file,
+  ]);
+  const actual = probe(file);
+  if (actual.frames !== total || actual.fps !== 8)
+    throw Error("Incomplete evidence clip");
+  const manifest = {
+    file,
+    sha256: createHash("sha256").update(readFileSync(file)).digest("hex"),
+    sourceRate: a.rate,
+    fps: 8,
+    frames: total,
+    intervals,
+    layout: ["reference", "candidate"],
+  };
+  writeFileSync(
+    join(folder, "coverage.json"),
+    JSON.stringify(manifest, null, 2),
+    { flag: "wx", mode: 0o600 },
+  );
+  return manifest;
+}
+
 export function compareRig(
   reference,
   movie,
@@ -411,6 +508,10 @@ export function compareRig(
   });
   const report = {
     fidelity: compareDelivery(reference, movie),
+    native: scanFidelity(reference, movie, folder, a, b, options.ranges),
+    pathRisks: options.project
+      ? inspectPathResolution(readRig(options.project))
+      : null,
     motion: { ...motion, trace, sheet: motionSheet },
     strokes: {
       scan,
@@ -471,6 +572,7 @@ if (
         movie,
         resolve(folder),
         frames?.split(",").map(Number),
+        { project },
       ),
     ),
   );

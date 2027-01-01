@@ -1,5 +1,7 @@
 # Open the native timeline
 
+For every animation import or reference revision, run the [full inspection suite](../../motion-graphics-direction/references/rig-review.md#full-inspection-suite) before delivery. Run compareRig with shot ranges, inspect native error crops and sound, test edits and verify two exports. Use independent Gemini review within approved sharing and cost limits. Repair visible misses and repeat.
+
 An edit request takes priority over an earlier review, even inside timecoded feedback. Keep the whole requested sequence. A playhead or selection only sets focus. Review-only requests keep the review player.
 
 ## Local project in Codex
