@@ -7,3 +7,5 @@ For new work follow [project architecture](../themes-mcp/references/project-arch
 
 - Plan scenes from story beats, reuse from common source art, and controllers from shared motion. Keep independent offsets local. Preserve compositing and audio.
 - Use [project-architecture.mjs](../themes-mcp/scripts/project-architecture.mjs) with the native writer. Review inspectArchitecture warnings. Run the proof edits in the architecture guide on a copy, reopen, then compare against the original. Report missing proof.
+
+Default to named createControlRig inputs for custom animation parameters. Promote their curves from child scenes. Never encode unrelated values in Position X/Y or a layer name.

@@ -2,6 +2,27 @@
 
 Use this before writing a new sequence, importing animation or reorganizing a project. Opening a file is read-only. Keep useful names, IDs, existing rigs and local changes. Work on a copy. One simple move can stay in one comp.
 
+## Named animation controls
+
+Default to named createControlRig inputs for custom animation parameters. Promote their curves from child scenes. Never encode unrelated values in Position X/Y or a layer name. Keep ordinary transforms on real artwork or pivot nulls. Each native rig has one non-rendering owner. Use one rig per logical group. Choose stable IDs independent of labels, meaningful units, a safe range and a default matching the artwork. Edit inputs with setSavedConstructionInput through rigCommand. Never overwrite compiled targets. For an existing rig, reuse its ID and bindings. Use a timeline alias only for a presentation change.
+
+For local files, import readRig and saveRig from motion-graphics-direction/scripts/rig-review.mjs. Pass the following as the result argument to saveRig. For a hosted cut send just the panel as one operation to themes_apply_timeline_operations. Inspect the actual target IDs, duration and bounds first.
+
+```js
+const result = {operations: [], panel: {
+  type: "createControlRig", compositionId: "scene04", rigId: "orbit", name: "Orbit",
+  controls: [{
+    id: "radius", label: "Radius", unit: "px", default: 150, min: 0, max: 800,
+    keys: [{time: 0, value: 150, interpolation: "bezier", curve: [.3,0,.7,1]},
+           {time: 120000, value: 60, interpolation: "linear"}],
+    targets: [{layerId: "left", property: "x", response: "replace", factor: -1},
+              {layerId: "right", property: "x", response: "replace", factor: 1}]
+  }]
+}};
+```
+
+Key times are ticks from the earliest target start. Use rotation for angles, scalar for continuous inputs and integer with hold keys for stepped inputs. For replace, output equals input times factor. Only use replace when intentionally replacing the existing motion. Preserve the original channels and easing when migrating. Nested rig inputs promote by default to the immediate parent. For deeper nesting promote each intermediate instance. Verify the named rows on the parent, edit and undo a key, test each binding independently and compare the rendered baseline after reopening.
+
 ## Start from edits
 
 1. Read the source construction and inventory the elements, shared functions, clocks, masks, camera, blend order, controls and fonts. Write a short internal plan for each beat. Name the change a person will make, its driver, affected layers and an unrelated witness. Preserve the original timing and audio.

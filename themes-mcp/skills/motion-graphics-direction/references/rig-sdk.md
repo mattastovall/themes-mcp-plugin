@@ -1,5 +1,7 @@
 # How to construct a motion rig
 
+Default to named createControlRig inputs for custom animation parameters. Promote their curves from child scenes. Never encode unrelated values in Position X/Y or a layer name. See [named animation controls](../../themes-mcp/references/project-architecture.md#named-animation-controls) for the native panel, keyframes and binding example.
+
 Use [programmable effects](programmable-effects.md) for custom SkSL, multipass sampling, procedural geometry, Python frame caches and a searchable local template library.
 
 **Working from a reference or outside the checkout?** Follow [render, inspect and revise](rig-review.md) for installed-plugin project I/O, native playback and a visual comparison after each change.
